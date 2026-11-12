@@ -1,0 +1,14 @@
+{
+  "name": "civic-spending-tracker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Release-driven static site for tracking local government spending (Bengaluru + Redwood City MVP).",
+  "scripts": {
+    "seed": "node scripts/seed-sample.mjs",
+    "build": "node src/build.mjs",
+    "check": "node scripts/check.mjs",
+    "serve": "node scripts/serve.mjs"
+  },
+  "engines": { "node": ">=20" }
+}
