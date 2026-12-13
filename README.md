@@ -15,6 +15,14 @@ by `scripts/seed-sample.mjs`. The site shows a banner saying so on every page.
 
 Node 20 or newer. There are no npm dependencies.
 
+## Building with agents
+
+Work in this repo is split across single-purpose Claude Code agents in `.claude/agents/`
+(connector, extractor, data modeler, frontend, infrastructure, and accessibility,
+security and verification reviewers). Each agent follows a pinned checklist in
+`docs/standards/`. `CLAUDE.md` sets the handoff order: builder → reviewers → verifier.
+Open the repo in Claude Code and describe the task; the main session routes it.
+
 ## How it works
 
 Releases, not a live database, are the public product. Each city has one release
