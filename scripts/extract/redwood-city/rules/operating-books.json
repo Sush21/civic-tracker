@@ -1,0 +1,19 @@
+{
+  "version": "1.0.0",
+  "about": "Where the Consolidated Operating Expenditure Schedule sits in each archived budget book and what each amount column is. Stage names follow what the document is, not the header: the FY 2023-24 header prints ADOPTED BUDGET, but the book is the Recommended Budget.",
+  "unit": "US dollars, whole numbers as printed",
+  "books": [
+    { "id": "fy2024", "title": "FY 2023-24 Recommended Budget", "path": "data/raw/redwood-city-budget-books/0f687bb92bf1/FY2023to2024_RecommendedBudget.pdf",
+      "method": "text", "pages": [152, 161], "printed_page_offset": 9,
+      "columns": [ { "fiscal_year": "2021-22", "stage": "actual", "header": "ACTUAL" }, { "fiscal_year": "2022-23", "stage": "adjusted", "header": "ADJUSTED BUDGET" }, { "fiscal_year": "2023-24", "stage": "recommended", "header": "ADOPTED BUDGET" } ] },
+    { "id": "fy2025", "title": "FY 2024-25 Recommended Budget", "path": "data/raw/redwood-city-budget-books/840f0cc4eb13/FY2024to2025_RevisedRecommendedBudget.pdf",
+      "method": "ocr", "pages": [142, 151], "printed_page_offset": 9,
+      "columns": [ { "fiscal_year": "2022-23", "stage": "actual", "header": "ACTUAL" }, { "fiscal_year": "2023-24", "stage": "adjusted", "header": "ADJUSTED BUDGET" }, { "fiscal_year": "2024-25", "stage": "recommended", "header": "RECOMMENDED BUDGET" } ] },
+    { "id": "fy2026", "title": "FY 2025-26 Recommended Budget", "path": "data/raw/redwood-city-budget-books/b077d600fb3d/FY2025to2026_FinalRecommendedBudgetBook.pdf",
+      "method": "ocr", "pages": [154, 163], "printed_page_offset": 9,
+      "columns": [ { "fiscal_year": "2023-24", "stage": "actual", "header": "ACTUAL" }, { "fiscal_year": "2024-25", "stage": "adjusted", "header": "ADJUSTED BUDGET" }, { "fiscal_year": "2025-26", "stage": "recommended", "header": "REC'D BUDGET" } ] },
+    { "id": "fy2027", "title": "FY 2026-27 Recommended Budget", "path": "data/raw/redwood-city-budget-books/44b4b15bd8ec/00Recommended Budget Fiscal Year 202627Final V2.pdf",
+      "method": "ocr", "pages": [140, 149], "printed_page_offset": 9,
+      "columns": [ { "fiscal_year": "2024-25", "stage": "actual", "header": "ACTUAL" }, { "fiscal_year": "2025-26", "stage": "adjusted", "header": "ADJUSTED BUDGET" }, { "fiscal_year": "2026-27", "stage": "recommended", "header": "RECOMMENDED BUDGET" } ] }
+  ]
+}

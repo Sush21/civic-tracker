@@ -2,7 +2,7 @@
 
 This repo is built by a team of single-purpose agents in `.claude/agents/`.
 The main session is the **orchestrator**. It plans, routes each task to one agent,
-and never marks work done until the review chain below has passed.
+and follows the light process in "How a change gets done".
 
 ## Ground rules for every agent
 
@@ -32,28 +32,28 @@ and never marks work done until the review chain below has passed.
 | `security-reviewer` | OWASP ASVS 5.0 review of code, config and workflows | No |
 | `verifier` | Runs build and checks; confirms totals reconcile | No (runs commands only) |
 
-## Handoff chains
+## How a change gets done
 
-The orchestrator runs these in order and stops at the first failure, sending the
-finding back to the builder that owns it. A reviewer's "blocker" stops the chain;
-"should" and "nit" findings are reported to the user.
+A good-enough site that people use comes first. Keep the process light:
 
-| Change type | Chain |
-| --- | --- |
-| New or changed data source | `source-connector` → `extractor` → `data-modeler` (if schema changes) → `verifier` |
-| Schema or release format | `data-modeler` → `security-reviewer` → `verifier` |
-| Page, template, CSS/JS, strings | `frontend-builder` → `accessibility-reviewer` → `security-reviewer` → `verifier` |
-| Infrastructure or CI | `infra-engineer` → `security-reviewer` → `verifier` |
-| Anything touching auth, the review-queue admin, the search API or user input | add `security-reviewer` even if not listed above |
+1. The agent that owns the area makes the change and runs the tests for it.
+2. Before a pull request or a publish, `verifier` runs once on everything together.
 
-Reviewers can run in parallel when they don't depend on each other
-(accessibility and security can review the same diff at once).
+There are no other required reviews, with one exception: run `security-reviewer` once when a change
+adds or alters a login, a form or other user input, the search API, AWS access, deploy workflows,
+or a new data source. Fix its blockers, and don't repeat the review for small fixes.
+
+Run `accessibility-reviewer` only when the user asks for it or a new kind of page is added.
+Report minor findings to the user instead of starting another round.
+
+These always stay: the automatic checks on totals and phone numbers, and the owner's own approval
+of each data release.
 
 ## What the orchestrator reports back
 
 For each task: which agents ran, what each changed or found (with the requirement
 IDs they cited), and whether `verifier` passed. Never report "done" without a
-`verifier` pass.
+`verifier` pass; for work still in progress, say which tests ran.
 
 ## Project facts agents need
 

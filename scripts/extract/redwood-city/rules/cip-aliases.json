@@ -1,0 +1,36 @@
+{
+  "version": "1.0.0",
+  "about": "Project names that differ between the project lists, the project pages and the City's map, matched by hand, and five page headers read by eye. Each entry is a judgement for the owner to confirm. No amounts are set here.",
+  "headers_read_by_eye": [
+    { "book": "fy2025", "page": 415, "printed_number": "71113", "title": "Tenant Improvement Program", "area": "Facilities" },
+    { "book": "fy2025", "page": 441, "printed_number": "72583", "title": "Americans with Disabilities Act (ADA) Curb Ramp Program", "area": "Transportation" },
+    { "book": "fy2025", "page": 442, "printed_number": "75629", "title": "Americans with Disabilities Act (ADA) Transition Plan", "area": "Transportation" },
+    { "book": "fy2025", "page": 450, "printed_number": "75586", "title": "Roadway Pavement Management Program", "area": "Transportation" },
+    { "book": "fy2025", "page": 451, "printed_number": "85133", "title": "Roosevelt Avenue Traffic Calming Permanent Project", "area": "Transportation" }
+  ],
+  "headers_reason": "These pages carry two overlapping text layers, so the header cannot be read as text. It was read from the page image.",
+  "project_pages": [
+    { "book": "fy2025", "project": "American with Disabilities Act (ADA) Curb Ramp Program", "page": 441, "reason": "page title says Americans, the list says American; the header on that page was read by eye" },
+    { "book": "fy2025", "project": "Jardin de Ninos Renovation", "page": 422, "reason": "page title is Jardin de Ninos Park; same area and amount" },
+    { "book": "fy2026", "project": "Photometric study for Marshall St Garage lighting", "page": 439, "reason": "page title is Marshall St Parking Garage Lighting Photometric Study; same amount" },
+    { "book": "fy2026", "project": "101/84 Interchange", "page": 450, "reason": "page title is State Route 84 / U.S. Highway 101 Interchange Reimagined; same amount" },
+    { "book": "fy2026", "project": "AB 413 Daylighting Law Implementation", "page": 451, "reason": "page title is AB 413 Implementation; same amount" },
+    { "book": "fy2026", "project": "Bay Road Complete Street Project- Transportation Impact Fee (TIF)", "page": 454, "reason": "page title is Bay Road Complete Street Project; same amount" },
+    { "book": "fy2026", "project": "Vera Bike Boulevard Permanent Project", "page": 473, "reason": "page title adds ', Construction'; the page header shows only the 70,000 from fund 262" },
+    { "book": "fy2026", "project": "Sidewalk Inspection and Repair Program", "fund": "262", "page": 466, "reason": "two pages share this name; this one shows the fund 262 amount of 100,000" }
+  ],
+  "map_records": [
+    { "book": "fy2024", "project": "Redwood City Pump Station Improvements (Silicon Valley Clean Water Connection)", "map_project": "Redwood City Pump Station (SVCW)", "reason": "same project number, 85124" },
+    { "book": "fy2024", "project": "Douglas Stormwater Pump Station Rehabilitation", "map_project": "Douglas Pump Station Rehabilitation Program", "reason": "only Douglas record that year; the map has no number" },
+    { "book": "fy2024", "project": "Sidewalk Inspection and Repair Program", "map_project": "Sidewalk Inspection and Repair", "reason": "same project number, 75644" },
+    { "book": "fy2026", "project": "Synthetic Turf Conversion Program", "map_project": "Synthetic Fields Conversion Program", "reason": "project page uses the map's name; the map has no number" },
+    { "book": "fy2026", "project": "Collection System Replacement Program", "map_project": "Collection System Replacement and Rehabilitation Program", "reason": "same project number, 75133" },
+    { "book": "fy2026", "project": "AB 413 Daylighting Law Implementation", "map_project": "AB 413 Implementation/NEW", "reason": "same provisional number, TBD10944" },
+    { "book": "fy2026", "project": "Bay Road Complete Street Project- Transportation Impact Fee (TIF)", "map_project": "Bay Road Complete Street Project- TIF Project", "reason": "same name shortened; no number in the book" },
+    { "book": "fy2026", "project": "Transportation Demand Management", "map_project": "Transportation Demand Management - TMA Initiation", "reason": "same project number, 75624" },
+    { "book": "fy2026", "project": "Vera Bike Boulevard Permanent Project", "map_project": "Vera Bike Boulevard Permanent Project, Construction/NEW", "reason": "same name; the map has no number" },
+    { "book": "fy2026", "project": "Sidewalk Inspection and Repair Program", "fund": "262", "map_project": "Sidewalk Inspection and Repair", "reason": "same project number, 70453" },
+    { "book": "fy2027", "project": "Sewer Capacity Improvement Project", "map_project": "Sewer Capacity Improvement Project (C12, C13, C3)", "reason": "same project number, 75133" },
+    { "book": "fy2027", "project": "Cathodic Protection Program - Implementation Plan Group A", "map_project": "Cathodic Protection Program", "reason": "same project number, 74163" }
+  ]
+}

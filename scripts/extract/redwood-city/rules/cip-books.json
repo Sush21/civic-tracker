@@ -1,0 +1,11 @@
+{
+  "version": "1.0.0",
+  "unit": "USD",
+  "about": "Where each book lists its recommended capital projects: once by functional area, once by fund. Page numbers are PDF pages.",
+  "books": [
+    { "id": "fy2024", "fiscal_year": "2023-24", "stage": "recommended", "area_pages": [380, 385], "fund_pages": [388, 392], "project_pages": [400, 442] },
+    { "id": "fy2025", "fiscal_year": "2024-25", "stage": "recommended", "area_pages": [386, 393], "fund_pages": [396, 405], "project_pages": [412, 474] },
+    { "id": "fy2026", "fiscal_year": "2025-26", "stage": "recommended", "area_pages": [402, 408], "fund_pages": [412, 419], "project_pages": [426, 492] },
+    { "id": "fy2027", "fiscal_year": "2026-27", "stage": "recommended", "area_pages": [394, 398], "fund_pages": [402, 409], "project_pages": [412, 463] }
+  ]
+}

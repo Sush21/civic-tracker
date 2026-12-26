@@ -1,3 +1,36 @@
 dist/
+dist-preview/
 node_modules/
 .DS_Store
+
+# Python caches record local paths, and .env files can hold secrets.
+__pycache__/
+*.pyc
+.venv/
+.env*
+
+# data/ is deny by default. Raw files, staging rows and candidate releases can hold
+# personal data or unreviewed figures. Only the files listed here may be committed,
+# so a new folder or file type stays out until someone adds it on purpose.
+/data/*
+!/data/raw/
+/data/raw/*
+!/data/raw/manifest.json
+!/data/release-approvals.json
+!/data/release-lock.json
+!/data/releases/
+/data/releases/*
+!/data/releases/*.json
+!/data/releases/archive/
+/data/releases/archive/*
+!/data/releases/archive/*.json
+
+# Terraform: state and variable files can hold account details and email
+# addresses. The lock files pin provider versions and must be committed.
+.terraform/
+*.tfstate*
+*.tfvars
+*.tfvars.json
+*.tfplan
+*_override.tf
+!.terraform.lock.hcl

@@ -3,23 +3,49 @@ on:
   push: { branches: [main] }
   pull_request:
   workflow_dispatch:
-permissions: { id-token: write, contents: read }
+permissions: { contents: read }
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version: 22 }
       - run: npm run build
       - run: npm run check
-      # Deploy only from main, and only once the AWS variables are set (see docs/DEPLOY.md).
-      - if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.AWS_ROLE_ARN != ''
-        uses: aws-actions/configure-aws-credentials@v4
-        with: { role-to-assume: "${{ vars.AWS_ROLE_ARN }}", aws-region: "${{ vars.AWS_REGION }}" }
-      - if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.AWS_ROLE_ARN != ''
-        run: |
-          aws s3 sync dist "s3://${{ vars.S3_BUCKET }}" --delete --exclude "assets/*" --exclude "downloads/*" --cache-control "public,max-age=300"
-          aws s3 sync dist/assets "s3://${{ vars.S3_BUCKET }}/assets" --cache-control "public,max-age=3600"
-          aws s3 sync dist/downloads "s3://${{ vars.S3_BUCKET }}/downloads" --cache-control "public,max-age=31536000,immutable"
-          aws cloudfront create-invalidation --distribution-id "${{ vars.CLOUDFRONT_DISTRIBUTION_ID }}" --paths "/*"
+      # Guards for escaping, CSV safety, approvals and privacy. None needs the git-ignored data.
+      - run: npm run release:test
+      - run: npm run pages:test
+      - run: node --test scripts/extract/test/work-orders.test.mjs
+      - run: node --test scripts/connectors/test/connectors.test.mjs
+      # The deploy job publishes exactly these files, not a second build.
+      - if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with: { name: site, path: dist, if-no-files-found: error, retention-days: 7 }
+
+  # Runs only from main, behind two gates (see docs/DEPLOY.md): the repository variable
+  # DEPLOY_ENABLED must be 'true', and a person must approve the "production"
+  # environment, which holds its settings. Only this job can request an AWS token.
+  deploy:
+    needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    environment: production
+    concurrency: { group: deploy-production, cancel-in-progress: false }
+    permissions: { id-token: write }
+    env:
+      S3_BUCKET: ${{ vars.S3_BUCKET }}
+      DISTRIBUTION_ID: ${{ vars.CLOUDFRONT_DISTRIBUTION_ID }}
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { name: site, path: dist }
+      - uses: aws-actions/configure-aws-credentials@dc15517bef6b1d2dbba9c6871a971c61ecfbc08e # v6.3.2
+        with: { role-to-assume: "${{ secrets.AWS_ROLE_ARN }}", aws-region: "${{ vars.AWS_REGION }}", mask-aws-account-id: true }
+      # Downloads are cached briefly, like pages: a release withdrawn for privacy must
+      # not stay in browser caches.
+      - run: |
+          aws s3 sync dist "s3://$S3_BUCKET" --delete --exclude "assets/*" --exclude "downloads/*" --cache-control "public,max-age=300"
+          aws s3 sync dist/assets "s3://$S3_BUCKET/assets" --cache-control "public,max-age=3600"
+          aws s3 sync dist/downloads "s3://$S3_BUCKET/downloads" --cache-control "public,max-age=300"
+          aws cloudfront create-invalidation --distribution-id "$DISTRIBUTION_ID" --paths "/*"

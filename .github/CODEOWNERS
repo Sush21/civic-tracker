@@ -1,0 +1,17 @@
+# GitHub asks the owner to review pull requests that touch these files.
+# It only blocks a merge if branch protection requires it: see docs/DEPLOY.md.
+
+# What may be published
+/data/release-approvals.json @Sush21
+/data/release-lock.json @Sush21
+/data/releases/ @Sush21
+
+# What builds and checks the site
+/src/ @Sush21
+/scripts/ @Sush21
+/package.json @Sush21
+/site.config.json @Sush21
+
+# Who can deploy, and where
+/infra/ @Sush21
+/.github/ @Sush21

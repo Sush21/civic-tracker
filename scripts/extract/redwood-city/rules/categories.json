@@ -1,0 +1,47 @@
+{
+  "version": "1.0.0",
+  "about": "Puts each operating line in one resident-facing category. Checked in this order: program, fund, department. Departments go through department-crosswalk.json first. Labels are drafts. judgement: true means the owner should confirm.",
+  "counted_fund_groups": ["GENERAL FUNDS", "SPECIAL REVENUE FUNDS", "CAPITAL IMPROVEMENT FUNDS", "DEBT SERVICE FUNDS", "ENTERPRISE FUNDS"],
+  "not_counted": "Internal service and fiduciary funds are left out because the books leave them out of TOTAL ALL FUNDS. Departments already pay internal service charges from their own lines, so adding them would count the money twice.",
+  "categories": [
+    { "id": "police", "label": "Police", "new": false },
+    { "id": "fire", "label": "Fire and emergency services", "new": false },
+    { "id": "parks", "label": "Parks, recreation and community services", "new": false },
+    { "id": "library", "label": "Library", "new": false },
+    { "id": "public-works", "label": "Streets and public works", "new": false },
+    { "id": "community-dev", "label": "Planning, building and transportation", "new": false },
+    { "id": "admin", "label": "City administration", "new": false },
+    { "id": "water", "label": "Water", "new": true, "why": "About 36 to 56 million dollars a year in its own fund. Inside public-works it would hide street and maintenance costs." },
+    { "id": "sewer", "label": "Sewer", "new": true, "why": "About 36 to 57 million dollars a year in its own fund. Same reason as water." },
+    { "id": "parking", "label": "Parking", "new": true, "why": "One fund shared by police, public works, engineering and finance. Splitting it by department would scatter one service over four categories." },
+    { "id": "housing", "label": "Housing and homelessness", "new": true, "why": "Five housing funds plus a few City Manager programs. By department they would all show as administration." },
+    { "id": "debt-service", "label": "Loan repayments", "new": true, "why": "The books print a separate debt service fund group. It is not a service a department runs." },
+    { "id": "non-departmental", "label": "Citywide costs", "new": true, "why": "The books print these lines outside every department. Any other home would be a guess." }
+  ],
+  "programs": [
+    { "codes": ["61250", "61251", "61255", "66319", "66459", "66482"], "category": "housing", "judgement": true, "reason": "Homelessness, anti-displacement, housing administration, tenant protection and rental assistance programs printed under City Manager or Non-Departmental. Their names say housing; the department rule would call them administration." }
+  ],
+  "funds": [
+    { "fund": "WATER FUND", "category": "water", "judgement": false },
+    { "fund": "SEWER FUND", "category": "sewer", "judgement": false },
+    { "fund": "PARKING FUND", "category": "parking", "judgement": true, "reason": "Includes parking enforcement done by Police." },
+    { "fund": "PFA 2021 VETERANS' MEMORIAL/SENIOR CENTER LEASE BOND FUND", "category": "debt-service", "judgement": false },
+    { "fund": "AFFORDABLE HOUSING AND OTHER REVENUE", "category": "housing", "judgement": false },
+    { "fund": "HOUSING IN-LIEU FEES & OTHER REVENUES", "category": "housing", "judgement": false },
+    { "fund": "LOW & MODERATE INCOME HOUSING ASSET FUND", "category": "housing", "judgement": false },
+    { "fund": "HOUSING SUPPORT FUND", "category": "housing", "judgement": false },
+    { "fund": "GRANTS FUND", "category": "housing", "judgement": true, "reason": "Every line is a federal CDBG or HOME housing grant program, but a small part pays for public services and economic development." }
+  ],
+  "departments": {
+    "police": "police", "fire": "fire", "library": "library", "parks-recreation": "parks", "public-works": "public-works",
+    "community-development": "community-dev", "engineering-transportation": "community-dev", "community-development-transportation": "community-dev",
+    "city-council": "admin", "city-manager": "admin", "city-attorney": "admin", "city-clerk": "admin", "administrative-services": "admin",
+    "finance": "admin", "information-technology": "admin", "human-resources": "admin", "non-departmental": "non-departmental"
+  },
+  "department_notes": [
+    { "department": "engineering-transportation", "judgement": true, "reason": "Kept with community-dev because the two were one department until the FY 2025-26 book. A separate category would have no figures before that. It also carries capital project staff in the Capital Outlay Fund." },
+    { "department": "public-works", "judgement": true, "reason": "Includes the Docktown Marina Fund and landscape or street maintenance district funds, by department." },
+    { "department": "non-departmental", "judgement": true, "reason": "Includes a General Funds Debt Service line of 3,089,050 a year from 2024-25 recommended on. The lease bond fund shows nearly the same amount, so one payment may be counted twice inside the City's own TOTAL ALL FUNDS. Not confirmed, and not adjusted." }
+  ],
+  "no_department": { "category": "non-departmental", "judgement": false, "reason": "Technical adjustments in the FY 2026-27 book are printed at fund level with no department. Fund rules are checked first, so those in water, sewer, parking and housing funds stay there." }
+}

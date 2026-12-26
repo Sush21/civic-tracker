@@ -1,0 +1,77 @@
+{
+  "release": {
+    "id": "bengaluru-1.0.0",
+    "created": "2026-12-13",
+    "parent": "bengaluru-sample-0.1",
+    "changes": [
+      { "en": "This is the first release with real payment data. It replaces a test version that used made-up figures." },
+      { "en": "No figure, ward, contractor, source link or population number from the test version was kept." }
+    ]
+  },
+  "government": {
+    "id": "bengaluru",
+    "name": { "en": "Bengaluru", "kn": "ಬೆಂಗಳೂರು" },
+    "body": "Bruhat Bengaluru Mahanagara Palike (BBMP)",
+    "bodyNote": "This name comes from the names of the files. The files themselves do not say who made the payments.",
+    "currency": "INR",
+    "locales": ["en", "kn"],
+    "areaKind": "ward",
+    "population": null,
+    "households": null,
+    "hero": { "en": "What was spent on my road?", "kn": "ನನ್ನ ರಸ್ತೆಗೆ ಎಷ್ಟು ಖರ್ಚಾಗಿದೆ?" }
+  },
+  "payer": { "id": "bbmp", "name": "Bruhat Bengaluru Mahanagara Palike (BBMP)" },
+  "contractorCodeScheme": "x-bbmp-contractor-code",
+  "categoryScheme": {
+    "id": "bengaluru-work-categories",
+    "file": "scripts/extract/rules/bengaluru-work-categories.json",
+    "labels": "scripts/extract/review/labels-round-2-held-out.json",
+    "judgedBy": "The same software that wrote the sorting rules, without seeing the category already chosen. No person took part.",
+    "notes": {
+      "roads": null,
+      "drains": null,
+      "roads-and-drains": "One amount covers both roads and drains. The files do not show how it is split.",
+      "street-lighting": "Installing, repairing and running street lights.",
+      "water-supply": "Borewells, drinking-water plants, water tankers and rainwater harvesting.",
+      "sanitation": "Sewer lines and public toilets. Stormwater drains are counted separately.",
+      "waste": null,
+      "health": null,
+      "education": null,
+      "parks": null,
+      "public-buildings": "Offices, community halls, prayer halls, burial grounds and markets.",
+      "public-safety": "Security cameras (CCTV) and control rooms.",
+      "consultancy": "Reports, supervision and project management. The building work itself is counted separately.",
+      "ward-maintenance": "Labour, vehicles, materials and emergency works, where the description names no specific work.",
+      "multiple-works": "One amount covers different kinds of work. The files do not show how it is split.",
+      "welfare": "Homes for low-income families, and grants for festivals.",
+      "admin": null,
+      "unclassified": "The description does not say what kind of work was done."
+    }
+  },
+  "period": { "fiscalYear": "2025-26", "startDate": "2025-04-01", "endDate": "2026-03-31" },
+  "rawManifest": "data/raw/manifest.json",
+  "manifestWording": {
+    "manually supplied; source page given by the repo owner, not checked against the published file": "We added this file by hand. It was not downloaded automatically from the linked page.",
+    "Other (Public Domain), as shown on the dataset page; read by the repo owner on 2026-12-13": "The OpenCity page for this dataset showed this licence on 13 December 2026."
+  },
+  "inputs": [
+    {
+      "source": "bbmp-payments-198",
+      "areaSet": "198",
+      "areaCount": 198,
+      "rows": "data/staging/bengaluru/work-orders-198.jsonl",
+      "manifest": "data/staging/bengaluru/work-orders-198.manifest.json",
+      "sha256": "0173a9b1af4771151a8e0db873eebd311f09599d7c5652e683606fa0590be45b",
+      "control": { "count": 4729, "gross": 31690638095, "nett": 28575810946, "deduction": 3114827149 }
+    },
+    {
+      "source": "bbmp-payments-225",
+      "areaSet": "225",
+      "areaCount": 225,
+      "rows": "data/staging/bengaluru/work-orders-225.jsonl",
+      "manifest": "data/staging/bengaluru/work-orders-225.manifest.json",
+      "sha256": "6df1c21b90b70180eed00c43be475165709f48cd62d0304998cada009781fe81",
+      "control": { "count": 1628, "gross": 7878774829, "nett": 7209081851, "deduction": 669692978 }
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 {
   "siteName": "Civic Spending Tracker",
-  "baseUrl": "",
+  "baseUrl": "https://jaagodesh.org",
   "contactEmail": "",
+  "indexNamedPages": true,
   "cities": ["bengaluru", "redwood-city"]
 }

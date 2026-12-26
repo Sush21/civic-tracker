@@ -4,48 +4,533 @@ The site is a folder of static files (`dist/`), so the MVP's public surface need
 only S3 and CloudFront. The database, pipeline and search API from the plan come
 later (stage 2) and do not block putting the site online.
 
-## Stage 1: static site (about an hour, a few dollars a month at low traffic)
+## Stage 1: static site on jaagodesh.org
 
-Region: `ap-south-1` (Mumbai) for the bucket, as the plan chose an India region.
-CloudFront is global, so Redwood City pages load quickly too.
+The site runs from a private S3 bucket in `ap-south-1` behind CloudFront. Both were
+created in the console; `infra/terraform/` takes them over without replacing them.
 
-1. **S3 bucket.** Create a private bucket in `ap-south-1` (for example
-   `civic-spending-tracker-site`). Keep "Block all public access" on. Turn on versioning.
-2. **Certificate.** If you have a domain, request an ACM certificate for it in
-   `us-east-1` (CloudFront only reads certificates from that region) and validate by DNS.
-   Without a domain you can start on the `*.cloudfront.net` address.
-3. **CloudFront distribution.**
-   - Origin: the S3 bucket, with Origin Access Control (OAC). Let the console add
-     the bucket policy that allows only this distribution to read.
-   - Viewer protocol: redirect HTTP to HTTPS. Compression on (gzip and Brotli).
-   - Create a CloudFront Function from `infra/cloudfront-index-rewrite.js` and attach
-     it to the default behaviour as **viewer request**. Without it, `/bengaluru/`
-     returns AccessDenied, because a private S3 origin does not resolve directory indexes.
-   - Custom error response: 403 and 404 → `/404.html` with status 404.
-   - Add the domain and certificate if you have them.
-4. **DNS.** In Route 53 (or your registrar), point the domain at the distribution
-   (alias A/AAAA record).
-5. **GitHub → AWS without stored keys.**
-   - IAM → Identity providers → add OpenID Connect provider
-     `https://token.actions.githubusercontent.com`, audience `sts.amazonaws.com`.
-   - Create a role trusted by that provider, limited to this repository's `main` branch
-     (`repo:<owner>/<repo>:ref:refs/heads/main`), with a policy allowing
-     `s3:ListBucket`, `s3:PutObject`, `s3:DeleteObject` on the bucket and
-     `cloudfront:CreateInvalidation` on the distribution.
-   - In the GitHub repo → Settings → Secrets and variables → Actions → Variables, set
-     `AWS_ROLE_ARN`, `AWS_REGION` (`ap-south-1`), `S3_BUCKET`, `CLOUDFRONT_DISTRIBUTION_ID`.
-6. **Deploy.** Push to `main`. `.github/workflows/deploy.yml` builds, runs the link and
-   page-weight checks, syncs `dist/` to the bucket and invalidates the cache. Until the
-   variables are set, the workflow only builds and checks.
-7. **Before going public.** Set `baseUrl` and `contactEmail` in `site.config.json`.
-   While the release is sample data, keep the distribution unlisted or behind
-   CloudFront basic auth / WAF IP allow-list so nobody mistakes sample figures for real ones.
+| Folder in `infra/terraform/` | What it holds | AWS rights needed |
+| --- | --- | --- |
+| `00-guardrail` | Monthly cost alert for the whole account | Budgets |
+| `10-state` | S3 bucket that stores Terraform's records ("state") | S3 |
+| `20-dns` | DNS zone, certificate and email records (by default: the domain has no email) | Route 53, ACM |
+| `30-site` | The existing bucket, CloudFront distribution and function; later headers and domain | S3, CloudFront, WAF read, Route 53 |
+| `40-github-oidc` | The role GitHub uses to deploy | **IAM administrator** |
 
-Manual first deploy, if you want to see it before wiring up CI:
+**How every step works.** `terraform apply` first shows a plan and waits. Compare its last
+line ("Plan: ...") with the numbers below. Type `yes` only if they match; anything else
+cancels without changing AWS. Paste one block at a time, because Terraform would
+read a second pasted command as your answer. If a command fails, stop there: later steps
+depend on earlier ones.
 
-    npm run build && npm run check
-    aws s3 sync dist s3://<bucket> --delete
-    aws cloudfront create-invalidation --distribution-id <id> --paths "/*"
+**Keep plans private.** A plan can contain the alert email and account details. Never save one in the repo
+(`.gitignore` only catches names ending in `.tfplan`), and never paste plan output into a public pull request.
+
+**Order.** Finish steps 0 and 1 before pushing this code to GitHub. The code names the state
+bucket, bucket names are shared by all AWS customers, and this repo is public, so someone
+could otherwise take the name first.
+
+### Set up (in every new terminal)
+
+These steps need Terraform 1.11 or later. Nothing here installs it; how and where to run it is the
+owner's choice. Check that it is available. **Stop if** the command is not found:
+
+    terraform version
+
+From the top folder of the repo, say which account and login to use. Replace the number:
+
+    cd infra/terraform
+    export AWS_PROFILE=civic-tracker
+    export TF_VAR_aws_account_id=000000000000
+
+Check the login. Expect `OK: right account, not root`. **Stop** if it says STOP:
+
+    ../check-identity.sh
+
+### 0. Cost alert
+
+**What it does:** AWS emails you when the month's spending passes 50%, 80% and 100% of $20, or
+is forecast to pass $20. It is free. Terraform's records stay on your computer until step 1.
+
+Type your alert address when asked. It is not saved in the repo:
+
+    printf 'Alert email: '; read -r TF_VAR_alert_email; export TF_VAR_alert_email
+
+Use local records for steps 0 and 1, because the bucket for them does not exist yet:
+
+    for d in 00-guardrail 10-state; do printf 'terraform {\n  backend "local" {}\n}\n' > $d/local_override.tf; done
+
+Create the alert:
+
+    terraform -chdir=00-guardrail init && terraform -chdir=00-guardrail apply
+
+**Expect:** `1 to add, 0 to change, 0 to destroy`, then `Apply complete`.
+**Stop if** you see other numbers or an access error.
+**Undo:** `terraform -chdir=00-guardrail destroy`.
+
+### 1. State bucket
+
+**What it does:** creates a private, versioned bucket for Terraform's records, then moves
+the records from your computer into it. Costs under one cent a month.
+
+    terraform -chdir=10-state init && terraform -chdir=10-state apply
+
+**Expect:** `5 to add, 0 to change, 0 to destroy`, then `Apply complete`.
+**Stop if** it fails, above all with `BucketAlreadyExists`: someone else owns that name. Do not
+continue to the move; the name must first be changed in the code.
+
+Prove the bucket is in your account before sending anything to it:
+
+    aws s3api get-bucket-versioning --bucket civic-tracker-tfstate --expected-bucket-owner "$TF_VAR_aws_account_id"
+
+**Expect:** `"Status": "Enabled"`. **Stop if** it says `AccessDenied` or anything else.
+
+Move the records. First switch both folders to the bucket:
+
+    rm 00-guardrail/local_override.tf 10-state/local_override.tf
+
+Move the cost alert's record. It asks whether to copy the existing state; answer `yes`:
+
+    terraform -chdir=00-guardrail init -migrate-state
+
+Wait for `successfully initialized`. Then move the bucket's own record, and answer `yes` again:
+
+    terraform -chdir=10-state init -migrate-state
+
+Check both moved:
+
+    terraform -chdir=00-guardrail plan && terraform -chdir=10-state plan
+
+**Expect:** `No changes` twice. **Stop if** either wants to add something: its record did not
+move. Do not apply, and do not delete the local files. Send the local copy to the bucket, then
+run the check again. For the cost alert (for the bucket, replace `00-guardrail` with `10-state`):
+
+    terraform -chdir=00-guardrail state push terraform.tfstate
+
+Only after `No changes` twice, delete the local copies, because they contain your email address:
+
+    find 00-guardrail 10-state -maxdepth 1 -name 'terraform.tfstate*' -delete
+
+**Undo:** leave the bucket in place. Everything later depends on it, so it is protected
+from deletion.
+
+### 2. DNS zone and certificate
+
+**What it does:** creates the domain's records in Route 53 ($0.50 a month) and asks AWS for a
+free certificate. Nothing public changes, because the domain still uses GoDaddy's nameservers.
+
+**Plan to do step 2b the same day.** AWS cancels the certificate request if the nameservers are
+not switched within 72 hours.
+
+**If you already have an email provider's ownership value** (a TXT value), add it now and apply once. In
+`20-dns/variables.tf`, replace `default  = {}` under `variable "mail"`, pasting the value without extra quotation marks.
+Otherwise skip this; it can be added later.
+
+    default = {
+      apex_txt = ["PASTE-VERIFICATION-VALUE"]
+    }
+
+Then, in either case:
+
+    terraform -chdir=20-dns init && terraform -chdir=20-dns apply
+
+**Expect:** `8 to add, 0 to change, 0 to destroy`, then four `name_servers`. The number is the same with an
+ownership value, because it shares one record with SPF. The provider can see it only after step 2b.
+**Stop if** you see other numbers.
+**Undo** (only before step 2b): delete the `prevent_destroy` line in `20-dns/main.tf`, then
+`terraform -chdir=20-dns destroy`.
+
+**If the 72 hours passed** (the status in step 2b is `VALIDATION_TIMED_OUT`), request a new one:
+
+    terraform -chdir=20-dns apply -replace=aws_acm_certificate.site
+
+Expect only the certificate and its validation records to be replaced, never the zone.
+
+### 2b. Switch the nameservers
+
+**What it does:** moves control of jaagodesh.org from GoDaddy's nameservers to Route 53. GoDaddy's
+parking page disappears, and the domain shows nothing until step 3c.
+
+- Before: `ns15.domaincontrol.com` and `ns16.domaincontrol.com`
+- After: the four `name_servers` from step 2
+
+Three checks first.
+
+    dig +short DS jaagodesh.org
+
+**Expect:** no output. **Stop if** it prints anything: the domain uses DNSSEC, and switching
+now would take it offline.
+
+    dig +short MX jaagodesh.org "@$(terraform -chdir=20-dns output -raw first_name_server)"
+
+**Expect:** `0 .` **Stop if** it prints nothing or times out: the new zone is not answering.
+
+    dig +short SOA jaagodesh.org @ns15.domaincontrol.com
+
+**Expect:** a line starting `ns15.domaincontrol.com.` This is your way back, so also sign in to
+GoDaddy and confirm the domain's DNS page still opens. If either fails you can still go ahead, but the undo
+below will not work.
+
+Print the switch command, read it, then paste the line it prints:
+
+    terraform -chdir=20-dns output -raw switch_command; echo
+
+**Expect:** an `OperationId`. Ten minutes later, check the result:
+
+    aws route53domains get-domain-detail --region us-east-1 --domain-name jaagodesh.org --query 'Nameservers[].Name'
+
+**Expect:** the four new names. After an hour or more:
+
+    dig +short NS jaagodesh.org
+
+    aws acm list-certificates --region us-east-1 --query 'CertificateSummaryList[].[DomainName,Status]' --output text
+
+**Expect:** the four new names, and `jaagodesh.org ISSUED`. **Stop if** the certificate is not
+issued after a day: do not start step 3c.
+
+**Once email is on, do not use this undo**: it drops every mail record. Fix records in Route 53 instead, or
+first copy every mail record to GoDaddy.
+
+**Undo**, only if the GoDaddy checks above still pass:
+
+    aws route53domains update-domain-nameservers --region us-east-1 --domain-name jaagodesh.org --nameservers Name=ns15.domaincontrol.com Name=ns16.domaincontrol.com
+
+Some resolvers remember nameservers for up to two days. After any switch or undo, wait 48 hours
+from when `dig +short NS` shows the new answer before deleting the zone nobody uses any more.
+
+### 2c. Lock the domain (recommended)
+
+**What it does:** stops the domain being moved to another registrar without unlocking it first. Free.
+
+    aws route53domains enable-domain-transfer-lock --region us-east-1 --domain-name jaagodesh.org
+
+**Expect:** an `OperationId`. Ten minutes later this should list `clientTransferProhibited`:
+
+    aws route53domains get-domain-detail --region us-east-1 --domain-name jaagodesh.org --query StatusList
+
+**Undo:** the same command with `disable-domain-transfer-lock`.
+
+### Turn on email (any time after step 2b)
+
+**What it does:** lets jaagodesh.org send and receive mail. Until then, its records tell everyone it has
+no email, and mail claiming to come from it is rejected. The provider is not chosen yet. These steps
+work for an outside mailbox (such as Zoho Mail) or Amazon SES. SES also needs receiving and forwarding set up, which is
+separate work not written yet.
+
+**Decide first:** people will send corrections here, so the mailbox will hold personal data. INF-9 keeps Indian
+residents' data in `ap-south-1`. An outside mailbox is not in AWS at all, so choose its India data centre
+at sign-up if it has one, and record that exception.
+
+All values come from the provider's own setup screens. Never copy them from a guide or guess them. They are public once in
+DNS, so they can be committed. Put them in `20-dns/variables.tf`, in the `default` of `mail`:
+
+| The provider's screen shows | Put it in |
+| --- | --- |
+| A TXT value to prove you own the domain | `apex_txt` |
+| MX servers with priorities | `mx`, each as `"priority server"` |
+| An SPF value, starting `v=spf1` | `spf`. There can be only one, so merge if you have two services |
+| A DKIM record named `something._domainkey` | `dkim`, with `"something"` in quotation marks as the key, and its type (`TXT` or `CNAME`) |
+| Any record on a subdomain, such as a bounce address | `other_records`, with the name without `.jaagodesh.org` |
+
+If the screen shows a value inside quotation marks, leave those marks out. Terraform adds them.
+
+**First, prove ownership.** Skip this if you added the value in step 2. Replace `default = {}`, pasting the provider's value:
+
+    default = {
+      apex_txt = ["PASTE-VERIFICATION-VALUE"]
+    }
+
+Then apply:
+
+    terraform -chdir=20-dns apply
+
+**Expect:** `0 to add, 1 to change, 0 to destroy`. Then finish verification on the provider's screen.
+
+**Then turn on mail.** Create the mailbox and the DKIM key at the provider, and fill in the rest:
+
+    default = {
+      apex_txt     = ["PASTE-VERIFICATION-VALUE"]
+      mx           = ["PASTE-PRIORITY PASTE-SERVER"]
+      spf          = "PASTE-SPF-VALUE"
+      dkim         = { "PASTE-SELECTOR" = { type = "TXT", value = "PASTE-DKIM-VALUE" } }
+      dmarc_policy = "quarantine"
+    }
+
+Then apply:
+
+    terraform -chdir=20-dns apply
+
+**Expect:** 3 to change (MX, TXT and DMARC), 0 to destroy, and one to add for each DKIM or other record. **Stop if** the plan
+mentions `aws_route53_zone` or `aws_acm_certificate`: email never needs to touch those.
+
+**Check** after an hour: send a message to the new address, and one from it to a Gmail account. In Gmail,
+open the message → Show original. **Expect** `PASS` for SPF, DKIM and DMARC. **Stop if** any fails: with
+`quarantine`, such mail lands in spam instead of being lost.
+Then add the move to `reject` to your calendar: see "Later".
+
+**Undo:** change DNS first, then the provider. Set `default = {}` again and apply; mail to the domain stops. Wait two
+days for old answers to expire, and only then close the provider account. Closing it first would leave the domain
+pointing at a service you no longer control.
+
+Turning on mail also relaxes one DMARC setting by itself. With no mail, the checks demand an exact domain match. Mail
+services can send bounces through a subdomain, and Amazon SES always does, which an exact match rejects. The
+relaxed setting accepts subdomains of jaagodesh.org only, so other domains still fail.
+
+### 3a. Let Terraform adopt the live site
+
+**What it does:** records the existing bucket, distribution and function in Terraform. The site
+stays as it is, apart from tags.
+
+    terraform -chdir=30-site init && terraform -chdir=30-site apply
+
+**Expect exactly** `9 to import, 0 to add, 3 to change, 0 to destroy`. The only changes may be:
+
+- `aws_s3_bucket.site`: two tags
+- `aws_cloudfront_distribution.site`: two tags
+- `aws_cloudfront_function.viewer_request`: two tags and `publish = true`, with no change to `code`
+
+**Stop if** any number differs or any other line has `+`, `-` or `~`. Someone has changed the
+site since this was written.
+
+Afterwards check two pages and a second plan:
+
+    SITE="https://$(terraform -chdir=30-site output -raw distribution_domain)"
+    curl -s -o /dev/null -w '%{http_code}\n' "$SITE/" "$SITE/bengaluru/"
+
+    terraform -chdir=30-site plan
+
+**Expect:** `200` twice, then `No changes`. **Stop if** not.
+**Undo:** nothing needs undoing on the site. To make Terraform forget a resource for good, do both:
+
+1. Delete its `resource` block from `30-site/` and its `import` block from `imports.tf`, with anything that
+   refers to it. Otherwise the next apply adopts it again.
+2. Run `terraform -chdir=30-site state rm NAME`, then `plan`. **Stop if** the plan wants to destroy anything.
+
+Never use `destroy` here.
+
+### 3b. Error page and security headers
+
+**What it does:** unknown addresses show the "Page not found" page, and browsers are told to
+refuse outside scripts and outside framing. Charts under `/embed/` can still be embedded anywhere.
+
+**The new build must be live first**, which means doing step 4 before this one. The pages put online in
+November draw chart bars with `style` attributes, which the new rules block: every bar would
+lose its width. The current build draws them as SVG instead.
+
+Set the address again, in case this is a new terminal:
+
+    SITE="https://$(terraform -chdir=30-site output -raw distribution_domain)"
+
+Check that three pages load and none still uses `style` attributes:
+
+    for p in /bengaluru/ /redwood-city/ /bengaluru/embed/budget/; do curl -s -o /dev/null -w '%{http_code} ' "$SITE$p"; curl -s "$SITE$p" | grep -c ' style='; done
+
+**Expect:** `200 0` three times. **Stop if** the first number is not `200` (the page is missing, so the `0` proves
+nothing) or the second is not `0` (the new build is not live yet).
+
+Check that the error page is there:
+
+    curl -s -o /dev/null -w '%{http_code}\n' "$SITE/404.html"
+
+**Expect:** `200`. **Stop if** not: deploy the site first, or unknown addresses will show a bare error.
+
+In `30-site/variables.tf`, change the default of `enable_hardening` to `true`. Then:
+
+    terraform -chdir=30-site apply
+
+**Expect:** `1 to add, 2 to change, 0 to destroy`. It can take several minutes. **Stop if** not. Then check:
+
+    curl -sI "$SITE/nope" | head -1
+
+    curl -sI "$SITE/" | grep -iE 'security|frame|nosniff|referrer'
+
+    curl -sI "$SITE/bengaluru/embed/budget/" | grep -i frame
+
+**Expect:** a `404`; five headers; then `frame-ancestors *` and no `x-frame-options`. Also open a city
+page and confirm that search works and the chart bars have different widths. Commit the change.
+
+**Undo:** set the default back to `false` and apply. Expect `0 to add, 2 to change, 1 to destroy`: the
+headers function. If that fails with `FunctionInUse`, the function was not detached first. Do it in two steps:
+
+1. In `30-site/cdn.tf`, delete the `dynamic "function_association"` block, set `enable_hardening`
+   back to `true`, and apply. This detaches the function and keeps it.
+2. Set `enable_hardening` to `false` and apply. This deletes it. Then restore the block.
+
+### Before going public
+
+Set `baseUrl` (`https://jaagodesh.org`) and `contactEmail` in `site.config.json`.
+Use a `contactEmail` that already receives mail: see "Turn on email". Without
+`baseUrl`, the embed code shown to readers has no address in it. The `*.cloudfront.net`
+address is already reachable by anyone who has it, with a sample-data banner on the pages that show figures.
+
+### 3c. Turn on the domain
+
+**What it does:** serves the site at jaagodesh.org and redirects www to it. **Only after the owner
+has reviewed real data**: the site still shows sample figures.
+
+In `30-site/variables.tf`, change the default of `enable_custom_domain` to `true`. Then:
+
+    terraform -chdir=30-site apply
+
+**Expect:** `4 to add, 1 to change, 0 to destroy`. **Stop if** it says no certificate or zone was
+found: step 2b is not finished. Then check:
+
+    curl -sI https://jaagodesh.org/ | head -1
+
+    curl -sI 'https://www.jaagodesh.org/bengaluru/?q=a' | grep -iE '^HTTP|^location|^strict'
+
+    curl -sI --tls-max 1.1 https://jaagodesh.org/ || echo refused
+
+**Expect:** a `200`; then a `301` to `https://jaagodesh.org/bengaluru/?q=a` with a
+`strict-transport-security` line; then `refused`. Commit the change.
+
+**Undo:** set it back to `false` and apply. Expect `0 to add, 1 to change, 4 to destroy`: the four DNS
+records. Browsers remember to use HTTPS for one day.
+
+### 4. Deploying from GitHub
+
+A push to `main` builds and checks the site. It publishes only when the repository
+variable `DEPLOY_ENABLED` is `true` **and** a person approves the run. Keep this order,
+because GitHub creates a missing environment without any protection.
+
+1. GitHub → Settings → Environments → New environment, named `production`.
+   - Required reviewers: the owner. Leave "Prevent self-review" off while one person maintains the repo.
+   - Turn off "Allow administrators to bypass configured protection rules".
+   - Deployment branches and tags: selected branches, `main` only.
+2. Create the role. This needs an IAM administrator login that is **not** root. Use a separate terminal,
+   do the set-up above, then switch to that login. Replace the profile name:
+
+       export AWS_PROFILE=your-admin-profile
+       ../check-identity.sh
+
+   **Expect:** `OK: right account, not root`, ending in your administrator's name, not the everyday one.
+   **Stop if** not. Close this terminal after this step, so later steps do not run as administrator.
+
+   See whether the account already trusts GitHub:
+
+       aws iam list-open-id-connect-providers
+
+   **Stop if** the list contains `token.actions.githubusercontent.com`. Run
+   `terraform -chdir=40-github-oidc init`, then import it with
+   `terraform -chdir=40-github-oidc import aws_iam_openid_connect_provider.github ARN`, using the ARN shown,
+   and note that it existed before: it changes the undo below.
+
+       terraform -chdir=40-github-oidc init && terraform -chdir=40-github-oidc apply
+
+   **Expect:** `3 to add, 0 to change, 0 to destroy`.
+   If you imported the provider, expect `2 to add, 1 to change` instead, and the change may only add tags.
+   **Stop if** it alters `client_id_list` or `thumbprint_list`: other roles may depend on them.
+3. In the `production` **environment**, not the repository, add:
+   - Secret `AWS_ROLE_ARN`: the `deploy_role_arn` output. It contains the account ID, and logs here are public.
+   - Variables `AWS_REGION` (`ap-south-1`), `S3_BUCKET` and `CLOUDFRONT_DISTRIBUTION_ID` (outputs of `30-site`).
+4. When ready to publish, add the **repository** variable `DEPLOY_ENABLED` = `true`.
+
+The role can list, write and delete files in the site bucket and clear this distribution's
+cache, nothing else. Only the `production` environment on this repository's `main` branch can use it.
+
+**If the deploy says `Not authorized to perform sts:AssumeRoleWithWebIdentity`,** the name GitHub
+sends does not match the role. This shows what GitHub sent:
+
+    aws cloudtrail lookup-events --region ap-south-1 --lookup-attributes AttributeKey=EventName,AttributeValue=AssumeRoleWithWebIdentity --max-results 5 --query 'Events[].CloudTrailEvent' --output text | grep -oE 'repo:[^"]+'
+
+Compare it with `github_subject` in `40-github-oidc/main.tf`:
+
+- **It differs, but names this repository and ends in `:environment:production`:** copy the exact text into
+  `github_subject` and apply.
+- **It is already the same:** stop and ask for a review. One of the other conditions is refusing the
+  deploy, and that may be correct.
+- **It names anything else:** stop and find out why.
+
+Never remove a condition, and never use `*` or `StringLike`. A loose match can let other repositories or
+branches deploy.
+
+**Stop deploys at once:** delete `DEPLOY_ENABLED`. **Undo a bad deploy:** revert the commit and
+approve the new run.
+
+**Remove GitHub's access** (as the administrator): `terraform -chdir=40-github-oidc destroy`. Expect 3 to destroy.
+If the GitHub provider existed before and you imported it, other roles may use it, and `destroy` would
+break them. First make Terraform forget it, then expect 2 to destroy:
+
+    terraform -chdir=40-github-oidc state rm aws_iam_openid_connect_provider.github
+
+### Protecting `main`
+
+`.github/CODEOWNERS` names the owner for the files that decide what is published and who can
+deploy. On its own it only asks for a review. GitHub → Settings → Rules → Rulesets → New branch ruleset for `main`:
+
+- Require a pull request before merging, and require the `build` status check to pass.
+- Block force pushes and restrict deletions.
+- Leave the bypass list empty.
+
+**With one maintainer, do not also require approvals.** GitHub does not let people approve their own
+pull requests, so every one would be stuck. The ruleset then guarantees that changes are visible and
+checked, not that a second person agreed. The real stop is the approval on the `production` environment.
+
+Turn on "Require review from Code Owners" (with 1 approval) once pull requests come from someone else: a
+second maintainer, or a separate GitHub account for the agents that has write but not admin access.
+
+### Withdrawing a published release
+
+For personal data or a legal request. A new deploy is not enough: it never deletes from `downloads/`, and the bucket keeps
+old versions of every file. These deletions are permanent, so a person runs them.
+
+1. Reject any deploy waiting for approval. Remove the release from the repo so a build no longer makes
+   its pages and downloads, then approve the deploy of that change. **Stop if** the `deploy` job does not finish
+   with a green tick: the steps below would then delete the wrong versions.
+2. Remove GitHub's copies. Each `main` build keeps the whole site for 7 days as a `site` artifact that
+   anyone signed in to GitHub can download. GitHub → Actions → open each run on `main` from the last 7 days that
+   contained the release → Artifacts → delete `site` (or delete the run). The old commits also show the
+   data until the repo's history is rewritten and GitHub Support clears cached copies.
+3. List every stored version of the release's downloads. Replace the release ID:
+
+       RELEASE=put-the-release-id-here
+       aws s3api list-object-versions --bucket civic-tracker --prefix "downloads/$RELEASE/" --output json --query '{Objects: [Versions,DeleteMarkers][][].{Key:Key,VersionId:VersionId} | [:1000]}' > /tmp/withdraw.json
+
+   **Stop if** any file in `/tmp/withdraw.json` is not under that release. Then delete them:
+
+       aws s3api delete-objects --bucket civic-tracker --delete file:///tmp/withdraw.json --query 'Errors'
+
+   **Expect:** `null`.
+4. Pages also showed the data. List all superseded versions of every file. This removes the
+   ability to restore older pages:
+
+       aws s3api list-object-versions --bucket civic-tracker --output json --query '{Objects: [Versions[?IsLatest==`false`],DeleteMarkers][][].{Key:Key,VersionId:VersionId} | [:1000]}' > /tmp/withdraw.json
+
+   Run the delete command from step 3 again. Repeat both until the list is empty (`"Objects": []`).
+5. Clear CloudFront's copies, using the `distribution_id` output of `30-site`:
+
+       aws cloudfront create-invalidation --distribution-id "$(terraform -chdir=30-site output -raw distribution_id)" --paths '/*'
+
+6. Check an old download address and an old page that showed the data. Replace both paths:
+
+       SITE="https://$(terraform -chdir=30-site output -raw distribution_domain)"
+       for p in /downloads/OLD-RELEASE/budget.csv /bengaluru/project/OLD-ID/; do curl -s -o /dev/null -w '%{http_code}\n' "$SITE$p"; done
+
+   **Expect:** `404` twice (`403` before step 3b). If the page still exists in the new release, open it and
+   confirm the withdrawn figures are gone. Browsers drop their copy within five minutes,
+   because downloads are cached no longer than pages. Copies people saved cannot be recalled.
+
+### Later
+
+- [ ] **One week after turning on email**, if SPF, DKIM and DMARC passed throughout: change `dmarc_policy` from
+      `"quarantine"` to `"reject"` in `20-dns/variables.tf` and apply. Expect `0 to add, 1 to change, 0 to destroy`.
+- [ ] **Four weeks after step 3c**, if HTTPS has worked throughout: raise `HSTS` from one day to a year
+      (`max-age=31536000`) in both `infra/cloudfront-viewer-request.js` and `infra/cloudfront-viewer-response.js`.
+- [ ] Optional, after step 3c: CloudFront console → the distribution → Manage plan → attach the hosted
+      zone. The Free plan then covers its $0.50 a month.
+
+### Limits of the CloudFront Free plan
+
+The distribution is on CloudFront's Free flat-rate plan ($0, including the WAF). The plan
+does not allow custom response headers policies or removing the WAF, and allows five cache
+behaviours. That is why security headers come from a CloudFront Function. The function does
+not run on error responses.
+
+Two accepted limits:
+
+- The 404 page has no security headers. It has no script and takes no user input, so there is little to protect.
+- The `*.cloudfront.net` address still accepts TLS 1.0. CloudFront allows a higher minimum only with a custom
+  certificate, so jaagodesh.org gets TLS 1.2 in step 3c.
 
 ## Stage 2: data platform (when the pipeline is built)
 
@@ -58,10 +543,10 @@ Manual first deploy, if you want to see it before wiring up CI:
 | Search API | Lambda + API Gateway (or App Runner) reading RDS, routed at `/api/*` on the same CloudFront distribution, rate-limited with AWS WAF | Replaces the static search index |
 | Map tiles | PMTiles files in the site bucket | No tile server |
 | Release publish | The release builder writes `data/releases/*.json`; the same build and deploy job runs | Old releases stay addressable under `/downloads/<release>/` |
-| Infrastructure as code | Terraform, state in S3 with locking | Stage 1 is small enough to click through once, then import |
+| Infrastructure as code | Terraform, state in S3 with locking | Already in place from stage 1: `infra/terraform/` |
 
 ## Cost and safety notes
 
-- Set an AWS Budgets alert (for example $20/month) before anything else.
+- The AWS Budgets alert ($20/month by default, `00-guardrail`) comes before anything else.
 - Stage 1 has no servers and no database, so there is nothing to patch and no personal data stored.
 - Stage 2's main fixed cost is RDS; a small instance is enough for the MVP.
