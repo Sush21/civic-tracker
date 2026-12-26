@@ -1,7 +1,7 @@
 // Run: node --test infra/email-forwarder/test/forwarder.test.mjs
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { MAX_BYTES, dropReason, makeHandler, rewrite } from '../forwarder.mjs';
+import { MAX_BYTES, dropReason, makeHandler, rewrite, unverified } from '../forwarder.mjs';
 
 const FROM = 'contact@jaagodesh.org';
 const ID = 'abc123def456ghi789';
@@ -53,14 +53,39 @@ test('long and non-Latin sender addresses are split into valid encoded words', (
   assert.ok(words.length > 1 && words.every((w) => w.length <= 75));
 });
 
-test('virus and DMARC reject verdicts are dropped; others are forwarded', () => {
-  assert.equal(dropReason({ virusVerdict: { status: 'FAIL' } }), 'virus');
-  assert.equal(dropReason({ dmarcVerdict: { status: 'FAIL' }, dmarcPolicy: 'REJECT' }), 'dmarc-reject');
-  assert.equal(dropReason({ dmarcVerdict: { status: 'FAIL' }, dmarcPolicy: 'quarantine' }), null);
-  assert.equal(dropReason({ spamVerdict: { status: 'FAIL' }, virusVerdict: { status: 'PASS' } }), null);
+const PASS = { status: 'PASS' };
+const CLEAN = { virusVerdict: PASS, spamVerdict: PASS, spfVerdict: PASS, dkimVerdict: PASS, dmarcVerdict: PASS };
+const SENDER = { source: 'person@example.org' };
+
+test('feedback, viruses (or no clear virus result), spam and DMARC rejects are dropped', () => {
+  for (const source of ['', '<>', ' ', 'bounce-123@eu-west-1.AMAZONSES.com', undefined]) assert.equal(dropReason({ source }, CLEAN), 'feedback', String(source));
+  for (const status of ['FAIL', 'GRAY', 'PROCESSING_FAILED', undefined]) assert.equal(dropReason(SENDER, { ...CLEAN, virusVerdict: { status } }), 'virus', String(status));
+  assert.equal(dropReason(SENDER, { ...CLEAN, spamVerdict: { status: 'FAIL' } }), 'spam');
+  assert.equal(dropReason(SENDER, { ...CLEAN, dmarcVerdict: { status: 'FAIL' }, dmarcPolicy: 'REJECT' }), 'dmarc-reject');
+  assert.equal(dropReason(SENDER, { ...CLEAN, dmarcVerdict: { status: 'FAIL' }, dmarcPolicy: 'quarantine' }), null);
+  assert.equal(dropReason(SENDER, { ...CLEAN, spamVerdict: { status: 'GRAY' } }), null);
+  assert.equal(dropReason({ source: 'person@amazonses.com.example.org' }, CLEAN), null);
 });
 
-const event = (receipt = {}, id = ID) => ({ Records: [{ ses: { mail: { messageId: id, timestamp: '2026-12-26T10:00:00Z' }, receipt } }] });
+test('unverified: DMARC failed, or neither SPF nor DKIM passed', () => {
+  assert.equal(unverified(CLEAN), false);
+  assert.equal(unverified({ ...CLEAN, spfVerdict: { status: 'FAIL' } }), false);
+  assert.equal(unverified({ ...CLEAN, dkimVerdict: { status: 'GRAY' } }), false);
+  assert.equal(unverified({ ...CLEAN, spfVerdict: { status: 'GRAY' }, dkimVerdict: { status: 'FAIL' } }), true);
+  assert.equal(unverified({ ...CLEAN, dmarcVerdict: { status: 'FAIL' } }), true);
+  assert.equal(unverified({}), true);
+});
+
+test('an unverified message says so in the sender label and the Subject', () => {
+  const out = rewrite(msg(['From: person@example.org', 'Subject: Ward 12', ' continued']), FROM, { unverified: true });
+  assert.equal(decodeFrom(out), 'Unverified: person@example.org via jaagodesh.org');
+  assert.match(out.toString('latin1'), /^Subject: Unverified: Ward 12\r\n continued\r$/m);
+  const noSubject = rewrite(msg(['From: person@example.org']), FROM, { unverified: true }).toString('latin1');
+  assert.match(noSubject, /^Subject: Unverified:\r$/m);
+  assert.doesNotMatch(rewrite(msg(['Subject: a']), FROM).toString('latin1'), /Unverified/);
+});
+
+const event = (receipt = CLEAN, id = ID, source = 'person@example.org') => ({ Records: [{ ses: { mail: { messageId: id, source, timestamp: '2026-12-26T10:00:00Z' }, receipt } }] });
 const harness = (raw, sendImpl = async () => {}) => {
   const sent = [], logs = [];
   const handler = makeHandler({ fromAddress: FROM, getMessage: async () => raw, send: async (m) => { sent.push(m); return sendImpl(m, sent.length); }, log: (o) => logs.push(o) });
@@ -78,8 +103,22 @@ test('a normal message is forwarded once and the log holds no address or content
 test('a virus is never fetched or sent', async () => {
   let fetched = false;
   const handler = makeHandler({ fromAddress: FROM, getMessage: async () => { fetched = true; }, send: async () => assert.fail('sent'), log: () => {} });
-  await handler(event({ virusVerdict: { status: 'FAIL' } }));
+  await handler(event({ ...CLEAN, virusVerdict: { status: 'FAIL' } }));
   assert.equal(fetched, false);
+});
+
+test('a bounce sent to contact@ is dropped before any S3 read, so it cannot loop', async () => {
+  const logs = [];
+  const handler = makeHandler({ fromAddress: FROM, getMessage: async () => assert.fail('fetched'), send: async () => assert.fail('sent'), log: (o) => logs.push(o) });
+  await handler(event(CLEAN, ID, ''));
+  await handler(event(CLEAN, ID, 'x@amazonses.com'));
+  assert.deepEqual(logs.map((l) => l.reason), ['feedback', 'feedback']);
+});
+
+test('an unverified message is still forwarded, marked', async () => {
+  const h = harness(msg(['From: person@example.org', 'Subject: Hi']));
+  await h.handler(event({ ...CLEAN, spfVerdict: { status: 'FAIL' }, dkimVerdict: { status: 'FAIL' } }));
+  assert.match(h.sent[0].toString('latin1'), /^Subject: Unverified: Hi\r$/m);
 });
 
 test('too large to forward: a short notice goes instead, naming only the ID and size', async () => {
@@ -106,7 +145,7 @@ test('other failures are retried by Lambda and never leak the error text', async
 
 test('a malformed message ID is skipped before any S3 read', async () => {
   const h = harness(Buffer.from(''));
-  await h.handler(event({}, '../other/key'));
+  await h.handler(event(CLEAN, '../other/key'));
   assert.equal(h.sent.length, 0);
   assert.deepEqual(h.logs, [{ outcome: 'skipped', reason: 'no valid message id' }]);
 });

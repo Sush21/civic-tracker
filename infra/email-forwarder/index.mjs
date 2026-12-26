@@ -3,7 +3,7 @@ import { GetObjectCommand, S3Client } from '@aws-sdk/client-s3';
 import { SendEmailCommand, SESv2Client } from '@aws-sdk/client-sesv2';
 import { makeHandler } from './forwarder.mjs';
 
-const { BUCKET, PREFIX, FROM_ADDRESS, FORWARD_TO } = process.env;
+const { BUCKET, PREFIX, FROM_ADDRESS, FORWARD_TO, CONFIGURATION_SET } = process.env;
 const s3 = new S3Client({});
 const ses = new SESv2Client({});
 
@@ -18,5 +18,7 @@ export const handler = makeHandler({
     FromEmailAddress: FROM_ADDRESS,
     Destination: { ToAddresses: [FORWARD_TO] },
     Content: { Raw: { Data: data } },
+    // Its suppression is off, so one bounce cannot stop all forwarding to the owner.
+    ConfigurationSetName: CONFIGURATION_SET,
   })),
 });

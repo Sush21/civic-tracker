@@ -163,9 +163,13 @@ data "aws_iam_policy_document" "forwarder" {
 
   # While the account is in the SES sandbox, SES also checks the recipient's identity.
   statement {
-    sid       = "ForwardToOwner"
-    actions   = ["ses:SendEmail", "ses:SendRawEmail"]
-    resources = [local.domain_ses_arn, "arn:aws:ses:ap-south-1:${var.aws_account_id}:identity/${var.forward_to}"]
+    sid     = "ForwardToOwner"
+    actions = ["ses:SendEmail", "ses:SendRawEmail"]
+    resources = [
+      local.domain_ses_arn,
+      "arn:aws:ses:ap-south-1:${var.aws_account_id}:identity/${var.forward_to}",
+      aws_sesv2_configuration_set.forward.arn,
+    ]
 
     condition {
       test     = "StringEquals"
@@ -189,9 +193,11 @@ resource "aws_iam_role" "forwarder" {
 }
 
 resource "aws_iam_role_policy" "forwarder" {
-  name   = "forward-mail"
-  role   = aws_iam_role.forwarder.id
-  policy = data.aws_iam_policy_document.forwarder.json
+  name = "forward-mail"
+  role = aws_iam_role.forwarder.id
+
+  # The policy names the owner's mailbox. Marked sensitive so no later plan shows it.
+  policy = sensitive(data.aws_iam_policy_document.forwarder.json)
 }
 
 data "archive_file" "forwarder" {
@@ -228,10 +234,11 @@ resource "aws_lambda_function" "forwarder" {
 
   environment {
     variables = {
-      BUCKET       = aws_s3_bucket.mail.id
-      PREFIX       = local.prefix
-      FROM_ADDRESS = local.address
-      FORWARD_TO   = var.forward_to
+      BUCKET            = aws_s3_bucket.mail.id
+      PREFIX            = local.prefix
+      FROM_ADDRESS      = local.address
+      FORWARD_TO        = var.forward_to
+      CONFIGURATION_SET = aws_sesv2_configuration_set.forward.configuration_set_name
     }
   }
 
@@ -252,6 +259,17 @@ resource "aws_lambda_permission" "ses" {
   principal      = "ses.amazonaws.com"
   source_account = var.aws_account_id
   source_arn     = local.rule_arn
+}
+
+# Forwards go out through this set. SES normally stops sending to an address after one
+# hard bounce or complaint, across the whole account. Here that is switched off, so a single
+# bounce cannot cut off the owner's mailbox.
+resource "aws_sesv2_configuration_set" "forward" {
+  configuration_set_name = "civic-tracker-forward"
+
+  suppression_options {
+    suppressed_reasons = []
+  }
 }
 
 # ---- Receiving

@@ -209,9 +209,12 @@ from when `dig +short NS` shows the new answer before deleting the zone nobody u
 **What it does:** mail sent to `contact@jaagodesh.org` arrives in the owner's own mailbox, such as a Gmail
 account. Amazon SES receives it in Mumbai (`ap-south-1`) and scans it for spam and viruses. It keeps a copy
 in a private, encrypted bucket for 30 days, and a small function sends it on. Each forwarded message comes
-from `contact@jaagodesh.org` with the original sender in Reply-To, so pressing Reply answers the sender. Mail with a virus,
-and mail its own domain says to reject, is not forwarded. Only this one address works; mail to any other address
-at the domain bounces.
+from `contact@jaagodesh.org` with the original sender in Reply-To, so pressing Reply answers the sender.
+
+Not forwarded: bounces and other automatic replies (to stop mail loops), mail with a virus or without a clear virus
+result, mail SES marks as spam, and mail the sender's own domain says to reject. Mail whose sender cannot be confirmed
+arrives with "Unverified: " at the start of the sender name and the Subject. That means DMARC failed, or neither SPF nor DKIM passed.
+Only this one address works; mail to any other address at the domain bounces.
 
 The DNS records were made in step 2. This step needs an IAM administrator, because it creates one role
 for the function (see "What needs IAM" below).
@@ -256,7 +259,7 @@ addresses that have confirmed they want mail. This is enough here, because the o
 
     terraform -chdir=50-email init && terraform -chdir=50-email apply
 
-**Expect:** `15 to add, 0 to change, 0 to destroy`. The address shows as `(sensitive value)`. **Stop if** it appears in
+**Expect:** `16 to add, 0 to change, 0 to destroy`. The address shows as `(sensitive value)`. **Stop if** it appears in
 the plan anywhere, or the numbers differ. Close this terminal afterwards, so later steps do not run as administrator.
 
 **5. Test.** From a different mailbox if you have one, send a message to `contact@jaagodesh.org`. Within a few minutes it
@@ -265,8 +268,17 @@ DMARC. Press Reply and check that it goes to the original sender. If nothing arr
 
     aws logs tail /aws/lambda/civic-tracker-mail-forwarder --region ap-south-1 --since 30m
 
-The log shows only a message ID and what happened (`forwarded`, `dropped`, `notice-sent` or `failed`), never addresses
-or text. **Stop if** it says `failed` or shows nothing, and ask for a review.
+The log shows only a message ID and what happened (`forwarded`, `dropped` with a reason, `notice-sent` or `failed`),
+never addresses or text. **Stop if** it says `failed` or shows nothing, and ask for a review.
+
+**If forwarding stops later**, check whether SES has blocked the owner's mailbox after a bounce. Forwards use a
+configuration set that turns this off, but the account-wide list can still hold the address from before:
+
+    aws sesv2 get-suppressed-destination --region ap-south-1 --email-address "$TF_VAR_forward_to" --query 'SuppressedDestination.Reason' --output text
+
+**Expect:** `NotFoundException` (not blocked). If it prints `BOUNCE` or `COMPLAINT`, unblock it:
+
+    aws sesv2 delete-suppressed-destination --region ap-south-1 --email-address "$TF_VAR_forward_to"
 
 Then put `contact@jaagodesh.org` in `site.config.json` (see "Before going public"), and add the DMARC change under "Later" to
 your calendar.
@@ -279,7 +291,7 @@ To read it within 30 days, as the everyday login:
 Open `message.eml` in a mail program, then delete it: it can hold personal data.
 
 **What needs IAM.** One role, `civic-tracker-mail-forwarder`, with one inline policy. It may read stored mail, write
-its own logs, and send mail only from `contact@jaagodesh.org` to the confirmed mailbox. Creating or changing the function
+its own logs, and send mail only from `contact@jaagodesh.org` to the confirmed mailbox, through its own configuration set. Creating or changing the function
 also passes that role to Lambda (`iam:PassRole`). Everything else in `50-email` needs no IAM. Even so, the whole stack
 must be planned and applied as administrator, because the everyday login cannot read the role.
 
@@ -287,7 +299,7 @@ must be planned and applied as administrator, because the everyday login cannot 
 
 1. DNS first, as the everyday login: in `20-dns/variables.tf`, replace the `default` of `mail` with `default = {}`
    and apply. Expect `0 to add, 3 to change, 4 to destroy`. Mail to the domain now bounces, and the domain again says it has no email.
-2. As administrator: `terraform -chdir=50-email destroy`. Expect 15 to destroy. This also deletes the stored copies.
+2. As administrator: `terraform -chdir=50-email destroy`. Expect 16 to destroy. This also deletes the stored copies.
 3. Stop SES sending to the mailbox:
 
        aws sesv2 delete-email-identity --region ap-south-1 --email-identity "$TF_VAR_forward_to"

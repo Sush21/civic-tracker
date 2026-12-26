@@ -10,12 +10,25 @@ export const MAX_BYTES = 39 * 1024 * 1024;
 // Bcc never belongs in received mail; the rest would make SES refuse the message or fail checks.
 const DROPPED_HEADERS = new Set(['from', 'bcc', 'return-path', 'sender', 'dkim-signature']);
 
-// Why a message must not be forwarded, or null. Uses only the verdicts SES puts in the event.
-export function dropReason(receipt = {}) {
-  if (receipt.virusVerdict?.status === 'FAIL') return 'virus';
+// Why a message must not be forwarded, or null. Uses only what SES puts in the event.
+// Bounces and other feedback come from an empty sender or from amazonses.com (SES uses
+// regional subdomains of it). Forwarding
+// them could bounce again and loop.
+export function dropReason(mail = {}, receipt = {}) {
+  const source = String(mail.source ?? '').trim().toLowerCase();
+  const domain = source.includes('@') ? source.slice(source.lastIndexOf('@') + 1).replace(/>$/, '') : '';
+  if (source === '' || source === '<>' || domain === 'amazonses.com' || domain.endsWith('.amazonses.com')) return 'feedback';
+  if (receipt.virusVerdict?.status !== 'PASS') return 'virus';
+  if (receipt.spamVerdict?.status === 'FAIL') return 'spam';
   if (receipt.dmarcVerdict?.status === 'FAIL' && String(receipt.dmarcPolicy).toLowerCase() === 'reject') return 'dmarc-reject';
   return null;
 }
+
+// The sender's domain did not vouch for this message: DMARC failed, or neither SPF nor DKIM passed.
+export const unverified = (receipt = {}) =>
+  receipt.dmarcVerdict?.status === 'FAIL' || (receipt.spfVerdict?.status !== 'PASS' && receipt.dkimVerdict?.status !== 'PASS');
+
+const UNVERIFIED = 'Unverified: ';
 
 // Splits the header block into fields, each with its folded continuation lines.
 function headerFields(text) {
@@ -43,7 +56,8 @@ function encodedWords(s) {
 
 // Returns the message to send: From is our address (so DMARC passes), the original sender
 // moves to Reply-To unless there already is one, and headers that would break sending go.
-export function rewrite(raw, fromAddress) {
+// With unverified set, "Unverified: " starts the sender label and the Subject.
+export function rewrite(raw, fromAddress, { unverified: warn = false } = {}) {
   const crlf = raw.indexOf('\r\n\r\n'), lf = raw.indexOf('\n\n');
   const end = crlf !== -1 && (lf === -1 || crlf < lf) ? crlf + 2 : lf !== -1 ? lf + 1 : raw.length;
   // latin1 keeps every byte as it was, including UTF-8 in headers.
@@ -53,10 +67,14 @@ export function rewrite(raw, fromAddress) {
   const hasReplyTo = fields.some((f) => f.name === 'reply-to');
 
   const sender = from ? /<([^<>\s]+@[^<>\s]+)>/.exec(fieldValue(from))?.[1] ?? /[^\s<>",;]+@[^\s<>",;]+/.exec(fieldValue(from))?.[0] : null;
-  const label = `${sender ? Buffer.from(sender, 'latin1').toString('utf8') : 'Unknown sender'}`.slice(0, 64) + ' via jaagodesh.org';
+  const label = (warn ? UNVERIFIED : '') + `${sender ? Buffer.from(sender, 'latin1').toString('utf8') : 'Unknown sender'}`.slice(0, 64) + ' via jaagodesh.org';
 
-  const kept = fields.filter((f) => f.name && !DROPPED_HEADERS.has(f.name)).map((f) => (f.text.endsWith('\n') ? f.text : f.text + eol));
+  const kept = fields.filter((f) => f.name && !DROPPED_HEADERS.has(f.name)).map((f) => {
+    const text = f.text.endsWith('\n') ? f.text : f.text + eol;
+    return warn && f.name === 'subject' ? text.replace(/^([^:]*:)[ \t]*/, `$1 ${UNVERIFIED}`) : text;
+  });
   const added = [`From: ${encodedWords(label)} <${fromAddress}>${eol}`];
+  if (warn && !fields.some((f) => f.name === 'subject')) added.push(`Subject: ${UNVERIFIED.trim()}${eol}`);
   if (from && !hasReplyTo) added.push(`Reply-To:${from.text.slice(from.text.indexOf(':') + 1).replace(/\r?\n?$/, '')}${eol}`);
 
   return Buffer.concat([Buffer.from(added.join('') + kept.join(''), 'latin1'), raw.subarray(end)]);
@@ -89,12 +107,12 @@ export function makeHandler({ getMessage, send, fromAddress, log = (o) => consol
       const { mail = {}, receipt = {} } = record.ses ?? {};
       const id = String(mail.messageId ?? '');
       if (!SES_ID.test(id)) { log({ outcome: 'skipped', reason: 'no valid message id' }); continue; }
-      const reason = dropReason(receipt);
+      const reason = dropReason(mail, receipt);
       if (reason) { log({ id, outcome: 'dropped', reason }); continue; }
 
       try {
         const raw = await getMessage(id);
-        const message = raw.length <= MAX_BYTES ? rewrite(raw, fromAddress) : null;
+        const message = raw.length <= MAX_BYTES ? rewrite(raw, fromAddress, { unverified: unverified(receipt) }) : null;
         if (message && message.length <= MAX_BYTES) {
           try {
             await send(message);
