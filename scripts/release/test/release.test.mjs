@@ -29,6 +29,7 @@ function setup() {
   writeFileSync(at('raw.json'), JSON.stringify({ entries: [{ sha256: hash, path: at('raw.csv'), origin: 'test', url: null, licence: 'Unknown', attribution: 'Unknown', fetchedAt: '2026-01-01T00:00:00Z', bytes: 1 }] }));
   writeFileSync(at('labels.json'), JSON.stringify({ labels: { '198:row-1': 'roads-and-drains' } }));
   const cfg = read(join(root, 'scripts/release/config/bengaluru.json'));
+  cfg.release.id = 'bengaluru-0.0.1-test'; // an id no real release uses, so publishing one never breaks this test
   cfg.release.parent = null; cfg.rawManifest = at('raw.json'); cfg.categoryScheme.labels = at('labels.json'); cfg.manifestWording = { test: 'Added for a test.' };
   cfg.inputs = [{ ...cfg.inputs[0], rows: at('work-orders-198.jsonl'), manifest: at('work-orders-198.manifest.json'), sha256: hash, control: { count: 4, gross: 400, nett: 360, deduction: 40 } }];
   const build = (c = cfg, out = at('out.json')) => { writeFileSync(at('cfg.json'), JSON.stringify(c)); return node('scripts/release/build-release.mjs', '--config', at('cfg.json'), '--out', out); };

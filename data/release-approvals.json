@@ -1,5 +1,7 @@
 {
   "about": "Only the project owner adds an entry here, after looking at the preview. Agents and scripts never do. See docs/release-format.md.",
   "approvers": ["Jaagodesh"],
-  "approvals": []
+  "approvals": [
+    { "release": "bengaluru-1.0.0", "sha256": "6bb12f37c132ab396a44919b96a8c9bfbf6025c89aad0be63973b388a413d42a", "by": "Jaagodesh", "date": "2026-12-26", "discrepanciesReviewed": [] }
+  ]
 }
