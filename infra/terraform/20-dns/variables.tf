@@ -36,8 +36,19 @@ variable "mail" {
 
     # What receivers do with mail that fails the checks: quarantine (spam folder) or reject.
     dmarc_policy = optional(string, "reject")
+
+    # Create an Amazon SES identity for the domain, with its three DKIM records (Easy DKIM).
+    ses = optional(bool, false)
   })
-  default  = {}
+
+  # Amazon SES in ap-south-1, chosen 2026-12-26: mail to contact@ is forwarded by 50-email.
+  # Set to {} for no email. Start at quarantine; "Later" in docs/DEPLOY.md moves it to reject.
+  default = {
+    mx           = ["10 inbound-smtp.ap-south-1.amazonaws.com"]
+    spf          = "v=spf1 include:amazonses.com -all"
+    ses          = true
+    dmarc_policy = "quarantine"
+  }
   nullable = false
 
   validation {
@@ -66,8 +77,8 @@ variable "mail" {
   }
 
   validation {
-    condition     = var.mail.mx == tolist(["0 ."]) || length(var.mail.dkim) > 0
-    error_message = "With real mx servers, set dkim too. Without it, receivers may reject this domain's mail."
+    condition     = var.mail.mx == tolist(["0 ."]) || length(var.mail.dkim) > 0 || var.mail.ses
+    error_message = "With real mx servers, set dkim (or ses) too. Without it, receivers may reject this domain's mail."
   }
 
   validation {

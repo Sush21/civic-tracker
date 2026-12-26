@@ -13,9 +13,10 @@ created in the console; `infra/terraform/` takes them over without replacing the
 | --- | --- | --- |
 | `00-guardrail` | Monthly cost alert for the whole account | Budgets |
 | `10-state` | S3 bucket that stores Terraform's records ("state") | S3 |
-| `20-dns` | DNS zone, certificate and email records (by default: the domain has no email) | Route 53, ACM |
+| `20-dns` | DNS zone, certificate, email records and the domain's identity for sending mail | Route 53, ACM, SES |
 | `30-site` | The existing bucket, CloudFront distribution and function; later headers and domain | S3, CloudFront, WAF read, Route 53 |
 | `40-github-oidc` | The role GitHub uses to deploy | **IAM administrator** |
+| `50-email` | Forwards mail for contact@jaagodesh.org to the owner's mailbox | **IAM administrator** |
 
 **How every step works.** `terraform apply` first shows a plan and waits. Compare its last
 line ("Plan: ...") with the numbers below. Type `yes` only if they match; anything else
@@ -117,25 +118,16 @@ from deletion.
 ### 2. DNS zone and certificate
 
 **What it does:** creates the domain's records in Route 53 ($0.50 a month) and asks AWS for a
-free certificate. Nothing public changes, because the domain still uses GoDaddy's nameservers.
+free certificate. It also creates everything DNS needs for email through Amazon SES: the MX, SPF and
+DMARC records, the domain's identity in SES, and its three DKIM records. Nothing public changes,
+because the domain still uses GoDaddy's nameservers.
 
-**Plan to do step 2b the same day.** AWS cancels the certificate request if the nameservers are
-not switched within 72 hours.
-
-**If you already have an email provider's ownership value** (a TXT value), add it now and apply once. In
-`20-dns/variables.tf`, replace `default  = {}` under `variable "mail"`, pasting the value without extra quotation marks.
-Otherwise skip this; it can be added later.
-
-    default = {
-      apex_txt = ["PASTE-VERIFICATION-VALUE"]
-    }
-
-Then, in either case:
+**Plan to do step 2b the same day.** AWS cancels the certificate request, and SES stops trying to verify
+the domain, if the nameservers are not switched within 72 hours.
 
     terraform -chdir=20-dns init && terraform -chdir=20-dns apply
 
-**Expect:** `8 to add, 0 to change, 0 to destroy`, then four `name_servers`. The number is the same with an
-ownership value, because it shares one record with SPF. The provider can see it only after step 2b.
+**Expect:** `12 to add, 0 to change, 0 to destroy`, then four `name_servers`.
 **Stop if** you see other numbers.
 **Undo** (only before step 2b): delete the `prevent_destroy` line in `20-dns/main.tf`, then
 `terraform -chdir=20-dns destroy`.
@@ -144,7 +136,9 @@ ownership value, because it shares one record with SPF. The provider can see it 
 
     terraform -chdir=20-dns apply -replace=aws_acm_certificate.site
 
-Expect only the certificate and its validation records to be replaced, never the zone.
+Expect only the certificate and its validation records to be replaced, never the zone. If SES also
+timed out ("Turn on email" step 1 shows `FAILED`), add `-replace='aws_sesv2_email_identity.domain[0]'` to the
+same command.
 
 ### 2b. Switch the nameservers
 
@@ -163,7 +157,7 @@ now would take it offline.
 
     dig +short MX jaagodesh.org "@$(terraform -chdir=20-dns output -raw first_name_server)"
 
-**Expect:** `0 .` **Stop if** it prints nothing or times out: the new zone is not answering.
+**Expect:** `10 inbound-smtp.ap-south-1.amazonaws.com.` **Stop if** it prints nothing or times out: the new zone is not answering.
 
     dig +short SOA jaagodesh.org @ns15.domaincontrol.com
 
@@ -210,71 +204,95 @@ from when `dig +short NS` shows the new answer before deleting the zone nobody u
 
 **Undo:** the same command with `disable-domain-transfer-lock`.
 
-### Turn on email (any time after step 2b)
+### Turn on email (after step 2b)
 
-**What it does:** lets jaagodesh.org send and receive mail. Until then, its records tell everyone it has
-no email, and mail claiming to come from it is rejected. The provider is not chosen yet. These steps
-work for an outside mailbox (such as Zoho Mail) or Amazon SES. SES also needs receiving and forwarding set up, which is
-separate work not written yet.
+**What it does:** mail sent to `contact@jaagodesh.org` arrives in the owner's own mailbox, such as a Gmail
+account. Amazon SES receives it in Mumbai (`ap-south-1`) and scans it for spam and viruses. It keeps a copy
+in a private, encrypted bucket for 30 days, and a small function sends it on. Each forwarded message comes
+from `contact@jaagodesh.org` with the original sender in Reply-To, so pressing Reply answers the sender. Mail with a virus,
+and mail its own domain says to reject, is not forwarded. Only this one address works; mail to any other address
+at the domain bounces.
 
-**Decide first:** people will send corrections here, so the mailbox will hold personal data. INF-9 keeps Indian
-residents' data in `ap-south-1`. An outside mailbox is not in AWS at all, so choose its India data centre
-at sign-up if it has one, and record that exception.
+The DNS records were made in step 2. This step needs an IAM administrator, because it creates one role
+for the function (see "What needs IAM" below).
 
-All values come from the provider's own setup screens. Never copy them from a guide or guess them. They are public once in
-DNS, so they can be committed. Put them in `20-dns/variables.tf`, in the `default` of `mail`:
+**Data residency (the owner's exception to INF-9).** Corrections people send can hold personal data, including from
+Indian residents. The stored copy stays in `ap-south-1`, but the forwarded copy lives in the owner's mailbox,
+outside `ap-south-1` and outside AWS. The owner accepted this on 2026-12-26 as an exception to INF-9, because
+the project has no other way to read mail. Delete messages there that are no longer needed.
 
-| The provider's screen shows | Put it in |
-| --- | --- |
-| A TXT value to prove you own the domain | `apex_txt` |
-| MX servers with priorities | `mx`, each as `"priority server"` |
-| An SPF value, starting `v=spf1` | `spf`. There can be only one, so merge if you have two services |
-| A DKIM record named `something._domainkey` | `dkim`, with `"something"` in quotation marks as the key, and its type (`TXT` or `CNAME`) |
-| Any record on a subdomain, such as a bounce address | `other_records`, with the name without `.jaagodesh.org` |
+**Cost:** about $0. SES charges $0.0001 for each message received, $0.00009 per 256 KB received, $0.0001 for each
+message forwarded, and $0.12 per GB of attachments (Price List API, 2026-12-11). That is about $0.03 for 100
+messages. The function, its logs and the 30-day copies fit in the free allowances at this volume.
 
-If the screen shows a value inside quotation marks, leave those marks out. Terraform adds them.
+**1. Check the domain is verified.** After step 2b, as the everyday `civic-tracker` login:
 
-**First, prove ownership.** Skip this if you added the value in step 2. Replace `default = {}`, pasting the provider's value:
+    aws sesv2 get-email-identity --region ap-south-1 --email-identity jaagodesh.org --query '[VerifiedForSendingStatus, DkimAttributes.Status]' --output text
 
-    default = {
-      apex_txt = ["PASTE-VERIFICATION-VALUE"]
-    }
+**Expect:** `True SUCCESS`. **Stop if** not, and wait: it can take up to a day after step 2b. `FAILED` means more than 72
+hours passed; see "If the 72 hours passed" in step 2.
 
-Then apply:
+**2. Type the mailbox address once.** It never goes in the repo. Use a terminal set up as in "Set up", then type the address when asked:
 
-    terraform -chdir=20-dns apply
+    printf 'Forward to: '; read -r TF_VAR_forward_to; export TF_VAR_forward_to
 
-**Expect:** `0 to add, 1 to change, 0 to destroy`. Then finish verification on the provider's screen.
+**3. Let SES send to that mailbox.** The SES account is in its starting "sandbox", which may send only to
+addresses that have confirmed they want mail. This is enough here, because the only recipient is the owner.
 
-**Then turn on mail.** Create the mailbox and the DKIM key at the provider, and fill in the rest:
+    aws sesv2 create-email-identity --region ap-south-1 --email-identity "$TF_VAR_forward_to" --query IdentityType --output text
 
-    default = {
-      apex_txt     = ["PASTE-VERIFICATION-VALUE"]
-      mx           = ["PASTE-PRIORITY PASTE-SERVER"]
-      spf          = "PASTE-SPF-VALUE"
-      dkim         = { "PASTE-SELECTOR" = { type = "TXT", value = "PASTE-DKIM-VALUE" } }
-      dmarc_policy = "quarantine"
-    }
+**Expect:** `EMAIL_ADDRESS`. AWS emails that mailbox; **open the message and click the link** within 24 hours. Then:
 
-Then apply:
+    aws sesv2 get-email-identity --region ap-south-1 --email-identity "$TF_VAR_forward_to" --query VerifiedForSendingStatus
 
-    terraform -chdir=20-dns apply
+**Expect:** `true`. **Stop if** not: click the link, or run the create command again for a new one.
 
-**Expect:** 3 to change (MX, TXT and DMARC), 0 to destroy, and one to add for each DKIM or other record. **Stop if** the plan
-mentions `aws_route53_zone` or `aws_acm_certificate`: email never needs to touch those.
+**4. Create the forwarding.** Switch this terminal to the administrator login, as in step 4.2. Replace the profile name:
 
-**Check** after an hour: send a message to the new address, and one from it to a Gmail account. In Gmail,
-open the message → Show original. **Expect** `PASS` for SPF, DKIM and DMARC. **Stop if** any fails: with
-`quarantine`, such mail lands in spam instead of being lost.
-Then add the move to `reject` to your calendar: see "Later".
+    export AWS_PROFILE=your-admin-profile
+    ../check-identity.sh
 
-**Undo:** change DNS first, then the provider. Set `default = {}` again and apply; mail to the domain stops. Wait two
-days for old answers to expire, and only then close the provider account. Closing it first would leave the domain
-pointing at a service you no longer control.
+**Expect:** `OK: right account, not root`, with the administrator's name. Then:
 
-Turning on mail also relaxes one DMARC setting by itself. With no mail, the checks demand an exact domain match. Mail
-services can send bounces through a subdomain, and Amazon SES always does, which an exact match rejects. The
-relaxed setting accepts subdomains of jaagodesh.org only, so other domains still fail.
+    terraform -chdir=50-email init && terraform -chdir=50-email apply
+
+**Expect:** `15 to add, 0 to change, 0 to destroy`. The address shows as `(sensitive value)`. **Stop if** it appears in
+the plan anywhere, or the numbers differ. Close this terminal afterwards, so later steps do not run as administrator.
+
+**5. Test.** From a different mailbox if you have one, send a message to `contact@jaagodesh.org`. Within a few minutes it
+should arrive, from "… via jaagodesh.org". In Gmail, open it → Show original. **Expect** `PASS` for SPF, DKIM and
+DMARC. Press Reply and check that it goes to the original sender. If nothing arrives after 15 minutes:
+
+    aws logs tail /aws/lambda/civic-tracker-mail-forwarder --region ap-south-1 --since 30m
+
+The log shows only a message ID and what happened (`forwarded`, `dropped`, `notice-sent` or `failed`), never addresses
+or text. **Stop if** it says `failed` or shows nothing, and ask for a review.
+
+Then put `contact@jaagodesh.org` in `site.config.json` (see "Before going public"), and add the DMARC change under "Later" to
+your calendar.
+
+**A message too large to forward** (over about 39 MB) is replaced by a short note in the mailbox giving its message ID.
+To read it within 30 days, as the everyday login:
+
+    aws s3 cp "s3://$(terraform -chdir=50-email output -raw mail_bucket)/inbound/MESSAGE-ID" message.eml
+
+Open `message.eml` in a mail program, then delete it: it can hold personal data.
+
+**What needs IAM.** One role, `civic-tracker-mail-forwarder`, with one inline policy. It may read stored mail, write
+its own logs, and send mail only from `contact@jaagodesh.org` to the confirmed mailbox. Creating or changing the function
+also passes that role to Lambda (`iam:PassRole`). Everything else in `50-email` needs no IAM. Even so, the whole stack
+must be planned and applied as administrator, because the everyday login cannot read the role.
+
+**Undo**, in this order:
+
+1. DNS first, as the everyday login: in `20-dns/variables.tf`, replace the `default` of `mail` with `default = {}`
+   and apply. Expect `0 to add, 3 to change, 4 to destroy`. Mail to the domain now bounces, and the domain again says it has no email.
+2. As administrator: `terraform -chdir=50-email destroy`. Expect 15 to destroy. This also deletes the stored copies.
+3. Stop SES sending to the mailbox:
+
+       aws sesv2 delete-email-identity --region ap-south-1 --email-identity "$TF_VAR_forward_to"
+
+To switch to another mail provider instead, see the comments on `variable "mail"` in `20-dns/variables.tf`, then do steps 2 and 3.
 
 ### 3a. Let Terraform adopt the live site
 
@@ -359,7 +377,7 @@ headers function. If that fails with `FunctionInUse`, the function was not detac
 ### Before going public
 
 Set `baseUrl` (`https://jaagodesh.org`) and `contactEmail` in `site.config.json`.
-Use a `contactEmail` that already receives mail: see "Turn on email". Without
+Use `contact@jaagodesh.org` only after the test in "Turn on email" has passed. Without
 `baseUrl`, the embed code shown to readers has no address in it. The `*.cloudfront.net`
 address is already reachable by anyone who has it, with a sample-data banner on the pages that show figures.
 
@@ -512,8 +530,9 @@ old versions of every file. These deletions are permanent, so a person runs them
 
 ### Later
 
-- [ ] **One week after turning on email**, if SPF, DKIM and DMARC passed throughout: change `dmarc_policy` from
-      `"quarantine"` to `"reject"` in `20-dns/variables.tf` and apply. Expect `0 to add, 1 to change, 0 to destroy`.
+- [ ] **One week after turning on email**, if SPF, DKIM and DMARC passed throughout: in `20-dns/variables.tf`,
+      delete the line `dmarc_policy = "quarantine"` from the `default` of `mail` (the policy then becomes `reject`), and apply.
+      Expect `0 to add, 1 to change, 0 to destroy`.
 - [ ] **Four weeks after step 3c**, if HTTPS has worked throughout: raise `HSTS` from one day to a year
       (`max-age=31536000`) in both `infra/cloudfront-viewer-request.js` and `infra/cloudfront-viewer-response.js`.
 - [ ] Optional, after step 3c: CloudFront console → the distribution → Manage plan → attach the hosted
