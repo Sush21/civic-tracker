@@ -389,7 +389,7 @@ headers function. If that fails with `FunctionInUse`, the function was not detac
 ### Before going public
 
 Set `baseUrl` (`https://jaagodesh.org`) and `contactEmail` in `site.config.json`.
-Use `contact@jaagodesh.org` only after the test in "Turn on email" has passed. Without
+`contactEmail` is already `contact@jaagodesh.org`. Mail to it bounces until the test in "Turn on email" passes, so finish that before step 3c. Without
 `baseUrl`, the embed code shown to readers has no address in it. The `*.cloudfront.net`
 address is already reachable by anyone who has it, with a sample-data banner on the pages that show figures.
 
