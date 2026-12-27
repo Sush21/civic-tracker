@@ -2,6 +2,7 @@
   "about": "Only the project owner adds an entry here, after looking at the preview. Agents and scripts never do. See docs/release-format.md.",
   "approvers": ["Jaagodesh"],
   "approvals": [
-    { "release": "bengaluru-1.0.0", "sha256": "6bb12f37c132ab396a44919b96a8c9bfbf6025c89aad0be63973b388a413d42a", "by": "Jaagodesh", "date": "2026-12-26", "discrepanciesReviewed": [] }
+    { "release": "bengaluru-1.0.0", "sha256": "6bb12f37c132ab396a44919b96a8c9bfbf6025c89aad0be63973b388a413d42a", "by": "Jaagodesh", "date": "2026-12-26", "discrepanciesReviewed": [] },
+    { "release": "redwood-city-1.0.0", "sha256": "89d5ad473e75958735145c3f8e0ded52fa44b3d029f2417052fab1ff62385a65", "by": "Jaagodesh", "date": "2026-12-26", "discrepanciesReviewed": ["t-fy2024-p153-r50-c2", "t-fy2024-p154-r30-c2", "t-fy2024-p159-r32-c3", "t-fy2025-p149-r34-c1", "t-fy2025-p149-r43-c1", "t-fy2025-p149-r44-c1", "t-fy2025-p149-r45-c1", "t-fy2025-p148-r10-c2", "t-fy2025-p148-r15-c2", "t-fy2025-p149-r34-c2", "t-fy2025-p149-r43-c2", "t-fy2025-p149-r44-c2", "t-fy2025-p149-r45-c2", "t-fy2026-p155-r21-c1", "t-fy2026-p156-r10-c1", "t-fy2026-p156-r31-c1", "t-fy2026-p158-r28-c1", "t-fy2026-p159-r46-c1", "t-fy2026-p161-r47-c1", "t-fy2026-p156-r10-c2", "t-fy2026-p156-r31-c2", "t-fy2026-p161-r45-c2", "t-fy2026-p161-r46-c2", "t-fy2026-p161-r47-c2", "t-fy2027-p140-r23-c1", "t-fy2027-p142-r31-c1", "t-fy2027-p147-r64-c1", "t-fy2027-p147-r63-c2", "t-fy2027-p147-r64-c2", "c-2025-26", "t-fy2026-p404-t3-r13", "x-fy2026-p404-t3-r11", "x-fy2026-p408-t2-r12", "x-fy2026-p404-t2-r10", "x-fy2026-p404-t3-r10", "x-fy2026-p407-t2-r21"]}
   ]
 }

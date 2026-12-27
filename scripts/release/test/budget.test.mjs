@@ -191,7 +191,8 @@ test('list for the owner: names every discrepancy, and everything checked but le
 
 test('builder: pinned files only, same bytes every time, and any control total that differs stops it', { skip }, () => {
   const dir = mkdtempSync(join(tmpdir(), 'rwc-')), out = join(dir, 'out.json');
-  const build = (edit = () => {}) => { const c = read(CONFIG); edit(c); writeFileSync(join(dir, 'cfg.json'), JSON.stringify(c)); return spawnSync(process.execPath, ['scripts/release/build-budget-release.mjs', '--config', join(dir, 'cfg.json'), '--out', out], { cwd: root, encoding: 'utf8' }); };
+  // Copies of the config get an id no real release uses, so publishing redwood-city-1.0.0 never breaks this test.
+  const build = (edit = () => {}) => { const c = read(CONFIG); c.release.id = 'redwood-city-0.0.1-test'; edit(c); writeFileSync(join(dir, 'cfg.json'), JSON.stringify(c)); return spawnSync(process.execPath, ['scripts/release/build-budget-release.mjs', '--config', join(dir, 'cfg.json'), '--out', out], { cwd: root, encoding: 'utf8' }); };
   const stops = (edit, re) => { const r = build(edit); assert.notEqual(r.status, 0); assert.match(r.stderr, re); assert.ok(!existsSync(out)); };
   cpSync(join(root, DIR), join(dir, 'staging'), { recursive: true, filter: (f) => !f.endsWith('.pdf') });
   const staged = (c) => { c.staging = join(dir, 'staging'); };
