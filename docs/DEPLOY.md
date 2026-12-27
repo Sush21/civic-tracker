@@ -353,7 +353,7 @@ Set the address again, in case this is a new terminal:
 
 Check that three pages load and none still uses `style` attributes:
 
-    for p in /bengaluru/ /redwood-city/ /bengaluru/embed/budget/; do curl -s -o /dev/null -w '%{http_code} ' "$SITE$p"; curl -s "$SITE$p" | grep -c ' style='; done
+    for p in /bengaluru/ /redwood-city/ /bengaluru/embed/payments/; do curl -s -o /dev/null -w '%{http_code} ' "$SITE$p"; curl -s "$SITE$p" | grep -c ' style='; done
 
 **Expect:** `200 0` three times. **Stop if** the first number is not `200` (the page is missing, so the `0` proves
 nothing) or the second is not `0` (the new build is not live yet).
@@ -374,7 +374,7 @@ In `30-site/variables.tf`, change the default of `enable_hardening` to `true`. T
 
     curl -sI "$SITE/" | grep -iE 'security|frame|nosniff|referrer'
 
-    curl -sI "$SITE/bengaluru/embed/budget/" | grep -i frame
+    curl -sI "$SITE/bengaluru/embed/payments/" | grep -i frame
 
 **Expect:** a `404`; five headers; then `frame-ancestors *` and no `x-frame-options`. Also open a city
 page and confirm that search works and the chart bars have different widths. Commit the change.
