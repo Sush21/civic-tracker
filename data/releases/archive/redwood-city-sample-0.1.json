@@ -1,0 +1,1067 @@
+{
+ "release": {
+  "id": "redwood-city-sample-0.1",
+  "created": "2026-11-11",
+  "sample": true,
+  "parent": null,
+  "notes": "Sample release with invented figures, used to build and test the site. Not for citation."
+ },
+ "government": {
+  "id": "redwood-city",
+  "name": {
+   "en": "Redwood City",
+   "es": "Redwood City"
+  },
+  "body": "City of Redwood City, California",
+  "currency": "USD",
+  "locales": [
+   "en",
+   "es"
+  ],
+  "areaKind": "district",
+  "population": 85000,
+  "households": 31000,
+  "hero": {
+   "en": "Where does my city money go?",
+   "es": "¿A dónde va el dinero de mi ciudad?"
+  }
+ },
+ "sources": [
+  {
+   "id": "rwc-budget",
+   "title": "City of Redwood City budget book",
+   "url": "https://www.redwoodcity.org/",
+   "licence": "US public record",
+   "retrieved": "2026-11-11"
+  },
+  {
+   "id": "rwc-cip",
+   "title": "Redwood City 5-year Capital Improvement Program",
+   "url": "https://www.redwoodcity.org/",
+   "licence": "US public record",
+   "retrieved": "2026-11-11"
+  },
+  {
+   "id": "sco",
+   "title": "California State Controller: ByTheNumbers",
+   "url": "https://bythenumbers.sco.ca.gov/",
+   "licence": "US public record",
+   "retrieved": "2026-11-11"
+  }
+ ],
+ "areas": [
+  {
+   "id": "d1",
+   "name": "Council District 1",
+   "coverage": "Includes City of Redwood City spending. Not included: school districts, San Mateo County, special districts.",
+   "population": 13400
+  },
+  {
+   "id": "d2",
+   "name": "Council District 2",
+   "coverage": "Includes City of Redwood City spending. Not included: school districts, San Mateo County, special districts.",
+   "population": 9500
+  },
+  {
+   "id": "d3",
+   "name": "Council District 3",
+   "coverage": "Includes City of Redwood City spending. Not included: school districts, San Mateo County, special districts.",
+   "population": 12200
+  },
+  {
+   "id": "d4",
+   "name": "Council District 4",
+   "coverage": "Includes City of Redwood City spending. Not included: school districts, San Mateo County, special districts.",
+   "population": 12300
+  },
+  {
+   "id": "d5",
+   "name": "Council District 5",
+   "coverage": "Includes City of Redwood City spending. Not included: school districts, San Mateo County, special districts.",
+   "population": 9800
+  },
+  {
+   "id": "d6",
+   "name": "Council District 6",
+   "coverage": "Includes City of Redwood City spending. Not included: school districts, San Mateo County, special districts.",
+   "population": 12400
+  },
+  {
+   "id": "d7",
+   "name": "Council District 7",
+   "coverage": "Includes City of Redwood City spending. Not included: school districts, San Mateo County, special districts.",
+   "population": 15500
+  }
+ ],
+ "categories": [
+  {
+   "id": "police",
+   "code": "PD",
+   "label": {
+    "en": "Police",
+    "es": "Policía"
+   },
+   "explain": {
+    "en": "Patrol, investigations and dispatch.",
+    "es": "Patrullaje, investigaciones y despacho."
+   }
+  },
+  {
+   "id": "fire",
+   "code": "FD",
+   "label": {
+    "en": "Fire",
+    "es": "Bomberos"
+   },
+   "explain": {
+    "en": "Fire stations, emergency medical response and prevention.",
+    "es": "Estaciones de bomberos, emergencias médicas y prevención."
+   }
+  },
+  {
+   "id": "parks",
+   "code": "PR",
+   "label": {
+    "en": "Parks and recreation",
+    "es": "Parques y recreación"
+   },
+   "explain": {
+    "en": "Parks, community centres and recreation programs.",
+    "es": "Parques, centros comunitarios y programas recreativos."
+   }
+  },
+  {
+   "id": "library",
+   "code": "LB",
+   "label": {
+    "en": "Library",
+    "es": "Biblioteca"
+   },
+   "explain": {
+    "en": "Public libraries and their programs.",
+    "es": "Bibliotecas públicas y sus programas."
+   }
+  },
+  {
+   "id": "public-works",
+   "code": "PW",
+   "label": {
+    "en": "Public works and streets",
+    "es": "Obras públicas y calles"
+   },
+   "explain": {
+    "en": "Streets, sidewalks, storm drains and city buildings.",
+    "es": "Calles, aceras, desagües pluviales y edificios municipales."
+   }
+  },
+  {
+   "id": "community-dev",
+   "code": "CD",
+   "label": {
+    "en": "Community development",
+    "es": "Desarrollo comunitario"
+   },
+   "explain": {
+    "en": "Planning, building permits and housing.",
+    "es": "Planificación, permisos de construcción y vivienda."
+   }
+  },
+  {
+   "id": "admin",
+   "code": "AD",
+   "label": {
+    "en": "Administration",
+    "es": "Administración"
+   },
+   "explain": {
+    "en": "City manager, finance, HR, IT and the city attorney.",
+    "es": "Administración municipal, finanzas, personal, informática y asesoría legal."
+   }
+  }
+ ],
+ "years": [
+  "2025-26",
+  "2026-27"
+ ],
+ "totals": {
+  "2025-26": {
+   "be": 229170000,
+   "re": 216600000,
+   "actual": 191200000
+  },
+  "2026-27": {
+   "be": 249610000,
+   "re": 238450000,
+   "actual": 209840000
+  }
+ },
+ "budget": [
+  {
+   "year": "2025-26",
+   "category": "police",
+   "code": "PD-1",
+   "line": "Patrol",
+   "be": 38320000,
+   "re": 36020000,
+   "actual": 34940000,
+   "src": {
+    "doc": "rwc-budget",
+    "page": 12
+   }
+  },
+  {
+   "year": "2025-26",
+   "category": "police",
+   "code": "PD-2",
+   "line": "Investigations and support",
+   "be": 33860000,
+   "re": 29730000,
+   "actual": 28840000,
+   "src": {
+    "doc": "rwc-budget",
+    "page": 13
+   }
+  },
+  {
+   "year": "2025-26",
+   "category": "fire",
+   "code": "FD-1",
+   "line": "Fire operations",
+   "be": 32570000,
+   "re": 34440000,
+   "actual": 33410000,
+   "src": {
+    "doc": "rwc-budget",
+    "page": 14
+   }
+  },
+  {
+   "year": "2025-26",
+   "category": "fire",
+   "code": "FD-2",
+   "line": "Prevention and training",
+   "be": 36510000,
+   "re": 32050000,
+   "actual": 31090000,
+   "src": {
+    "doc": "rwc-budget",
+    "page": 15
+   }
+  },
+  {
+   "year": "2025-26",
+   "category": "parks",
+   "code": "PR-1",
+   "line": "Parks maintenance",
+   "be": 15400000,
+   "re": 16600000,
+   "actual": 12600000,
+   "src": {
+    "doc": "rwc-budget",
+    "page": 16
+   }
+  },
+  {
+   "year": "2025-26",
+   "category": "parks",
+   "code": "PR-2",
+   "line": "Recreation programs",
+   "be": 10450000,
+   "re": 9780000,
+   "actual": 7350000,
+   "src": {
+    "doc": "rwc-budget",
+    "page": 17
+   }
+  },
+  {
+   "year": "2025-26",
+   "category": "library",
+   "code": "LB-1",
+   "line": "Branches and collections",
+   "be": 6060000,
+   "re": 5710000,
+   "actual": 3420000,
+   "src": {
+    "doc": "rwc-budget",
+    "page": 18
+   }
+  },
+  {
+   "year": "2025-26",
+   "category": "public-works",
+   "code": "PW-1",
+   "line": "Streets and sidewalks",
+   "be": 11880000,
+   "re": 11490000,
+   "actual": 7190000,
+   "src": {
+    "doc": "rwc-budget",
+    "page": 19
+   }
+  },
+  {
+   "year": "2025-26",
+   "category": "public-works",
+   "code": "PW-2",
+   "line": "Facilities",
+   "be": 10030000,
+   "re": 8750000,
+   "actual": 6930000,
+   "src": {
+    "doc": "rwc-budget",
+    "page": 20
+   }
+  },
+  {
+   "year": "2025-26",
+   "category": "community-dev",
+   "code": "CD-1",
+   "line": "Planning and housing",
+   "be": 6460000,
+   "re": 5800000,
+   "actual": 5140000,
+   "src": {
+    "doc": "rwc-budget",
+    "page": 21
+   }
+  },
+  {
+   "year": "2025-26",
+   "category": "community-dev",
+   "code": "CD-2",
+   "line": "Building and inspection",
+   "be": 5900000,
+   "re": 5490000,
+   "actual": 3270000,
+   "src": {
+    "doc": "rwc-budget",
+    "page": 22
+   }
+  },
+  {
+   "year": "2025-26",
+   "category": "admin",
+   "code": "AD-1",
+   "line": "City management and finance",
+   "be": 6910000,
+   "re": 5930000,
+   "actual": 4150000,
+   "src": {
+    "doc": "rwc-budget",
+    "page": 23
+   }
+  },
+  {
+   "year": "2025-26",
+   "category": "admin",
+   "code": "AD-2",
+   "line": "IT and HR",
+   "be": 14820000,
+   "re": 14810000,
+   "actual": 12870000,
+   "src": {
+    "doc": "rwc-budget",
+    "page": 24
+   }
+  },
+  {
+   "year": "2026-27",
+   "category": "police",
+   "code": "PD-1",
+   "line": "Patrol",
+   "be": 22080000,
+   "re": 20850000,
+   "actual": 20220000,
+   "src": {
+    "doc": "rwc-budget",
+    "page": 25
+   }
+  },
+  {
+   "year": "2026-27",
+   "category": "police",
+   "code": "PD-2",
+   "line": "Investigations and support",
+   "be": 45100000,
+   "re": 38670000,
+   "actual": 37510000,
+   "src": {
+    "doc": "rwc-budget",
+    "page": 26
+   }
+  },
+  {
+   "year": "2026-27",
+   "category": "fire",
+   "code": "FD-1",
+   "line": "Fire operations",
+   "be": 26890000,
+   "re": 24980000,
+   "actual": 24230000,
+   "src": {
+    "doc": "rwc-budget",
+    "page": 27
+   }
+  },
+  {
+   "year": "2026-27",
+   "category": "fire",
+   "code": "FD-2",
+   "line": "Prevention and training",
+   "be": 26130000,
+   "re": 25990000,
+   "actual": 25210000,
+   "src": {
+    "doc": "rwc-budget",
+    "page": 28
+   }
+  },
+  {
+   "year": "2026-27",
+   "category": "parks",
+   "code": "PR-1",
+   "line": "Parks maintenance",
+   "be": 14760000,
+   "re": 15220000,
+   "actual": 10660000,
+   "src": {
+    "doc": "rwc-budget",
+    "page": 29
+   }
+  },
+  {
+   "year": "2026-27",
+   "category": "parks",
+   "code": "PR-2",
+   "line": "Recreation programs",
+   "be": 17990000,
+   "re": 18270000,
+   "actual": 15250000,
+   "src": {
+    "doc": "rwc-budget",
+    "page": 30
+   }
+  },
+  {
+   "year": "2026-27",
+   "category": "library",
+   "code": "LB-1",
+   "line": "Branches and collections",
+   "be": 13360000,
+   "re": 14690000,
+   "actual": 14200000,
+   "src": {
+    "doc": "rwc-budget",
+    "page": 31
+   }
+  },
+  {
+   "year": "2026-27",
+   "category": "public-works",
+   "code": "PW-1",
+   "line": "Streets and sidewalks",
+   "be": 13670000,
+   "re": 11630000,
+   "actual": 8390000,
+   "src": {
+    "doc": "rwc-budget",
+    "page": 32
+   }
+  },
+  {
+   "year": "2026-27",
+   "category": "public-works",
+   "code": "PW-2",
+   "line": "Facilities",
+   "be": 21210000,
+   "re": 18670000,
+   "actual": 16290000,
+   "src": {
+    "doc": "rwc-budget",
+    "page": 33
+   }
+  },
+  {
+   "year": "2026-27",
+   "category": "community-dev",
+   "code": "CD-1",
+   "line": "Planning and housing",
+   "be": 12070000,
+   "re": 12330000,
+   "actual": 10340000,
+   "src": {
+    "doc": "rwc-budget",
+    "page": 34
+   }
+  },
+  {
+   "year": "2026-27",
+   "category": "community-dev",
+   "code": "CD-2",
+   "line": "Building and inspection",
+   "be": 10930000,
+   "re": 11760000,
+   "actual": 7720000,
+   "src": {
+    "doc": "rwc-budget",
+    "page": 35
+   }
+  },
+  {
+   "year": "2026-27",
+   "category": "admin",
+   "code": "AD-1",
+   "line": "City management and finance",
+   "be": 12930000,
+   "re": 13670000,
+   "actual": 9530000,
+   "src": {
+    "doc": "rwc-budget",
+    "page": 36
+   }
+  },
+  {
+   "year": "2026-27",
+   "category": "admin",
+   "code": "AD-2",
+   "line": "IT and HR",
+   "be": 12490000,
+   "re": 11720000,
+   "actual": 10290000,
+   "src": {
+    "doc": "rwc-budget",
+    "page": 37
+   }
+  }
+ ],
+ "projects": [
+  {
+   "id": "CIP-0001",
+   "title": "Sidewalk repair",
+   "area": "d4",
+   "category": "public-works",
+   "road": null,
+   "roadConfidence": null,
+   "vendor": "v-g",
+   "sanctioned": 1371000,
+   "paid": 0,
+   "status": "not_started",
+   "year": "2026-27",
+   "src": {
+    "doc": "rwc-cip",
+    "page": 11
+   }
+  },
+  {
+   "id": "CIP-0002",
+   "title": "Community centre roof",
+   "area": "d6",
+   "category": "parks",
+   "road": null,
+   "roadConfidence": null,
+   "vendor": "v-e",
+   "sanctioned": 535000,
+   "paid": 506000,
+   "status": "completed",
+   "year": "2025-26",
+   "src": {
+    "doc": "rwc-cip",
+    "page": 66
+   }
+  },
+  {
+   "id": "CIP-0003",
+   "title": "Sidewalk repair",
+   "area": "d1",
+   "category": "public-works",
+   "road": null,
+   "roadConfidence": null,
+   "vendor": "v-k",
+   "sanctioned": 320000,
+   "paid": 315000,
+   "status": "completed",
+   "year": "2025-26",
+   "src": {
+    "doc": "rwc-cip",
+    "page": 267
+   }
+  },
+  {
+   "id": "CIP-0004",
+   "title": "Storm drain rehabilitation",
+   "area": "d4",
+   "category": "public-works",
+   "road": null,
+   "roadConfidence": null,
+   "vendor": "v-e",
+   "sanctioned": 1366000,
+   "paid": 384000,
+   "status": "in_progress",
+   "year": "2025-26",
+   "src": {
+    "doc": "rwc-cip",
+    "page": 48
+   }
+  },
+  {
+   "id": "CIP-0005",
+   "title": "Library HVAC upgrade",
+   "area": "d6",
+   "category": "library",
+   "road": null,
+   "roadConfidence": null,
+   "vendor": "v-c",
+   "sanctioned": 237000,
+   "paid": 134000,
+   "status": "in_progress",
+   "year": "2026-27",
+   "src": {
+    "doc": "rwc-cip",
+    "page": 221
+   }
+  },
+  {
+   "id": "CIP-0006",
+   "title": "Library HVAC upgrade",
+   "area": "d6",
+   "category": "library",
+   "road": null,
+   "roadConfidence": null,
+   "vendor": "v-k",
+   "sanctioned": 2109000,
+   "paid": 1956000,
+   "status": "completed",
+   "year": "2025-26",
+   "src": {
+    "doc": "rwc-cip",
+    "page": 9
+   }
+  },
+  {
+   "id": "CIP-0007",
+   "title": "Street resurfacing",
+   "area": "d6",
+   "category": "public-works",
+   "road": null,
+   "roadConfidence": null,
+   "vendor": "v-j",
+   "sanctioned": 494000,
+   "paid": 467000,
+   "status": "completed",
+   "year": "2026-27",
+   "src": {
+    "doc": "rwc-cip",
+    "page": 37
+   }
+  },
+  {
+   "id": "CIP-0008",
+   "title": "Library HVAC upgrade",
+   "area": "d6",
+   "category": "library",
+   "road": null,
+   "roadConfidence": null,
+   "vendor": "v-b",
+   "sanctioned": 278000,
+   "paid": 186000,
+   "status": "in_progress",
+   "year": "2025-26",
+   "src": {
+    "doc": "rwc-cip",
+    "page": 206
+   }
+  },
+  {
+   "id": "CIP-0009",
+   "title": "Library HVAC upgrade",
+   "area": "d1",
+   "category": "library",
+   "road": null,
+   "roadConfidence": null,
+   "vendor": "v-j",
+   "sanctioned": 664000,
+   "paid": 260000,
+   "status": "in_progress",
+   "year": "2026-27",
+   "src": {
+    "doc": "rwc-cip",
+    "page": 262
+   }
+  },
+  {
+   "id": "CIP-0010",
+   "title": "Park pathway repair",
+   "area": "d1",
+   "category": "parks",
+   "road": null,
+   "roadConfidence": null,
+   "vendor": "v-c",
+   "sanctioned": 645000,
+   "paid": 637000,
+   "status": "completed",
+   "year": "2026-27",
+   "src": {
+    "doc": "rwc-cip",
+    "page": 83
+   }
+  },
+  {
+   "id": "CIP-0011",
+   "title": "Library HVAC upgrade",
+   "area": "d3",
+   "category": "library",
+   "road": null,
+   "roadConfidence": null,
+   "vendor": "v-f",
+   "sanctioned": 2760000,
+   "paid": 0,
+   "status": "not_started",
+   "year": "2026-27",
+   "src": {
+    "doc": "rwc-cip",
+    "page": 297
+   }
+  },
+  {
+   "id": "CIP-0012",
+   "title": "Library HVAC upgrade",
+   "area": "d2",
+   "category": "library",
+   "road": null,
+   "roadConfidence": null,
+   "vendor": "v-e",
+   "sanctioned": 1743000,
+   "paid": 1644000,
+   "status": "completed",
+   "year": "2026-27",
+   "src": {
+    "doc": "rwc-cip",
+    "page": 178
+   }
+  },
+  {
+   "id": "CIP-0013",
+   "title": "Street resurfacing",
+   "area": "d5",
+   "category": "public-works",
+   "road": null,
+   "roadConfidence": null,
+   "vendor": "v-a",
+   "sanctioned": 880000,
+   "paid": 184000,
+   "status": "in_progress",
+   "year": "2025-26",
+   "src": {
+    "doc": "rwc-cip",
+    "page": 157
+   }
+  },
+  {
+   "id": "CIP-0014",
+   "title": "Traffic signal upgrade",
+   "area": "d6",
+   "category": "public-works",
+   "road": null,
+   "roadConfidence": null,
+   "vendor": "v-j",
+   "sanctioned": 120000,
+   "paid": 0,
+   "status": "not_started",
+   "year": "2025-26",
+   "src": {
+    "doc": "rwc-cip",
+    "page": 137
+   }
+  },
+  {
+   "id": "CIP-0015",
+   "title": "Traffic signal upgrade",
+   "area": "d5",
+   "category": "public-works",
+   "road": null,
+   "roadConfidence": null,
+   "vendor": "v-h",
+   "sanctioned": 838000,
+   "paid": 829000,
+   "status": "completed",
+   "year": "2025-26",
+   "src": {
+    "doc": "rwc-cip",
+    "page": 196
+   }
+  },
+  {
+   "id": "CIP-0016",
+   "title": "Community centre roof",
+   "area": "d4",
+   "category": "parks",
+   "road": null,
+   "roadConfidence": null,
+   "vendor": "v-a",
+   "sanctioned": 1506000,
+   "paid": 0,
+   "status": "not_started",
+   "year": "2025-26",
+   "src": {
+    "doc": "rwc-cip",
+    "page": 290
+   }
+  },
+  {
+   "id": "CIP-0017",
+   "title": "Street resurfacing",
+   "area": "d3",
+   "category": "public-works",
+   "road": null,
+   "roadConfidence": null,
+   "vendor": "v-g",
+   "sanctioned": 1860000,
+   "paid": 1829000,
+   "status": "completed",
+   "year": "2025-26",
+   "src": {
+    "doc": "rwc-cip",
+    "page": 9
+   }
+  },
+  {
+   "id": "CIP-0018",
+   "title": "Community centre roof",
+   "area": "d3",
+   "category": "parks",
+   "road": null,
+   "roadConfidence": null,
+   "vendor": "v-h",
+   "sanctioned": 1000000,
+   "paid": 0,
+   "status": "not_started",
+   "year": "2026-27",
+   "src": {
+    "doc": "rwc-cip",
+    "page": 107
+   }
+  },
+  {
+   "id": "CIP-0019",
+   "title": "Community centre roof",
+   "area": "d7",
+   "category": "parks",
+   "road": null,
+   "roadConfidence": null,
+   "vendor": "v-d",
+   "sanctioned": 952000,
+   "paid": 0,
+   "status": "not_started",
+   "year": "2026-27",
+   "src": {
+    "doc": "rwc-cip",
+    "page": 100
+   }
+  },
+  {
+   "id": "CIP-0020",
+   "title": "Library HVAC upgrade",
+   "area": "d6",
+   "category": "library",
+   "road": null,
+   "roadConfidence": null,
+   "vendor": "v-h",
+   "sanctioned": 589000,
+   "paid": 232000,
+   "status": "in_progress",
+   "year": "2025-26",
+   "src": {
+    "doc": "rwc-cip",
+    "page": 291
+   }
+  },
+  {
+   "id": "CIP-0021",
+   "title": "Playground replacement",
+   "area": "d2",
+   "category": "parks",
+   "road": null,
+   "roadConfidence": null,
+   "vendor": "v-k",
+   "sanctioned": 278000,
+   "paid": 128000,
+   "status": "in_progress",
+   "year": "2025-26",
+   "src": {
+    "doc": "rwc-cip",
+    "page": 131
+   }
+  },
+  {
+   "id": "CIP-0022",
+   "title": "Playground replacement",
+   "area": "d1",
+   "category": "parks",
+   "road": null,
+   "roadConfidence": null,
+   "vendor": "v-a",
+   "sanctioned": 1124000,
+   "paid": 1016000,
+   "status": "completed",
+   "year": "2025-26",
+   "src": {
+    "doc": "rwc-cip",
+    "page": 112
+   }
+  },
+  {
+   "id": "CIP-0023",
+   "title": "Community centre roof",
+   "area": "d5",
+   "category": "parks",
+   "road": null,
+   "roadConfidence": null,
+   "vendor": "v-d",
+   "sanctioned": 1950000,
+   "paid": 1884000,
+   "status": "completed",
+   "year": "2025-26",
+   "src": {
+    "doc": "rwc-cip",
+    "page": 14
+   }
+  },
+  {
+   "id": "CIP-0024",
+   "title": "Street resurfacing",
+   "area": "d2",
+   "category": "public-works",
+   "road": null,
+   "roadConfidence": null,
+   "vendor": "v-h",
+   "sanctioned": 602000,
+   "paid": 588000,
+   "status": "completed",
+   "year": "2026-27",
+   "src": {
+    "doc": "rwc-cip",
+    "page": 113
+   }
+  },
+  {
+   "id": "CIP-0025",
+   "title": "Library HVAC upgrade",
+   "area": "d2",
+   "category": "library",
+   "road": null,
+   "roadConfidence": null,
+   "vendor": "v-j",
+   "sanctioned": 1150000,
+   "paid": 1060000,
+   "status": "completed",
+   "year": "2026-27",
+   "src": {
+    "doc": "rwc-cip",
+    "page": 188
+   }
+  },
+  {
+   "id": "CIP-0026",
+   "title": "Playground replacement",
+   "area": "d2",
+   "category": "parks",
+   "road": null,
+   "roadConfidence": null,
+   "vendor": "v-b",
+   "sanctioned": 1010000,
+   "paid": 299000,
+   "status": "in_progress",
+   "year": "2025-26",
+   "src": {
+    "doc": "rwc-cip",
+    "page": 117
+   }
+  },
+  {
+   "id": "CIP-0027",
+   "title": "Park pathway repair",
+   "area": "d4",
+   "category": "parks",
+   "road": null,
+   "roadConfidence": null,
+   "vendor": "v-a",
+   "sanctioned": 779000,
+   "paid": 769000,
+   "status": "completed",
+   "year": "2026-27",
+   "src": {
+    "doc": "rwc-cip",
+    "page": 165
+   }
+  },
+  {
+   "id": "CIP-0028",
+   "title": "Street resurfacing",
+   "area": "d5",
+   "category": "public-works",
+   "road": null,
+   "roadConfidence": null,
+   "vendor": "v-k",
+   "sanctioned": 219000,
+   "paid": 0,
+   "status": "not_started",
+   "year": "2025-26",
+   "src": {
+    "doc": "rwc-cip",
+    "page": 286
+   }
+  }
+ ],
+ "vendors": [
+  {
+   "id": "v-a",
+   "name": "Sample Contractor A"
+  },
+  {
+   "id": "v-b",
+   "name": "Sample Contractor B"
+  },
+  {
+   "id": "v-c",
+   "name": "Sample Contractor C"
+  },
+  {
+   "id": "v-d",
+   "name": "Sample Contractor D"
+  },
+  {
+   "id": "v-e",
+   "name": "Sample Contractor E"
+  },
+  {
+   "id": "v-f",
+   "name": "Sample Contractor F"
+  },
+  {
+   "id": "v-g",
+   "name": "Sample Contractor G"
+  },
+  {
+   "id": "v-h",
+   "name": "Sample Contractor H"
+  },
+  {
+   "id": "v-j",
+   "name": "Sample Contractor J"
+  },
+  {
+   "id": "v-k",
+   "name": "Sample Contractor K"
+  }
+ ],
+ "corrections": [
+  {
+   "date": "2026-11-11",
+   "figure": "Sample entry",
+   "old": "—",
+   "new": "—",
+   "reason": "Placeholder showing how a correction will be logged."
+  }
+ ]
+}
