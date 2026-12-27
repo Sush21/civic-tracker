@@ -1,0 +1,8 @@
+{
+  "about": "Every published release and the SHA-256 of its file. Entries are added by scripts/release/publish-release.mjs and never changed.",
+  "releases": {
+    "bengaluru-sample-0.1": "a0006e0bdd20c7311ab95fae856e6f283a600af28fc8e01c52ea5eed4bfcccdf",
+    "redwood-city-sample-0.1": "700be182e3b9706b0e119417c56ddc46b32a66ff9f0da0c5ffaf383a0466fa43",
+    "bengaluru-1.0.0": "6bb12f37c132ab396a44919b96a8c9bfbf6025c89aad0be63973b388a413d42a"
+  }
+}

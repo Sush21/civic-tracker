@@ -1,0 +1,1712 @@
+{
+ "release": {
+  "id": "bengaluru-sample-0.1",
+  "created": "2026-11-11",
+  "sample": true,
+  "parent": null,
+  "notes": "Sample release with invented figures, used to build and test the site. Not for citation."
+ },
+ "government": {
+  "id": "bengaluru",
+  "name": {
+   "en": "Bengaluru",
+   "kn": "ಬೆಂಗಳೂರು"
+  },
+  "body": "Greater Bengaluru Authority (5 city corporations)",
+  "currency": "INR",
+  "locales": [
+   "en",
+   "kn"
+  ],
+  "areaKind": "ward",
+  "population": 13000000,
+  "households": 3300000,
+  "hero": {
+   "en": "What was spent on my road?",
+   "kn": "ನನ್ನ ರಸ್ತೆಗೆ ಎಷ್ಟು ಖರ್ಚಾಗಿದೆ?"
+  }
+ },
+ "sources": [
+  {
+   "id": "gba-budget",
+   "title": "GBA corporation budget books (via OpenCity)",
+   "url": "https://data.opencity.in/dataset/gba-corporation-budgets-2026-27",
+   "licence": "CC BY-NC-SA 4.0 (OpenCity compilation)",
+   "retrieved": "2026-11-11"
+  },
+  {
+   "id": "work-orders",
+   "title": "BBMP/GBA work orders and payments (via OpenCity)",
+   "url": "https://opencity.in/restoring-dug-up-roads-and-fixing-roads-and-drains-bbmps-work-orders-2024-25/",
+   "licence": "CC BY-NC-SA 4.0 (OpenCity compilation)",
+   "retrieved": "2026-11-11"
+  }
+ ],
+ "areas": [
+  {
+   "id": "w1",
+   "name": "Sample Ward 1",
+   "coverage": "Includes city corporation works. Not yet included: BWSSB (water), BDA, BMRCL (metro), BESCOM (power).",
+   "population": 27100
+  },
+  {
+   "id": "w2",
+   "name": "Sample Ward 2",
+   "coverage": "Includes city corporation works. Not yet included: BWSSB (water), BDA, BMRCL (metro), BESCOM (power).",
+   "population": 29700
+  },
+  {
+   "id": "w3",
+   "name": "Sample Ward 3",
+   "coverage": "Includes city corporation works. Not yet included: BWSSB (water), BDA, BMRCL (metro), BESCOM (power).",
+   "population": 43100
+  },
+  {
+   "id": "w4",
+   "name": "Sample Ward 4",
+   "coverage": "Includes city corporation works. Not yet included: BWSSB (water), BDA, BMRCL (metro), BESCOM (power).",
+   "population": 42600
+  },
+  {
+   "id": "w5",
+   "name": "Sample Ward 5",
+   "coverage": "Includes city corporation works. Not yet included: BWSSB (water), BDA, BMRCL (metro), BESCOM (power).",
+   "population": 33700
+  },
+  {
+   "id": "w6",
+   "name": "Sample Ward 6",
+   "coverage": "Includes city corporation works. Not yet included: BWSSB (water), BDA, BMRCL (metro), BESCOM (power).",
+   "population": 31900
+  },
+  {
+   "id": "w7",
+   "name": "Sample Ward 7",
+   "coverage": "Includes city corporation works. Not yet included: BWSSB (water), BDA, BMRCL (metro), BESCOM (power).",
+   "population": 27900
+  },
+  {
+   "id": "w8",
+   "name": "Sample Ward 8",
+   "coverage": "Includes city corporation works. Not yet included: BWSSB (water), BDA, BMRCL (metro), BESCOM (power).",
+   "population": 42200
+  },
+  {
+   "id": "w9",
+   "name": "Sample Ward 9",
+   "coverage": "Includes city corporation works. Not yet included: BWSSB (water), BDA, BMRCL (metro), BESCOM (power).",
+   "population": 42000
+  },
+  {
+   "id": "w10",
+   "name": "Sample Ward 10",
+   "coverage": "Includes city corporation works. Not yet included: BWSSB (water), BDA, BMRCL (metro), BESCOM (power).",
+   "population": 27300
+  },
+  {
+   "id": "w11",
+   "name": "Sample Ward 11",
+   "coverage": "Includes city corporation works. Not yet included: BWSSB (water), BDA, BMRCL (metro), BESCOM (power).",
+   "population": 38000
+  },
+  {
+   "id": "w12",
+   "name": "Sample Ward 12",
+   "coverage": "Includes city corporation works. Not yet included: BWSSB (water), BDA, BMRCL (metro), BESCOM (power).",
+   "population": 46000
+  }
+ ],
+ "categories": [
+  {
+   "id": "roads",
+   "code": "R",
+   "label": {
+    "en": "Roads and footpaths",
+    "kn": "ರಸ್ತೆಗಳು ಮತ್ತು ಪಾದಚಾರಿ ಮಾರ್ಗಗಳು"
+   },
+   "explain": {
+    "en": "Building, resurfacing and repairing roads and footpaths.",
+    "kn": "ರಸ್ತೆ ಮತ್ತು ಪಾದಚಾರಿ ಮಾರ್ಗಗಳ ನಿರ್ಮಾಣ ಮತ್ತು ದುರಸ್ತಿ."
+   }
+  },
+  {
+   "id": "drains",
+   "code": "D",
+   "label": {
+    "en": "Stormwater drains",
+    "kn": "ಮಳೆನೀರು ಚರಂಡಿಗಳು"
+   },
+   "explain": {
+    "en": "Drains that carry rainwater, and flood prevention works.",
+    "kn": "ಮಳೆನೀರು ಹರಿಯುವ ಚರಂಡಿಗಳು ಮತ್ತು ಪ್ರವಾಹ ತಡೆ ಕಾಮಗಾರಿಗಳು."
+   }
+  },
+  {
+   "id": "waste",
+   "code": "W",
+   "label": {
+    "en": "Solid waste management",
+    "kn": "ಘನತ್ಯಾಜ್ಯ ನಿರ್ವಹಣೆ"
+   },
+   "explain": {
+    "en": "Garbage collection, transport and processing.",
+    "kn": "ಕಸ ಸಂಗ್ರಹ, ಸಾಗಣೆ ಮತ್ತು ಸಂಸ್ಕರಣೆ."
+   }
+  },
+  {
+   "id": "health",
+   "code": "H",
+   "label": {
+    "en": "Public health",
+    "kn": "ಸಾರ್ವಜನಿಕ ಆರೋಗ್ಯ"
+   },
+   "explain": {
+    "en": "City-run health centres, maternity homes and disease control.",
+    "kn": "ನಗರ ಆರೋಗ್ಯ ಕೇಂದ್ರಗಳು, ಹೆರಿಗೆ ಆಸ್ಪತ್ರೆಗಳು ಮತ್ತು ರೋಗ ನಿಯಂತ್ರಣ."
+   }
+  },
+  {
+   "id": "education",
+   "code": "E",
+   "label": {
+    "en": "Education",
+    "kn": "ಶಿಕ್ಷಣ"
+   },
+   "explain": {
+    "en": "City-run schools and colleges.",
+    "kn": "ನಗರ ಪಾಲಿಕೆ ನಡೆಸುವ ಶಾಲೆಗಳು ಮತ್ತು ಕಾಲೇಜುಗಳು."
+   }
+  },
+  {
+   "id": "parks",
+   "code": "P",
+   "label": {
+    "en": "Parks and lakes",
+    "kn": "ಉದ್ಯಾನಗಳು ಮತ್ತು ಕೆರೆಗಳು"
+   },
+   "explain": {
+    "en": "Parks, playgrounds and lake upkeep.",
+    "kn": "ಉದ್ಯಾನ, ಆಟದ ಮೈದಾನ ಮತ್ತು ಕೆರೆಗಳ ನಿರ್ವಹಣೆ."
+   }
+  },
+  {
+   "id": "admin",
+   "code": "A",
+   "label": {
+    "en": "Administration",
+    "kn": "ಆಡಳಿತ"
+   },
+   "explain": {
+    "en": "Salaries, offices and the general running of the corporations.",
+    "kn": "ವೇತನ, ಕಚೇರಿ ಮತ್ತು ಸಾಮಾನ್ಯ ಆಡಳಿತ ವೆಚ್ಚ."
+   }
+  }
+ ],
+ "years": [
+  "2025-26",
+  "2026-27"
+ ],
+ "totals": {
+  "2025-26": {
+   "be": 31449700000,
+   "re": 31279300000,
+   "actual": 22655200000
+  },
+  "2026-27": {
+   "be": 34569000000,
+   "re": 34631600000,
+   "actual": 23708900000
+  }
+ },
+ "budget": [
+  {
+   "year": "2025-26",
+   "category": "roads",
+   "code": "R-1",
+   "line": "Arterial road works",
+   "be": 3634700000,
+   "re": 3839100000,
+   "actual": 2578700000,
+   "src": {
+    "doc": "gba-budget",
+    "page": 12
+   }
+  },
+  {
+   "year": "2025-26",
+   "category": "roads",
+   "code": "R-2",
+   "line": "Ward road resurfacing",
+   "be": 1954000000,
+   "re": 1960900000,
+   "actual": 1201400000,
+   "src": {
+    "doc": "gba-budget",
+    "page": 13
+   }
+  },
+  {
+   "year": "2025-26",
+   "category": "roads",
+   "code": "R-3",
+   "line": "Footpaths and junctions",
+   "be": 2574500000,
+   "re": 2807500000,
+   "actual": 2254200000,
+   "src": {
+    "doc": "gba-budget",
+    "page": 14
+   }
+  },
+  {
+   "year": "2025-26",
+   "category": "drains",
+   "code": "D-1",
+   "line": "Primary drain remodelling",
+   "be": 2955200000,
+   "re": 3117300000,
+   "actual": 1434000000,
+   "src": {
+    "doc": "gba-budget",
+    "page": 15
+   }
+  },
+  {
+   "year": "2025-26",
+   "category": "drains",
+   "code": "D-2",
+   "line": "Desilting",
+   "be": 1947200000,
+   "re": 1862200000,
+   "actual": 856600000,
+   "src": {
+    "doc": "gba-budget",
+    "page": 16
+   }
+  },
+  {
+   "year": "2025-26",
+   "category": "waste",
+   "code": "W-1",
+   "line": "Collection and transport",
+   "be": 2747800000,
+   "re": 2339100000,
+   "actual": 1811500000,
+   "src": {
+    "doc": "gba-budget",
+    "page": 17
+   }
+  },
+  {
+   "year": "2025-26",
+   "category": "waste",
+   "code": "W-2",
+   "line": "Processing plants",
+   "be": 2904800000,
+   "re": 3111800000,
+   "actual": 2194000000,
+   "src": {
+    "doc": "gba-budget",
+    "page": 18
+   }
+  },
+  {
+   "year": "2025-26",
+   "category": "health",
+   "code": "H-1",
+   "line": "Primary health centres",
+   "be": 628200000,
+   "re": 534800000,
+   "actual": 375400000,
+   "src": {
+    "doc": "gba-budget",
+    "page": 19
+   }
+  },
+  {
+   "year": "2025-26",
+   "category": "health",
+   "code": "H-2",
+   "line": "Maternity homes",
+   "be": 1373400000,
+   "re": 1254100000,
+   "actual": 878200000,
+   "src": {
+    "doc": "gba-budget",
+    "page": 20
+   }
+  },
+  {
+   "year": "2025-26",
+   "category": "health",
+   "code": "H-3",
+   "line": "Disease control",
+   "be": 1292700000,
+   "re": 1121300000,
+   "actual": 735700000,
+   "src": {
+    "doc": "gba-budget",
+    "page": 21
+   }
+  },
+  {
+   "year": "2025-26",
+   "category": "education",
+   "code": "E-1",
+   "line": "School buildings",
+   "be": 1471500000,
+   "re": 1302800000,
+   "actual": 1169600000,
+   "src": {
+    "doc": "gba-budget",
+    "page": 22
+   }
+  },
+  {
+   "year": "2025-26",
+   "category": "education",
+   "code": "E-2",
+   "line": "Teaching and supplies",
+   "be": 1427500000,
+   "re": 1506300000,
+   "actual": 1331700000,
+   "src": {
+    "doc": "gba-budget",
+    "page": 23
+   }
+  },
+  {
+   "year": "2025-26",
+   "category": "parks",
+   "code": "P-1",
+   "line": "Park maintenance",
+   "be": 601700000,
+   "re": 606800000,
+   "actual": 415700000,
+   "src": {
+    "doc": "gba-budget",
+    "page": 24
+   }
+  },
+  {
+   "year": "2025-26",
+   "category": "parks",
+   "code": "P-2",
+   "line": "Lake rejuvenation",
+   "be": 570100000,
+   "re": 547100000,
+   "actual": 426000000,
+   "src": {
+    "doc": "gba-budget",
+    "page": 25
+   }
+  },
+  {
+   "year": "2025-26",
+   "category": "admin",
+   "code": "A-1",
+   "line": "Establishment",
+   "be": 1997900000,
+   "re": 1729100000,
+   "actual": 1608100000,
+   "src": {
+    "doc": "gba-budget",
+    "page": 26
+   }
+  },
+  {
+   "year": "2025-26",
+   "category": "admin",
+   "code": "A-2",
+   "line": "Office and IT",
+   "be": 3368500000,
+   "re": 3639100000,
+   "actual": 3384400000,
+   "src": {
+    "doc": "gba-budget",
+    "page": 27
+   }
+  },
+  {
+   "year": "2026-27",
+   "category": "roads",
+   "code": "R-1",
+   "line": "Arterial road works",
+   "be": 3790200000,
+   "re": 4068000000,
+   "actual": 2882400000,
+   "src": {
+    "doc": "gba-budget",
+    "page": 28
+   }
+  },
+  {
+   "year": "2026-27",
+   "category": "roads",
+   "code": "R-2",
+   "line": "Ward road resurfacing",
+   "be": 1834700000,
+   "re": 2005400000,
+   "actual": 1305900000,
+   "src": {
+    "doc": "gba-budget",
+    "page": 29
+   }
+  },
+  {
+   "year": "2026-27",
+   "category": "roads",
+   "code": "R-3",
+   "line": "Footpaths and junctions",
+   "be": 3872300000,
+   "re": 3706300000,
+   "actual": 2534700000,
+   "src": {
+    "doc": "gba-budget",
+    "page": 30
+   }
+  },
+  {
+   "year": "2026-27",
+   "category": "drains",
+   "code": "D-1",
+   "line": "Primary drain remodelling",
+   "be": 1253700000,
+   "re": 1282100000,
+   "actual": 589800000,
+   "src": {
+    "doc": "gba-budget",
+    "page": 31
+   }
+  },
+  {
+   "year": "2026-27",
+   "category": "drains",
+   "code": "D-2",
+   "line": "Desilting",
+   "be": 3392600000,
+   "re": 3504300000,
+   "actual": 1612000000,
+   "src": {
+    "doc": "gba-budget",
+    "page": 32
+   }
+  },
+  {
+   "year": "2026-27",
+   "category": "waste",
+   "code": "W-1",
+   "line": "Collection and transport",
+   "be": 4045400000,
+   "re": 4032700000,
+   "actual": 2271900000,
+   "src": {
+    "doc": "gba-budget",
+    "page": 33
+   }
+  },
+  {
+   "year": "2026-27",
+   "category": "waste",
+   "code": "W-2",
+   "line": "Processing plants",
+   "be": 2491600000,
+   "re": 2347400000,
+   "actual": 1495400000,
+   "src": {
+    "doc": "gba-budget",
+    "page": 34
+   }
+  },
+  {
+   "year": "2026-27",
+   "category": "health",
+   "code": "H-1",
+   "line": "Primary health centres",
+   "be": 1044600000,
+   "re": 1130500000,
+   "actual": 736500000,
+   "src": {
+    "doc": "gba-budget",
+    "page": 35
+   }
+  },
+  {
+   "year": "2026-27",
+   "category": "health",
+   "code": "H-2",
+   "line": "Maternity homes",
+   "be": 767600000,
+   "re": 784600000,
+   "actual": 454000000,
+   "src": {
+    "doc": "gba-budget",
+    "page": 36
+   }
+  },
+  {
+   "year": "2026-27",
+   "category": "health",
+   "code": "H-3",
+   "line": "Disease control",
+   "be": 987700000,
+   "re": 1048100000,
+   "actual": 815000000,
+   "src": {
+    "doc": "gba-budget",
+    "page": 37
+   }
+  },
+  {
+   "year": "2026-27",
+   "category": "education",
+   "code": "E-1",
+   "line": "School buildings",
+   "be": 1420300000,
+   "re": 1370900000,
+   "actual": 807500000,
+   "src": {
+    "doc": "gba-budget",
+    "page": 38
+   }
+  },
+  {
+   "year": "2026-27",
+   "category": "education",
+   "code": "E-2",
+   "line": "Teaching and supplies",
+   "be": 1606000000,
+   "re": 1557700000,
+   "actual": 1397600000,
+   "src": {
+    "doc": "gba-budget",
+    "page": 39
+   }
+  },
+  {
+   "year": "2026-27",
+   "category": "parks",
+   "code": "P-1",
+   "line": "Park maintenance",
+   "be": 1151600000,
+   "re": 1188500000,
+   "actual": 696300000,
+   "src": {
+    "doc": "gba-budget",
+    "page": 40
+   }
+  },
+  {
+   "year": "2026-27",
+   "category": "parks",
+   "code": "P-2",
+   "line": "Lake rejuvenation",
+   "be": 510200000,
+   "re": 465600000,
+   "actual": 400100000,
+   "src": {
+    "doc": "gba-budget",
+    "page": 41
+   }
+  },
+  {
+   "year": "2026-27",
+   "category": "admin",
+   "code": "A-1",
+   "line": "Establishment",
+   "be": 2498100000,
+   "re": 2463400000,
+   "actual": 2291000000,
+   "src": {
+    "doc": "gba-budget",
+    "page": 42
+   }
+  },
+  {
+   "year": "2026-27",
+   "category": "admin",
+   "code": "A-2",
+   "line": "Office and IT",
+   "be": 3902400000,
+   "re": 3676100000,
+   "actual": 3418800000,
+   "src": {
+    "doc": "gba-budget",
+    "page": 43
+   }
+  }
+ ],
+ "projects": [
+  {
+   "id": "WO-0001",
+   "title": "Health centre renovation, Sample Road 3",
+   "area": "w7",
+   "category": "health",
+   "road": "Sample Road 3",
+   "roadConfidence": 0.61,
+   "vendor": "v-e",
+   "sanctioned": 6660000,
+   "paid": 6570000,
+   "status": "completed",
+   "year": "2026-27",
+   "src": {
+    "doc": "work-orders",
+    "page": 193
+   }
+  },
+  {
+   "id": "WO-0002",
+   "title": "Park fencing, Sample Road 8",
+   "area": "w9",
+   "category": "parks",
+   "road": "Sample Road 8",
+   "roadConfidence": 0.9,
+   "vendor": "v-k",
+   "sanctioned": 1460000,
+   "paid": 840000,
+   "status": "in_progress",
+   "year": "2025-26",
+   "src": {
+    "doc": "work-orders",
+    "page": 176
+   }
+  },
+  {
+   "id": "WO-0003",
+   "title": "Medical equipment supply, Sample Road 12",
+   "area": "w7",
+   "category": "health",
+   "road": "Sample Road 12",
+   "roadConfidence": 0.93,
+   "vendor": "v-a",
+   "sanctioned": 2480000,
+   "paid": 2320000,
+   "status": "completed",
+   "year": "2026-27",
+   "src": {
+    "doc": "work-orders",
+    "page": 27
+   }
+  },
+  {
+   "id": "WO-0004",
+   "title": "Drain wall reconstruction, Sample Road 10",
+   "area": "w12",
+   "category": "drains",
+   "road": "Sample Road 10",
+   "roadConfidence": 0.59,
+   "vendor": "v-e",
+   "sanctioned": 1000000,
+   "paid": 200000,
+   "status": "in_progress",
+   "year": "2026-27",
+   "src": {
+    "doc": "work-orders",
+    "page": 228
+   }
+  },
+  {
+   "id": "WO-0005",
+   "title": "Classroom construction, Sample Road 2",
+   "area": "w10",
+   "category": "education",
+   "road": "Sample Road 2",
+   "roadConfidence": 0.59,
+   "vendor": "v-e",
+   "sanctioned": 9220000,
+   "paid": 0,
+   "status": "not_started",
+   "year": "2025-26",
+   "src": {
+    "doc": "work-orders",
+    "page": 88
+   }
+  },
+  {
+   "id": "WO-0006",
+   "title": "Pothole filling, Sample Road 8",
+   "area": "w2",
+   "category": "roads",
+   "road": "Sample Road 8",
+   "roadConfidence": 0.83,
+   "vendor": "v-j",
+   "sanctioned": 10110000,
+   "paid": 9950000,
+   "status": "completed",
+   "year": "2026-27",
+   "src": {
+    "doc": "work-orders",
+    "page": 131
+   }
+  },
+  {
+   "id": "WO-0007",
+   "title": "Medical equipment supply, Sample Road 12",
+   "area": "w8",
+   "category": "health",
+   "road": "Sample Road 12",
+   "roadConfidence": 0.83,
+   "vendor": "v-k",
+   "sanctioned": 8690000,
+   "paid": 8430000,
+   "status": "completed",
+   "year": "2025-26",
+   "src": {
+    "doc": "work-orders",
+    "page": 3
+   }
+  },
+  {
+   "id": "WO-0008",
+   "title": "Classroom construction, Sample Road 14",
+   "area": "w12",
+   "category": "education",
+   "road": "Sample Road 14",
+   "roadConfidence": 0.99,
+   "vendor": "v-a",
+   "sanctioned": 13290000,
+   "paid": 0,
+   "status": "not_started",
+   "year": "2026-27",
+   "src": {
+    "doc": "work-orders",
+    "page": 46
+   }
+  },
+  {
+   "id": "WO-0009",
+   "title": "Park fencing, Sample Road 5",
+   "area": "w2",
+   "category": "parks",
+   "road": "Sample Road 5",
+   "roadConfidence": 0.99,
+   "vendor": "v-f",
+   "sanctioned": 2360000,
+   "paid": 0,
+   "status": "not_started",
+   "year": "2026-27",
+   "src": {
+    "doc": "work-orders",
+    "page": 241
+   }
+  },
+  {
+   "id": "WO-0010",
+   "title": "Drain wall reconstruction, Sample Road 10",
+   "area": "w9",
+   "category": "drains",
+   "road": "Sample Road 10",
+   "roadConfidence": 0.83,
+   "vendor": "v-b",
+   "sanctioned": 3930000,
+   "paid": 3800000,
+   "status": "completed",
+   "year": "2026-27",
+   "src": {
+    "doc": "work-orders",
+    "page": 107
+   }
+  },
+  {
+   "id": "WO-0011",
+   "title": "Drain desilting, Sample Road 9",
+   "area": "w4",
+   "category": "drains",
+   "road": "Sample Road 9",
+   "roadConfidence": 0.83,
+   "vendor": "v-c",
+   "sanctioned": 3860000,
+   "paid": 3780000,
+   "status": "completed",
+   "year": "2026-27",
+   "src": {
+    "doc": "work-orders",
+    "page": 121
+   }
+  },
+  {
+   "id": "WO-0012",
+   "title": "Health centre renovation, Sample Road 11",
+   "area": "w9",
+   "category": "health",
+   "road": "Sample Road 11",
+   "roadConfidence": 0.76,
+   "vendor": "v-j",
+   "sanctioned": 920000,
+   "paid": 900000,
+   "status": "completed",
+   "year": "2025-26",
+   "src": {
+    "doc": "work-orders",
+    "page": 240
+   }
+  },
+  {
+   "id": "WO-0013",
+   "title": "Pothole filling, Sample Road 13",
+   "area": "w7",
+   "category": "roads",
+   "road": "Sample Road 13",
+   "roadConfidence": 0.58,
+   "vendor": "v-a",
+   "sanctioned": 2600000,
+   "paid": 2340000,
+   "status": "completed",
+   "year": "2026-27",
+   "src": {
+    "doc": "work-orders",
+    "page": 211
+   }
+  },
+  {
+   "id": "WO-0014",
+   "title": "Park fencing, Sample Road 9",
+   "area": "w8",
+   "category": "parks",
+   "road": "Sample Road 9",
+   "roadConfidence": 0.83,
+   "vendor": "v-c",
+   "sanctioned": 13000000,
+   "paid": 0,
+   "status": "not_started",
+   "year": "2026-27",
+   "src": {
+    "doc": "work-orders",
+    "page": 284
+   }
+  },
+  {
+   "id": "WO-0015",
+   "title": "Lake bund strengthening, Sample Road 8",
+   "area": "w4",
+   "category": "parks",
+   "road": "Sample Road 8",
+   "roadConfidence": 0.76,
+   "vendor": "v-d",
+   "sanctioned": 16830000,
+   "paid": 0,
+   "status": "not_started",
+   "year": "2025-26",
+   "src": {
+    "doc": "work-orders",
+    "page": 86
+   }
+  },
+  {
+   "id": "WO-0016",
+   "title": "Park fencing, Sample Road 7",
+   "area": "w5",
+   "category": "parks",
+   "road": "Sample Road 7",
+   "roadConfidence": 0.9,
+   "vendor": "v-g",
+   "sanctioned": 7920000,
+   "paid": 3500000,
+   "status": "in_progress",
+   "year": "2025-26",
+   "src": {
+    "doc": "work-orders",
+    "page": 7
+   }
+  },
+  {
+   "id": "WO-0017",
+   "title": "Drain desilting, Sample Road 12",
+   "area": "w5",
+   "category": "drains",
+   "road": "Sample Road 12",
+   "roadConfidence": 0.67,
+   "vendor": "v-c",
+   "sanctioned": 1470000,
+   "paid": 0,
+   "status": "not_started",
+   "year": "2025-26",
+   "src": {
+    "doc": "work-orders",
+    "page": 133
+   }
+  },
+  {
+   "id": "WO-0018",
+   "title": "School building repair, Sample Road 5",
+   "area": "w7",
+   "category": "education",
+   "road": "Sample Road 5",
+   "roadConfidence": 0.76,
+   "vendor": "v-d",
+   "sanctioned": 4280000,
+   "paid": 3970000,
+   "status": "completed",
+   "year": "2026-27",
+   "src": {
+    "doc": "work-orders",
+    "page": 130
+   }
+  },
+  {
+   "id": "WO-0019",
+   "title": "Classroom construction, Sample Road 8",
+   "area": "w1",
+   "category": "education",
+   "road": "Sample Road 8",
+   "roadConfidence": 0.57,
+   "vendor": "v-j",
+   "sanctioned": 10500000,
+   "paid": 4120000,
+   "status": "in_progress",
+   "year": "2025-26",
+   "src": {
+    "doc": "work-orders",
+    "page": 143
+   }
+  },
+  {
+   "id": "WO-0020",
+   "title": "School building repair, Sample Road 7",
+   "area": "w4",
+   "category": "education",
+   "road": "Sample Road 7",
+   "roadConfidence": 0.94,
+   "vendor": "v-j",
+   "sanctioned": 6570000,
+   "paid": 6330000,
+   "status": "completed",
+   "year": "2025-26",
+   "src": {
+    "doc": "work-orders",
+    "page": 47
+   }
+  },
+  {
+   "id": "WO-0021",
+   "title": "Asphalting, Sample Road 11",
+   "area": "w4",
+   "category": "roads",
+   "road": "Sample Road 11",
+   "roadConfidence": 0.74,
+   "vendor": "v-d",
+   "sanctioned": 2410000,
+   "paid": 660000,
+   "status": "in_progress",
+   "year": "2025-26",
+   "src": {
+    "doc": "work-orders",
+    "page": 167
+   }
+  },
+  {
+   "id": "WO-0022",
+   "title": "Health centre renovation, Sample Road 12",
+   "area": "w10",
+   "category": "health",
+   "road": "Sample Road 12",
+   "roadConfidence": 0.98,
+   "vendor": "v-e",
+   "sanctioned": 8610000,
+   "paid": 7960000,
+   "status": "completed",
+   "year": "2025-26",
+   "src": {
+    "doc": "work-orders",
+    "page": 91
+   }
+  },
+  {
+   "id": "WO-0023",
+   "title": "Footpath repair, Sample Road 11",
+   "area": "w3",
+   "category": "roads",
+   "road": "Sample Road 11",
+   "roadConfidence": 0.92,
+   "vendor": "v-c",
+   "sanctioned": 3560000,
+   "paid": 0,
+   "status": "not_started",
+   "year": "2025-26",
+   "src": {
+    "doc": "work-orders",
+    "page": 219
+   }
+  },
+  {
+   "id": "WO-0024",
+   "title": "Park fencing, Sample Road 2",
+   "area": "w3",
+   "category": "parks",
+   "road": "Sample Road 2",
+   "roadConfidence": 0.55,
+   "vendor": "v-a",
+   "sanctioned": 10000000,
+   "paid": 0,
+   "status": "not_started",
+   "year": "2025-26",
+   "src": {
+    "doc": "work-orders",
+    "page": 159
+   }
+  },
+  {
+   "id": "WO-0025",
+   "title": "School building repair, Sample Road 8",
+   "area": "w7",
+   "category": "education",
+   "road": "Sample Road 8",
+   "roadConfidence": 0.95,
+   "vendor": "v-d",
+   "sanctioned": 2520000,
+   "paid": 0,
+   "status": "not_started",
+   "year": "2025-26",
+   "src": {
+    "doc": "work-orders",
+    "page": 1
+   }
+  },
+  {
+   "id": "WO-0026",
+   "title": "Drain wall reconstruction, Sample Road 14",
+   "area": "w10",
+   "category": "drains",
+   "road": "Sample Road 14",
+   "roadConfidence": 0.95,
+   "vendor": "v-e",
+   "sanctioned": 2530000,
+   "paid": 0,
+   "status": "not_started",
+   "year": "2026-27",
+   "src": {
+    "doc": "work-orders",
+    "page": 203
+   }
+  },
+  {
+   "id": "WO-0027",
+   "title": "Drain wall reconstruction, Sample Road 14",
+   "area": "w1",
+   "category": "drains",
+   "road": "Sample Road 14",
+   "roadConfidence": 0.93,
+   "vendor": "v-c",
+   "sanctioned": 3840000,
+   "paid": 0,
+   "status": "not_started",
+   "year": "2025-26",
+   "src": {
+    "doc": "work-orders",
+    "page": 51
+   }
+  },
+  {
+   "id": "WO-0028",
+   "title": "Asphalting, Sample Road 1",
+   "area": "w5",
+   "category": "roads",
+   "road": "Sample Road 1",
+   "roadConfidence": 0.82,
+   "vendor": "v-d",
+   "sanctioned": 12390000,
+   "paid": 11710000,
+   "status": "completed",
+   "year": "2025-26",
+   "src": {
+    "doc": "work-orders",
+    "page": 299
+   }
+  },
+  {
+   "id": "WO-0029",
+   "title": "Classroom construction, Sample Road 5",
+   "area": "w7",
+   "category": "education",
+   "road": "Sample Road 5",
+   "roadConfidence": 0.73,
+   "vendor": "v-k",
+   "sanctioned": 1740000,
+   "paid": 1710000,
+   "status": "completed",
+   "year": "2025-26",
+   "src": {
+    "doc": "work-orders",
+    "page": 183
+   }
+  },
+  {
+   "id": "WO-0030",
+   "title": "Health centre renovation, Sample Road 12",
+   "area": "w2",
+   "category": "health",
+   "road": "Sample Road 12",
+   "roadConfidence": 0.71,
+   "vendor": "v-c",
+   "sanctioned": 1520000,
+   "paid": 1380000,
+   "status": "completed",
+   "year": "2025-26",
+   "src": {
+    "doc": "work-orders",
+    "page": 285
+   }
+  },
+  {
+   "id": "WO-0031",
+   "title": "Drain desilting, Sample Road 14",
+   "area": "w3",
+   "category": "drains",
+   "road": "Sample Road 14",
+   "roadConfidence": 0.84,
+   "vendor": "v-a",
+   "sanctioned": 860000,
+   "paid": 790000,
+   "status": "completed",
+   "year": "2025-26",
+   "src": {
+    "doc": "work-orders",
+    "page": 86
+   }
+  },
+  {
+   "id": "WO-0032",
+   "title": "School building repair, Sample Road 5",
+   "area": "w8",
+   "category": "education",
+   "road": "Sample Road 5",
+   "roadConfidence": 0.75,
+   "vendor": "v-b",
+   "sanctioned": 5540000,
+   "paid": 3530000,
+   "status": "in_progress",
+   "year": "2026-27",
+   "src": {
+    "doc": "work-orders",
+    "page": 271
+   }
+  },
+  {
+   "id": "WO-0033",
+   "title": "Park fencing, Sample Road 4",
+   "area": "w4",
+   "category": "parks",
+   "road": "Sample Road 4",
+   "roadConfidence": 0.7,
+   "vendor": "v-h",
+   "sanctioned": 16490000,
+   "paid": 16410000,
+   "status": "completed",
+   "year": "2026-27",
+   "src": {
+    "doc": "work-orders",
+    "page": 162
+   }
+  },
+  {
+   "id": "WO-0034",
+   "title": "Health centre renovation, Sample Road 6",
+   "area": "w8",
+   "category": "health",
+   "road": "Sample Road 6",
+   "roadConfidence": 0.6,
+   "vendor": "v-b",
+   "sanctioned": 3600000,
+   "paid": 1560000,
+   "status": "in_progress",
+   "year": "2026-27",
+   "src": {
+    "doc": "work-orders",
+    "page": 209
+   }
+  },
+  {
+   "id": "WO-0035",
+   "title": "Lake bund strengthening, Sample Road 1",
+   "area": "w12",
+   "category": "parks",
+   "road": "Sample Road 1",
+   "roadConfidence": 0.97,
+   "vendor": "v-j",
+   "sanctioned": 8320000,
+   "paid": 7920000,
+   "status": "completed",
+   "year": "2026-27",
+   "src": {
+    "doc": "work-orders",
+    "page": 46
+   }
+  },
+  {
+   "id": "WO-0036",
+   "title": "Health centre renovation, Sample Road 4",
+   "area": "w11",
+   "category": "health",
+   "road": "Sample Road 4",
+   "roadConfidence": 0.92,
+   "vendor": "v-a",
+   "sanctioned": 16380000,
+   "paid": 16040000,
+   "status": "completed",
+   "year": "2025-26",
+   "src": {
+    "doc": "work-orders",
+    "page": 106
+   }
+  },
+  {
+   "id": "WO-0037",
+   "title": "Park fencing, Sample Road 14",
+   "area": "w8",
+   "category": "parks",
+   "road": "Sample Road 14",
+   "roadConfidence": 0.55,
+   "vendor": "v-f",
+   "sanctioned": 2680000,
+   "paid": 2440000,
+   "status": "completed",
+   "year": "2026-27",
+   "src": {
+    "doc": "work-orders",
+    "page": 129
+   }
+  },
+  {
+   "id": "WO-0038",
+   "title": "Culvert repair, Sample Road 8",
+   "area": "w9",
+   "category": "drains",
+   "road": "Sample Road 8",
+   "roadConfidence": 0.98,
+   "vendor": "v-c",
+   "sanctioned": 2390000,
+   "paid": 2160000,
+   "status": "completed",
+   "year": "2026-27",
+   "src": {
+    "doc": "work-orders",
+    "page": 25
+   }
+  },
+  {
+   "id": "WO-0039",
+   "title": "Health centre renovation, Sample Road 2",
+   "area": "w1",
+   "category": "health",
+   "road": "Sample Road 2",
+   "roadConfidence": 0.84,
+   "vendor": "v-g",
+   "sanctioned": 14800000,
+   "paid": 7200000,
+   "status": "in_progress",
+   "year": "2026-27",
+   "src": {
+    "doc": "work-orders",
+    "page": 175
+   }
+  },
+  {
+   "id": "WO-0040",
+   "title": "Footpath repair, Sample Road 4",
+   "area": "w8",
+   "category": "roads",
+   "road": "Sample Road 4",
+   "roadConfidence": 0.83,
+   "vendor": "v-d",
+   "sanctioned": 4820000,
+   "paid": 4340000,
+   "status": "completed",
+   "year": "2025-26",
+   "src": {
+    "doc": "work-orders",
+    "page": 168
+   }
+  },
+  {
+   "id": "WO-0041",
+   "title": "School building repair, Sample Road 10",
+   "area": "w5",
+   "category": "education",
+   "road": "Sample Road 10",
+   "roadConfidence": 0.56,
+   "vendor": "v-a",
+   "sanctioned": 1110000,
+   "paid": 0,
+   "status": "not_started",
+   "year": "2025-26",
+   "src": {
+    "doc": "work-orders",
+    "page": 101
+   }
+  },
+  {
+   "id": "WO-0042",
+   "title": "Medical equipment supply, Sample Road 13",
+   "area": "w8",
+   "category": "health",
+   "road": "Sample Road 13",
+   "roadConfidence": 0.78,
+   "vendor": "v-d",
+   "sanctioned": 1330000,
+   "paid": 1230000,
+   "status": "completed",
+   "year": "2025-26",
+   "src": {
+    "doc": "work-orders",
+    "page": 102
+   }
+  },
+  {
+   "id": "WO-0043",
+   "title": "Health centre renovation, Sample Road 3",
+   "area": "w4",
+   "category": "health",
+   "road": "Sample Road 3",
+   "roadConfidence": 0.98,
+   "vendor": "v-c",
+   "sanctioned": 11490000,
+   "paid": 0,
+   "status": "not_started",
+   "year": "2026-27",
+   "src": {
+    "doc": "work-orders",
+    "page": 252
+   }
+  },
+  {
+   "id": "WO-0044",
+   "title": "Drain desilting, Sample Road 8",
+   "area": "w6",
+   "category": "drains",
+   "road": "Sample Road 8",
+   "roadConfidence": 0.67,
+   "vendor": "v-a",
+   "sanctioned": 11900000,
+   "paid": 11720000,
+   "status": "completed",
+   "year": "2025-26",
+   "src": {
+    "doc": "work-orders",
+    "page": 173
+   }
+  },
+  {
+   "id": "WO-0045",
+   "title": "Medical equipment supply, Sample Road 13",
+   "area": "w10",
+   "category": "health",
+   "road": "Sample Road 13",
+   "roadConfidence": 0.7,
+   "vendor": "v-g",
+   "sanctioned": 2590000,
+   "paid": 2580000,
+   "status": "completed",
+   "year": "2026-27",
+   "src": {
+    "doc": "work-orders",
+    "page": 272
+   }
+  },
+  {
+   "id": "WO-0046",
+   "title": "Medical equipment supply, Sample Road 9",
+   "area": "w12",
+   "category": "health",
+   "road": "Sample Road 9",
+   "roadConfidence": 0.76,
+   "vendor": "v-a",
+   "sanctioned": 940000,
+   "paid": 200000,
+   "status": "in_progress",
+   "year": "2025-26",
+   "src": {
+    "doc": "work-orders",
+    "page": 204
+   }
+  },
+  {
+   "id": "WO-0047",
+   "title": "Medical equipment supply, Sample Road 11",
+   "area": "w3",
+   "category": "health",
+   "road": "Sample Road 11",
+   "roadConfidence": 0.91,
+   "vendor": "v-e",
+   "sanctioned": 3420000,
+   "paid": 3360000,
+   "status": "completed",
+   "year": "2025-26",
+   "src": {
+    "doc": "work-orders",
+    "page": 51
+   }
+  },
+  {
+   "id": "WO-0048",
+   "title": "Asphalting, Sample Road 11",
+   "area": "w12",
+   "category": "roads",
+   "road": "Sample Road 11",
+   "roadConfidence": 0.66,
+   "vendor": "v-a",
+   "sanctioned": 16530000,
+   "paid": 16520000,
+   "status": "completed",
+   "year": "2026-27",
+   "src": {
+    "doc": "work-orders",
+    "page": 124
+   }
+  },
+  {
+   "id": "WO-0049",
+   "title": "Lake bund strengthening, Sample Road 14",
+   "area": "w9",
+   "category": "parks",
+   "road": "Sample Road 14",
+   "roadConfidence": 0.62,
+   "vendor": "v-f",
+   "sanctioned": 4330000,
+   "paid": 4090000,
+   "status": "completed",
+   "year": "2026-27",
+   "src": {
+    "doc": "work-orders",
+    "page": 167
+   }
+  },
+  {
+   "id": "WO-0050",
+   "title": "Classroom construction, Sample Road 14",
+   "area": "w2",
+   "category": "education",
+   "road": "Sample Road 14",
+   "roadConfidence": 0.94,
+   "vendor": "v-a",
+   "sanctioned": 5660000,
+   "paid": 2690000,
+   "status": "in_progress",
+   "year": "2026-27",
+   "src": {
+    "doc": "work-orders",
+    "page": 279
+   }
+  },
+  {
+   "id": "WO-0051",
+   "title": "Medical equipment supply, Sample Road 5",
+   "area": "w7",
+   "category": "health",
+   "road": "Sample Road 5",
+   "roadConfidence": 0.93,
+   "vendor": "v-g",
+   "sanctioned": 1870000,
+   "paid": 1800000,
+   "status": "completed",
+   "year": "2025-26",
+   "src": {
+    "doc": "work-orders",
+    "page": 254
+   }
+  },
+  {
+   "id": "WO-0052",
+   "title": "Culvert repair, Sample Road 10",
+   "area": "w7",
+   "category": "drains",
+   "road": "Sample Road 10",
+   "roadConfidence": 0.64,
+   "vendor": "v-k",
+   "sanctioned": 2000000,
+   "paid": 30000,
+   "status": "in_progress",
+   "year": "2025-26",
+   "src": {
+    "doc": "work-orders",
+    "page": 103
+   }
+  },
+  {
+   "id": "WO-0053",
+   "title": "Drain desilting, Sample Road 13",
+   "area": "w11",
+   "category": "drains",
+   "road": "Sample Road 13",
+   "roadConfidence": 0.78,
+   "vendor": "v-k",
+   "sanctioned": 2770000,
+   "paid": 2550000,
+   "status": "completed",
+   "year": "2025-26",
+   "src": {
+    "doc": "work-orders",
+    "page": 104
+   }
+  },
+  {
+   "id": "WO-0054",
+   "title": "Park fencing, Sample Road 1",
+   "area": "w2",
+   "category": "parks",
+   "road": "Sample Road 1",
+   "roadConfidence": 0.75,
+   "vendor": "v-j",
+   "sanctioned": 3100000,
+   "paid": 3000000,
+   "status": "completed",
+   "year": "2026-27",
+   "src": {
+    "doc": "work-orders",
+    "page": 10
+   }
+  },
+  {
+   "id": "WO-0055",
+   "title": "Park fencing, Sample Road 12",
+   "area": "w5",
+   "category": "parks",
+   "road": "Sample Road 12",
+   "roadConfidence": 0.71,
+   "vendor": "v-k",
+   "sanctioned": 11680000,
+   "paid": 4350000,
+   "status": "in_progress",
+   "year": "2025-26",
+   "src": {
+    "doc": "work-orders",
+    "page": 99
+   }
+  },
+  {
+   "id": "WO-0056",
+   "title": "Park fencing, Sample Road 2",
+   "area": "w9",
+   "category": "parks",
+   "road": "Sample Road 2",
+   "roadConfidence": 0.7,
+   "vendor": "v-j",
+   "sanctioned": 17070000,
+   "paid": 7740000,
+   "status": "in_progress",
+   "year": "2026-27",
+   "src": {
+    "doc": "work-orders",
+    "page": 237
+   }
+  },
+  {
+   "id": "WO-0057",
+   "title": "Pothole filling, Sample Road 4",
+   "area": "w5",
+   "category": "roads",
+   "road": "Sample Road 4",
+   "roadConfidence": 0.91,
+   "vendor": "v-a",
+   "sanctioned": 970000,
+   "paid": 890000,
+   "status": "completed",
+   "year": "2025-26",
+   "src": {
+    "doc": "work-orders",
+    "page": 105
+   }
+  },
+  {
+   "id": "WO-0058",
+   "title": "Classroom construction, Sample Road 14",
+   "area": "w11",
+   "category": "education",
+   "road": "Sample Road 14",
+   "roadConfidence": 1,
+   "vendor": "v-f",
+   "sanctioned": 9120000,
+   "paid": 9040000,
+   "status": "completed",
+   "year": "2026-27",
+   "src": {
+    "doc": "work-orders",
+    "page": 215
+   }
+  },
+  {
+   "id": "WO-0059",
+   "title": "Lake bund strengthening, Sample Road 7",
+   "area": "w10",
+   "category": "parks",
+   "road": "Sample Road 7",
+   "roadConfidence": 0.96,
+   "vendor": "v-g",
+   "sanctioned": 2020000,
+   "paid": 1840000,
+   "status": "completed",
+   "year": "2026-27",
+   "src": {
+    "doc": "work-orders",
+    "page": 90
+   }
+  },
+  {
+   "id": "WO-0060",
+   "title": "School building repair, Sample Road 12",
+   "area": "w11",
+   "category": "education",
+   "road": "Sample Road 12",
+   "roadConfidence": 0.69,
+   "vendor": "v-k",
+   "sanctioned": 1540000,
+   "paid": 1460000,
+   "status": "completed",
+   "year": "2025-26",
+   "src": {
+    "doc": "work-orders",
+    "page": 2
+   }
+  }
+ ],
+ "vendors": [
+  {
+   "id": "v-a",
+   "name": "Sample Contractor A"
+  },
+  {
+   "id": "v-b",
+   "name": "Sample Contractor B"
+  },
+  {
+   "id": "v-c",
+   "name": "Sample Contractor C"
+  },
+  {
+   "id": "v-d",
+   "name": "Sample Contractor D"
+  },
+  {
+   "id": "v-e",
+   "name": "Sample Contractor E"
+  },
+  {
+   "id": "v-f",
+   "name": "Sample Contractor F"
+  },
+  {
+   "id": "v-g",
+   "name": "Sample Contractor G"
+  },
+  {
+   "id": "v-h",
+   "name": "Sample Contractor H"
+  },
+  {
+   "id": "v-j",
+   "name": "Sample Contractor J"
+  },
+  {
+   "id": "v-k",
+   "name": "Sample Contractor K"
+  }
+ ],
+ "corrections": [
+  {
+   "date": "2026-11-11",
+   "figure": "Sample entry",
+   "old": "—",
+   "new": "—",
+   "reason": "Placeholder showing how a correction will be logged."
+  }
+ ]
+}

@@ -1,0 +1,35 @@
+{
+  "version": "1.0.0",
+  "about": "Department names as printed in the four books' operating schedule, grouped so years can be compared. Staging rows keep the printed name; this file only says which names belong together. Each book prints all three of its columns under that book's own names.",
+  "departments": [
+    { "id": "city-council", "printed": ["CITY COUNCIL"] },
+    { "id": "city-manager", "printed": ["CITY MANAGER", "City Manager"] },
+    { "id": "city-attorney", "printed": ["CITY ATTORNEY"] },
+    { "id": "city-clerk", "printed": ["CITY CLERK"] },
+    { "id": "administrative-services", "printed": ["ADMINISTRATIVE SERVICES", "Administrative Services", "Adminstrative Services"], "note": "The last spelling is a typo in the FY 2023-24 and FY 2024-25 books." },
+    { "id": "finance", "printed": ["FINANCE"] },
+    { "id": "information-technology", "printed": ["INFORMATION TECHNOLOGY", "Technology"] },
+    { "id": "human-resources", "printed": ["HUMAN RESOURCES"] },
+    { "id": "community-development-transportation", "printed": ["COMMUNITY DEVELOPMENT & TRANSPORTATION", "Community Development & Transportation"] },
+    { "id": "community-development", "printed": ["COMMUNITY DEVELOPMENT", "Community Development"] },
+    { "id": "engineering-transportation", "printed": ["ENGINEERING & TRANSPORTATION"] },
+    { "id": "fire", "printed": ["FIRE", "Fire"] },
+    { "id": "library", "printed": ["LIBRARY"] },
+    { "id": "parks-recreation", "printed": ["PARKS, RECREATION AND COMMUNITY SERVICES", "Parks/Recreation"] },
+    { "id": "police", "printed": ["POLICE", "Police"] },
+    { "id": "public-works", "printed": ["PUBLIC WORKS SERVICES", "Public Works"] },
+    { "id": "non-departmental", "printed": ["NON-DEPARTMENTAL"] }
+  ],
+  "changes": [
+    { "first_book": "fy2026", "from": ["administrative-services"], "to": ["finance", "information-technology"], "judgement": false, "reason": "The FY 2025-26 book prints Finance and Information Technology where the FY 2024-25 book printed Administrative Services, with the same program codes (for example 61410 Revenue Services)." },
+    { "first_book": "fy2026", "from": ["community-development-transportation"], "to": ["community-development", "engineering-transportation"], "judgement": false, "reason": "Program codes 630xx to 633xx stay with Community Development; 651xx move to Engineering & Transportation." },
+    { "first_book": "fy2026", "from": ["city-clerk"], "to": ["city-manager"], "judgement": false, "reason": "Programs 61310, 61320 and 61330 are printed under City Manager from the FY 2025-26 book on." },
+    { "first_book": "fy2026", "from": ["community-development-transportation"], "to": ["information-technology"], "judgement": false, "reason": "One program moved: GIS/CAD Program- Operating (63015)." },
+    { "first_book": "fy2026", "from": ["administrative-services"], "to": ["human-resources"], "judgement": false, "reason": "One program moved: Risk Mgmt. - Workers' Comp (67713), an internal service fund outside TOTAL ALL FUNDS." },
+    { "first_book": "fy2026", "from": ["administrative-services"], "to": ["non-departmental"], "judgement": true, "reason": "Transportation Fund: a line of about 220,000 to 250,000 a year moves from Administrative Services to Non-Departmental. Matched by fund and size; please confirm." },
+    { "first_book": "fy2026", "from": ["community-development"], "to": ["engineering-transportation"], "judgement": true, "reason": "In the Capital Outlay, Parking, Transportation and Seaport funds the older books use the short name Community Development for staff now under Engineering & Transportation. Planning Cost Recovery stays with Community Development." },
+    { "first_book": "fy2026", "from": ["city-manager"], "to": ["finance"], "judgement": false, "reason": "Successor Agency to the Redevelopment Agency, a fiduciary fund outside TOTAL ALL FUNDS." },
+    { "first_book": "fy2027", "from": [], "to": ["non-departmental"], "judgement": true, "reason": "The FY 2026-27 book keeps the department names but adds Non-Departmental (89999) lines to many funds and a General Funds Utilities line of 2,753,495, with nothing in earlier columns. They look like costs that used to sit inside departments, which would lower the 2026-27 department figures. The book's schedule does not say so." },
+    { "first_book": "fy2027", "from": [], "to": ["fire"], "judgement": false, "reason": "Fire appears for the first time in the Other Restricted Donations/Grants Fund, with 1,227,001 of 2024-25 actuals." }
+  ]
+}

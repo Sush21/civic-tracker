@@ -1,0 +1,315 @@
+{
+  "release": {
+    "id": "redwood-city-1.0.0",
+    "created": "2026-12-14",
+    "parent": "redwood-city-sample-0.1",
+    "changes": [
+      {
+        "en": "This is the first release with real budget data. It replaces a test version that used made-up figures."
+      },
+      {
+        "en": "No figure, project, vendor, source link or population number from the test version was kept."
+      }
+    ]
+  },
+  "government": {
+    "id": "redwood-city",
+    "name": {
+      "en": "Redwood City",
+      "es": "Redwood City"
+    },
+    "body": "City of Redwood City, California",
+    "bodyNote": null,
+    "currency": "USD",
+    "locales": [
+      "en",
+      "es"
+    ],
+    "areaKind": "district",
+    "hero": {
+      "en": "Where does my city money go?",
+      "es": "¿A dónde va el dinero de mi ciudad?"
+    }
+  },
+  "areaSet": {
+    "id": "council-districts",
+    "label": {
+      "en": "City Council districts"
+    },
+    "areaCount": 7,
+    "validFrom": null,
+    "validTo": null,
+    "note": {
+      "en": "These are the seven districts on the city’s map of 2020 census results."
+    }
+  },
+  "stages": {
+    "recommended": {
+      "en": "Recommended"
+    },
+    "adjusted": {
+      "en": "Adjusted"
+    },
+    "actual": {
+      "en": "Actual"
+    }
+  },
+  "staging": "data/staging/redwood-city",
+  "stagingManifestSha256": "5364573790e8e9024480beb3a2fd3b5311f2abc1187f0d80383d4143a5446b93",
+  "rawManifest": "data/raw/manifest.json",
+  "ocrSample": {
+    "file": "scripts/extract/redwood-city/review/sample-seed-20261213.json",
+    "sha256": "2339fa508317d19e337b8e3b55de33cce5b043be4e51640240eab48f7db8c9c3"
+  },
+  "populationAsOf": "1/1/2026",
+  "sources": {
+    "budget-book-2023-24": {
+      "title": "City of Redwood City Recommended Budget, fiscal year 2023-24",
+      "sha256": "0f687bb92bf112e28a9cae08f9ea9a68ee2e6586a6429e54183cf777da2c2735",
+      "pages": 442,
+      "positionNote": "Page numbers count the pages of the PDF file. In the operating budget tables, the number printed on the page is 9 lower.",
+      "changesMade": [
+        "Program numbers are shown separately from program names."
+      ]
+    },
+    "budget-book-2024-25": {
+      "title": "City of Redwood City Recommended Budget, fiscal year 2024-25",
+      "sha256": "840f0cc4eb131cd6d3ca7a4cbcfa201c883853a5b09855c18d8804d8726b0766",
+      "pages": 474,
+      "positionNote": "Page numbers count the pages of the PDF file. In the operating budget tables, the number printed on the page is 9 lower.",
+      "changesMade": [
+        "The operating tables in this book are pictures. A computer program read the figures from the page images.",
+        "Program numbers are shown separately from program names.",
+        "On page 145, the edge of the table cuts off part of one program number. We read it as 66458, because the next year’s book prints that number for the same program and fund."
+      ]
+    },
+    "budget-book-2025-26": {
+      "title": "City of Redwood City Recommended Budget, fiscal year 2025-26",
+      "sha256": "b077d600fb3d1936915cebf11e67ba34b41f85b22b1b311aecc3124e8df487f3",
+      "pages": 492,
+      "positionNote": "Page numbers count the pages of the PDF file. In the operating budget tables, the number printed on the page is 9 lower.",
+      "changesMade": [
+        "The operating tables in this book are pictures. A computer program read the figures from the page images.",
+        "Program numbers are shown separately from program names."
+      ]
+    },
+    "budget-book-2026-27": {
+      "title": "City of Redwood City Recommended Budget, fiscal year 2026-27",
+      "sha256": "44b4b15bd8ecd492527009f865acbbf87df1a5963a6a40d4a8cd69f40d28afd1",
+      "pages": 463,
+      "positionNote": "Page numbers count the pages of the PDF file. In the operating budget tables, the number printed on the page is 9 lower.",
+      "changesMade": [
+        "The operating tables in this book are pictures. A computer program read the figures from the page images.",
+        "Program numbers are shown separately from program names."
+      ]
+    },
+    "capital-projects-map": {
+      "title": "City of Redwood City map of capital improvement projects",
+      "sha256": "4b9d3aa54e17a27260ab47c1fc7452aabd8e870c447bc7d4faa022aea95e33d7",
+      "pages": null,
+      "positionNote": "OBJECTID is the record number in the map data.",
+      "changesMade": [
+        "We used this map only to find where a project is. The amounts come from the budget books."
+      ]
+    },
+    "population-estimates": {
+      "title": "California Department of Finance population estimates (E-1), January 2025 and 2026",
+      "sha256": "fb34cdd51ff42e43b98af6089d3e2bfc214b1f25b6e52764482ef6f55b7f81e3",
+      "pages": null,
+      "positionNote": "The position gives the sheet name and the cell.",
+      "changesMade": []
+    },
+    "census-districts": {
+      "title": "2020 census population by council district, on the City of Redwood City map",
+      "sha256": "bcc242e3bd4bf8b33ee695b4c464e9c52b0eeeac0fac9f76a8199dd43f32bc44",
+      "pages": null,
+      "positionNote": "OBJECTID is the record number in the map data.",
+      "changesMade": []
+    }
+  },
+  "manifestWording": {
+    "fetched": "We downloaded this file from the linked address.",
+    "manually supplied": "We added this file by hand. It was not downloaded automatically from the linked address."
+  },
+  "licences": {
+    "No licence stated; terms to be confirmed with the city": {
+      "licence": null,
+      "licenceNote": "We found no license for this file. We have not confirmed the terms with the city."
+    },
+    "No licence stated on the item; terms to be confirmed with the city": {
+      "licence": null,
+      "licenceNote": "The map page states no license. We have not confirmed the terms with the city."
+    },
+    "Public domain unless otherwise indicated (dof.ca.gov conditions of use)": {
+      "licence": "Public domain unless otherwise indicated",
+      "licenceNote": "This comes from the conditions of use on the department’s website, dof.ca.gov."
+    }
+  },
+  "stagesNotPublished": {
+    "2021-22": {
+      "recommended": "We do not have the 2021-22 budget book, which would give this figure.",
+      "adjusted": "We do not have a budget book that gives this figure."
+    },
+    "2022-23": {
+      "recommended": "We do not have the 2022-23 budget book, which would give this figure."
+    },
+    "2025-26": {
+      "actual": "No budget book we have gives this figure yet."
+    },
+    "2026-27": {
+      "adjusted": "No budget book we have gives this figure yet.",
+      "actual": "No budget book we have gives this figure yet."
+    }
+  },
+  "totalsLeftOut": {
+    "fy2026:p161:r37:c3": "The unlabelled Water Fund subtotal adds up Finance and Information Technology together, while the same row in the other two columns covers Information Technology alone. It reconciles."
+  },
+  "blankTotalsLeftOut": {
+    "fy2024:p154:r29:c1": "This is the Non-Departmental total for 2021-22 in the General Funds. A zero over blank lines tells a reader nothing."
+  },
+  "capitalConflicts": {
+    "fy2026:p404:t3:r10": {
+      "show": "The area list prints “$2,00,000”. The list by fund and the project page in the same book both say $2,000,000."
+    },
+    "fy2026:p404:t3:r11": {
+      "show": "The area list prints $20,000. The list by fund and the project page in the same book both say $200,000."
+    },
+    "fy2026:p404:t2:r10": {
+      "show": "The area list and the project page print $1,281,941. The list by fund in the same book prints $1,282,941."
+    },
+    "fy2026:p408:t2:r12": {
+      "show": "The area list prints one amount, $4,650,000, under this project. The list by fund prints two projects: $2,250,000 for this one and $2,400,000 for the Main City Recycled Water Tank and Pump Station. Those two add up to $4,650,000."
+    },
+    "fy2026:p403:t3:r11": {
+      "noOther": "The book uses three names for it: Conversion Program here, Synthetic Turf Replacement Program in the list by fund (page 416) and Synthetic Fields Conversion Program on the project page (page 442). All three print $1,800,000."
+    },
+    "fy2026:p407:t2:r21": {
+      "show": "Both lists, and the budget table on the project page, print $1,326,000 from this fund for 2025-26, plus $70,000 from another fund. The box at the top of the project page is different: it gives new 2025-26 funding as $70,000 only, and $1,326,000 as already approved."
+    },
+    "fy2027:p397:t2:r10": {
+      "noOther": "The list by fund (page 404) has two empty rows where this project and the Caltrain project should be, so it prints no second amount. The project page (page 437) prints $100,000 too."
+    },
+    "fy2027:p397:t2:r12": {
+      "noOther": "The row is empty in the list by fund (page 404). The project page (page 438) prints $750,000 for the whole project. Its table splits that into $400,000 from this fund and $350,000 from fund 357, the same as the two rows we show."
+    }
+  },
+  "categoryNotes": {
+    "police": "Parking enforcement by the police is counted under Parking.",
+    "fire": null,
+    "parks": null,
+    "library": null,
+    "public-works": "This includes the Docktown Marina Fund and some of the costs of landscape and street maintenance districts. Water, sewer and parking are counted separately.",
+    "community-dev": "This includes engineering and transportation. They were one department with planning and building until the 2025-26 budget book.",
+    "admin": "This includes the City Council, City Manager, City Attorney, finance, human resources and information technology.",
+    "water": "Everything in the Water Fund.",
+    "sewer": "Everything in the Sewer Fund.",
+    "parking": "Everything in the Parking Fund, including the work done by police, public works and engineering.",
+    "housing": "This includes the housing funds, federal housing grants, and homelessness and rent assistance programs. A small part of the federal grants pays for other public services.",
+    "debt-service": "This covers one fund: payments on the bond for the Veterans’ Memorial and Senior Center project. Debt payments from other funds are counted with those funds.",
+    "non-departmental": "Costs that the budget books do not give to any department. This includes the Debt Service line in the General Funds."
+  },
+  "discrepancyWording": {
+    "Rounding-size: each printed figure appears to be rounded on its own (our inference; the book does not say so). Figures come from the text layer, not OCR.": "We think each printed figure was rounded on its own, but the book does not say so.",
+    "The printed Water Fund Administrative Services subtotal leaves out the Debt Service line (6,720) printed above it; the fund, group and all-funds totals carry the same omission.": "The Water Fund subtotal for Administrative Services does not include the Debt Service line above it ($6,720). The totals that use this subtotal differ by the same amount.",
+    "The printed Capital Outlay Fund total leaves out the GIS/CAD Program line (96,252) printed above it; the group total carries the same omission.": "The Capital Outlay Fund total does not include the GIS/CAD Program line above it ($96,252). The total for capital improvement funds differs by the same amount.",
+    "The printed Water Fund Administrative Services subtotal leaves out the Debt Service line (305,000) printed above it; the fund and group totals carry the same omission.": "The Water Fund subtotal for Administrative Services does not include the Debt Service line above it ($305,000). The totals that use this subtotal differ by the same amount.",
+    "Carries two omissions from the 2023-24 adjusted column: GIS/CAD Program (96,252) and Water Fund Debt Service (305,000), plus 2 dollars of rounding.": "This total does not include two lines: the GIS/CAD Program ($96,252) and the Water Fund’s Debt Service ($305,000), which other totals on pages 148 and 149 also leave out. The other $2 looks like rounding.",
+    "Rounding-size: each printed figure appears to be rounded on its own (our inference; the book does not say so). Every added cell was compared with the page by eye.": "We think each printed figure was rounded on its own, but the book does not say so.",
+    "Rounding-size: each printed figure appears to be rounded on its own (our inference; the book does not say so).": "We think each printed figure was rounded on its own, but the book does not say so.",
+    "The printed Housing Support Fund total leaves out the Anti-Displacement line (2,353) printed above it.": "The Housing Support Fund total does not include the Anti-Displacement line above it ($2,353).",
+    "Carries the Housing Support Fund omission of Anti-Displacement (2,353) from PDF page 158, plus 2 dollars of rounding.": "This total uses the Housing Support Fund total on page 158, which does not include the Anti-Displacement line ($2,353). The other $2 looks like rounding.",
+    "Carries the Housing Support Fund omission of Anti-Displacement (2,353) from PDF page 158. Rounding elsewhere in the column cancels out.": "This total uses the Housing Support Fund total on page 158, which does not include the Anti-Displacement line ($2,353).",
+    "The printed Water Fund total is the Public Works Services subtotal again: it leaves out the Finance subtotal (2,908,537) printed above it. The other dollar is rounding.": "The Water Fund total is the same as the Public Works Services subtotal. It does not include the Finance subtotal above it ($2,908,537). The other $1 looks like rounding.",
+    "Carries the Water Fund omission of its Finance subtotal (2,908,537).": "This total uses the Water Fund total, which does not include its Finance subtotal ($2,908,537).",
+    "Carries the Water Fund omission of its Finance subtotal (2,908,537), plus 2 dollars of rounding.": "This total uses the Water Fund total, which does not include its Finance subtotal ($2,908,537). The other $2 looks like rounding.",
+    "Two figures are misprinted in the Sewer list: Sewer System Capacity Improvement Program prints \"$2,00,000\" (kept as unread) and SCADA Rehabilitation prints $20,000. The by-fund list (PDF page 419) and the project pages (445 and 446) of the same book print 2,000,000 and 200,000, which agree with the total. Seen on the page image.": "Two amounts in the Sewer list do not match the rest of the book. One is printed as “$2,00,000”, which we cannot read. The other is $20,000, where the rest of the book says $200,000. The list by fund (page 419) and the project pages (pages 445 and 446) print $2,000,000 and $200,000. With $2,000,000 and $200,000, the list would equal this total."
+  },
+  "capitalTotalDiffers": "The whole difference is in the Sewer list. See the note there.",
+  "labelsCorrected": "The program misread {labels} names, headings or notes. A program corrected them too. This changed no amounts. It affected the labels of {labelCells} figures. For {labelPlaced} of them, the label decides the fund, department or program, or whether the figure is a total.",
+  "notes": {
+    "scope": "This release covers the city’s operating budget and its list of capital projects, from {books} budget books. It does not show who was paid, because the books do not say.",
+    "stages": "“Recommended” is the budget proposed to the City Council. The amount the Council approved may be different. “Adjusted” is the budget after changes during the year. “Actual” is what was spent. Each budget book gives one figure of each kind, for three different years, so some years have fewer than three.",
+    "adopted-heading": "The 2023-24 budget book prints “Adopted budget” above its 2023-24 figures. The book itself is the recommended budget, so we call these figures “Recommended”. We have not checked them against the budget the Council adopted.",
+    "funds-covered": "The totals leave out internal service funds and fiduciary funds, as the city’s own totals do. Internal service funds charge other city departments for services, so counting them would count the same money twice. Fiduciary funds hold money for others.",
+    "lead-figure": "For the operating budget, we show the sum of the lines first, so that the services add up to the total. If the book prints a different total, we show it too. For a capital list with an unclear amount, we show the printed total first.",
+    "source-discrepancy": "{differ} printed operating totals differ from the sum of their lines by more than $1. {large} leave out a line or a subtotal. The other {small} differ by $2 or $3, which looks like rounding. In the 2025-26 capital list, the Sewer total differs from the sum of its projects. This also changes the total for all projects. The same book prints {conflicts} amounts differently elsewhere.",
+    "missing-lines": "Each kind of figure for a year comes from a different budget book, and the books do not all list the same lines. Where a book does not list a line, we show no figure. That does not mean the amount was zero.",
+    "departments": "Department figures are not fully comparable across years. From the 2025-26 book on, Finance and Information Technology appear instead of Administrative Services, and planning and engineering are separate departments. We keep the department names each book prints. The 2026-27 book lists more costs outside any department. If those costs were part of departments before, the 2026-27 department figures would look lower. The book does not say whether they were.",
+    "categories": "The budget books do not group costs by service. We sorted each line into a service using its program, fund or department. A computer program did this with fixed rules, and no person has reviewed the result.",
+    "reading-method": "In {ocr} of the {books} budget books, the operating tables are pictures. A computer program read {cells} figures from them. We checked a random sample of {sampled} against the pages and found {wrong} errors. The program also read {reread} unclear figures again. A program did these checks, not a person.{corrected}",
+    "capital-projects": "Capital amounts are what the budget book recommended for each project in that year. They do not show what was approved or spent. Do not add them to the operating budget: they come from a separate list. We use the list by kind of work only, because the list by fund shows the same projects again.",
+    "capital-years": "We join a project across years only when its number and its name both match. A project whose name changed appears more than once.",
+    "capital-districts": "Project locations come from the city’s map. We matched the map to the budget book by project name, number and year, so a match can be wrong. For {noPlace} entries, we found no match or the map gives two answers, so we show no location.",
+    "population": "District figures are 2020 census counts from the city’s map. They do not add up to the state’s 2020 figure for the city."
+  },
+  "control": {
+    "operating": {
+      "2021-22 actual": [
+        241825343,
+        241825343
+      ],
+      "2022-23 actual": [
+        263490745,
+        263484025
+      ],
+      "2022-23 adjusted": [
+        279296169,
+        279296168
+      ],
+      "2023-24 actual": [
+        284607923,
+        284605570
+      ],
+      "2023-24 adjusted": [
+        328579374,
+        328178120
+      ],
+      "2023-24 recommended": [
+        288867428,
+        288867425
+      ],
+      "2024-25 actual": [
+        307374336,
+        307374339
+      ],
+      "2024-25 adjusted": [
+        363211315,
+        360302776
+      ],
+      "2024-25 recommended": [
+        323555056,
+        323555055
+      ],
+      "2025-26 adjusted": [
+        382653299,
+        382653301
+      ],
+      "2025-26 recommended": [
+        348176125,
+        348176124
+      ],
+      "2026-27 recommended": [
+        353989766,
+        353989765
+      ]
+    },
+    "capital": {
+      "2023-24": [
+        51720466,
+        51720466
+      ],
+      "2024-25": [
+        75116783,
+        75116783
+      ],
+      "2025-26": [
+        70709125,
+        72889125
+      ],
+      "2026-27": [
+        40504378,
+        40504378
+      ]
+    }
+  }
+}

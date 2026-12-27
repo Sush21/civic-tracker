@@ -13,7 +13,7 @@ by `scripts/seed-sample.mjs`. The site shows a banner saying so on every page.
     npm run check     # internal links + page-weight budget
     npm run serve     # http://localhost:8080
 
-Node 20 or newer. There are no npm dependencies.
+Node 22 or newer. There are no npm dependencies.
 
 ## Building with agents
 

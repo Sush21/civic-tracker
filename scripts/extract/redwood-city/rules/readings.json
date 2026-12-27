@@ -1,0 +1,521 @@
+{
+ "version": "1.1.0",
+ "amounts": {
+  "fy2025:p142:r14:c1": {
+   "reading": "518,455",
+   "vote": "18,455",
+   "found_by": "disputed-cell check, done before any total was compared",
+   "evidence": "digits read on the page crop at 7.5x (540 dpi)"
+  },
+  "fy2025:p142:r33:c1": {
+   "reading": "779,706",
+   "vote": "773,706",
+   "found_by": "disputed-cell check, done before any total was compared",
+   "evidence": "digits read on the page crop at 7.5x (540 dpi)"
+  },
+  "fy2025:p145:r20:c3": {
+   "reading": "56",
+   "vote": "6",
+   "found_by": "disputed-cell check, done before any total was compared",
+   "evidence": "digits read on the page crop at 7.5x (540 dpi)"
+  },
+  "fy2025:p147:r12:c1": {
+   "reading": "75,229",
+   "vote": "78,229",
+   "found_by": "disputed-cell check, done before any total was compared",
+   "evidence": "digits read on the page crop at 7.5x (540 dpi)"
+  },
+  "fy2025:p147:r40:c2": {
+   "reading": "409,199",
+   "vote": "403,199",
+   "found_by": "disputed-cell check, done before any total was compared",
+   "evidence": "digits read on the page crop at 7.5x (540 dpi)"
+  },
+  "fy2026:p154:r3:c2": {
+   "reading": "356,894",
+   "vote": "356,094",
+   "found_by": "disputed-cell check, done before any total was compared",
+   "evidence": "digits read on the page crop at 7.5x (540 dpi)"
+  },
+  "fy2026:p154:r4:c2": {
+   "reading": "356,894",
+   "vote": "356,094",
+   "found_by": "disputed-cell check, done before any total was compared",
+   "evidence": "digits read on the page crop at 7.5x (540 dpi)"
+  },
+  "fy2026:p154:r31:c1": {
+   "reading": "686,561",
+   "vote": "696,561",
+   "found_by": "disputed-cell check, done before any total was compared",
+   "evidence": "digits read on the page crop at 7.5x (540 dpi)"
+  },
+  "fy2026:p154:r45:c2": {
+   "reading": "694,840",
+   "vote": "604,240",
+   "found_by": "disputed-cell check, done before any total was compared",
+   "evidence": "digits read on the page crop at 7.5x (540 dpi)"
+  },
+  "fy2026:p154:r26:c2": {
+   "reading": "3,277,731",
+   "vote": "3,277,734",
+   "found_by": "disputed-cell check, done before any total was compared",
+   "evidence": "digits read on the page crop at 7.5x (540 dpi)"
+  },
+  "fy2026:p155:r14:c2": {
+   "reading": "5,010,744",
+   "vote": "5,010,748",
+   "found_by": "disputed-cell check, done before any total was compared",
+   "evidence": "digits read on the page crop at 7.5x (540 dpi)"
+  },
+  "fy2026:p155:r33:c2": {
+   "reading": "447,889",
+   "vote": "447,389",
+   "found_by": "disputed-cell check, done before any total was compared",
+   "evidence": "digits read on the page crop at 7.5x (540 dpi)"
+  },
+  "fy2026:p155:r35:c2": {
+   "reading": "365,968",
+   "vote": "365,963",
+   "found_by": "disputed-cell check, done before any total was compared",
+   "evidence": "digits read on the page crop at 7.5x (540 dpi)"
+  },
+  "fy2026:p155:r47:c1": {
+   "reading": "91",
+   "vote": "1",
+   "found_by": "disputed-cell check, done before any total was compared",
+   "evidence": "digits read on the page crop at 7.5x (540 dpi)"
+  },
+  "fy2026:p155:r50:c1": {
+   "reading": "1,074,451",
+   "vote": "1,074,454",
+   "found_by": "disputed-cell check, done before any total was compared",
+   "evidence": "digits read on the page crop at 7.5x (540 dpi)"
+  },
+  "fy2026:p156:r4:c1": {
+   "reading": "1,201,049",
+   "vote": "1,204,049",
+   "found_by": "disputed-cell check, done before any total was compared",
+   "evidence": "digits read on the page crop at 7.5x (540 dpi)"
+  },
+  "fy2026:p156:r23:c1": {
+   "reading": "2,443,135",
+   "vote": "2,483,135",
+   "found_by": "disputed-cell check, done before any total was compared",
+   "evidence": "digits read on the page crop at 7.5x (540 dpi)"
+  },
+  "fy2026:p157:r36:c3": {
+   "reading": "33,891",
+   "vote": "33,091",
+   "found_by": "disputed-cell check, done before any total was compared",
+   "evidence": "digits read on the page crop at 7.5x (540 dpi)"
+  },
+  "fy2026:p157:r40:c1": {
+   "reading": "105,111",
+   "vote": "105,114",
+   "found_by": "disputed-cell check, done before any total was compared",
+   "evidence": "digits read on the page crop at 7.5x (540 dpi)"
+  },
+  "fy2026:p158:r23:c2": {
+   "reading": "3,897",
+   "vote": "3,097",
+   "found_by": "disputed-cell check, done before any total was compared",
+   "evidence": "digits read on the page crop at 7.5x (540 dpi)"
+  },
+  "fy2026:p158:r35:c2": {
+   "reading": "95",
+   "vote": "5",
+   "found_by": "disputed-cell check, done before any total was compared",
+   "evidence": "digits read on the page crop at 7.5x (540 dpi)"
+  },
+  "fy2026:p159:r14:c2": {
+   "reading": "(46,188)",
+   "vote": "(46,168)",
+   "found_by": "disputed-cell check, done before any total was compared",
+   "evidence": "digits read on the page crop at 7.5x (540 dpi)"
+  },
+  "fy2026:p159:r25:c2": {
+   "reading": "77",
+   "vote": "7",
+   "found_by": "disputed-cell check, done before any total was compared",
+   "evidence": "digits read on the page crop at 7.5x (540 dpi)"
+  },
+  "fy2026:p159:r28:c2": {
+   "reading": "77",
+   "vote": "7",
+   "found_by": "disputed-cell check, done before any total was compared",
+   "evidence": "digits read on the page crop at 7.5x (540 dpi)"
+  },
+  "fy2026:p161:r10:c1": {
+   "reading": "1,169,801",
+   "vote": "1,169,204",
+   "found_by": "disputed-cell check, done before any total was compared",
+   "evidence": "digits read on the page crop at 7.5x (540 dpi)"
+  },
+  "fy2026:p161:r26:c3": {
+   "reading": "56,673,381",
+   "vote": "56,673,301",
+   "found_by": "disputed-cell check, done before any total was compared",
+   "evidence": "digits read on the page crop at 7.5x (540 dpi)"
+  },
+  "fy2026:p163:r20:c3": {
+   "reading": "248,806",
+   "vote": "243,806",
+   "found_by": "disputed-cell check, done before any total was compared",
+   "evidence": "digits read on the page crop at 7.5x (540 dpi)"
+  },
+  "fy2027:p144:r43:c2": {
+   "reading": "1,711",
+   "vote": "171",
+   "found_by": "disputed-cell check, done before any total was compared",
+   "evidence": "digits read on the page crop at 7.5x (540 dpi)"
+  }
+ },
+ "labels": {
+  "fy2025:p142:r7": {
+   "ocr": "DE! Initiatives (61260)",
+   "printed": "DEI Initiatives (61260)",
+   "evidence": "PDF page 142, row 7: the page prints \"DEI Initiatives (61260)\"; OCR read \"DE! Initiatives (61260)\". Compared with a page crop at 6x (432 dpi) on 2026-12-14."
+  },
+  "fy2025:p142:r20": {
+   "ocr": "Legis!. Svcs./Records Mgmt. (61310)",
+   "printed": "Legisl. Svcs./Records Mgmt. (61310)",
+   "evidence": "PDF page 142, row 20: the page prints \"Legisl. Svcs./Records Mgmt. (61310)\"; OCR read \"Legis!. Svcs./Records Mgmt. (61310)\". Compared with a page crop at 6x (432 dpi) on 2026-12-14."
+  },
+  "fy2025:p143:r24": {
+   "ocr": "Information/Referra! (64212)",
+   "printed": "Information/Referral (64212)",
+   "evidence": "PDF page 143, row 24: the page prints \"Information/Referral (64212)\"; OCR read \"Information/Referra! (64212)\". Compared with a page crop at 6x (432 dpi) on 2026-12-14."
+  },
+  "fy2025:p143:r25": {
+   "ocr": "Human Sves. Assistance (64213)",
+   "printed": "Human Svcs. Assistance (64213)",
+   "evidence": "PDF page 143, row 25: the page prints \"Human Svcs. Assistance (64213)\"; OCR read \"Human Sves. Assistance (64213)\". Compared with a page crop at 6x (432 dpi) on 2026-12-14."
+  },
+  "fy2025:p143:r44": {
+   "ocr": "Veterans Memorial Senior Center Bidg Ops (66172)",
+   "printed": "Veterans Memorial Senior Center Bldg Ops (66172)",
+   "evidence": "PDF page 143, row 44: the page prints \"Veterans Memorial Senior Center Bldg Ops (66172)\"; OCR read \"Veterans Memorial Senior Center Bidg Ops (66172)\". Compared with a page crop at 6x (432 dpi) on 2026-12-14."
+  },
+  "fy2025:p143:r45": {
+   "ocr": "Veteran Memorial Bidg/Sr Ctr Ops (66174)",
+   "printed": "Veteran Memorial Bldg/Sr Ctr Ops (66174)",
+   "evidence": "PDF page 143, row 45: the page prints \"Veteran Memorial Bldg/Sr Ctr Ops (66174)\"; OCR read \"Veteran Memorial Bidg/Sr Ctr Ops (66174)\". Compared with a page crop at 6x (432 dpi) on 2026-12-14."
+  },
+  "fy2025:p145:r5": {
+   "ocr": "AFFORDABLE HOUSING PRESERVATION PROGRAM(6645¢",
+   "printed": "AFFORDABLE HOUSING PRESERVATION PROGRAM(66458",
+   "evidence": "PDF page 145, row 5: the cell edge cuts off the first letter and the closing bracket, and trims the right side of the last digit. What is left of that digit fits an 8. The FY 2025-26 book prints the same program, under the same fund, in full as (66458). Compared with a page crop at 6x (432 dpi) on 2026-12-14."
+  },
+  "fy2025:p145:r26": {
+   "ocr": "Fund Tota!",
+   "printed": "Fund Total",
+   "evidence": "PDF page 145, row 26: the page prints \"Fund Total\"; OCR read \"Fund Tota!\". Compared with a page crop at 6x (432 dpi) on 2026-12-14."
+  },
+  "fy2025:p145:r30": {
+   "ocr": "Fund Tota!",
+   "printed": "Fund Total",
+   "evidence": "PDF page 145, row 30: the page prints \"Fund Total\"; OCR read \"Fund Tota!\". Compared with a page crop at 6x (432 dpi) on 2026-12-14."
+  },
+  "fy2025:p145:r32": {
+   "ocr": "Federal Grants/Rental income Program",
+   "printed": "Federal Grants/Rental Income Program",
+   "evidence": "PDF page 145, row 32: the page prints \"Federal Grants/Rental Income Program\"; OCR read \"Federal Grants/Rental income Program\". Compared with a page crop at 6x (432 dpi) on 2026-12-14."
+  },
+  "fy2025:p145:r40": {
+   "ocr": "Housing & Pub Fac impr Proj-CDBG (66485)",
+   "printed": "Housing & Pub Fac Impr Proj-CDBG (66485)",
+   "evidence": "PDF page 145, row 40: the page prints \"Housing & Pub Fac Impr Proj-CDBG (66485)\"; OCR read \"Housing & Pub Fac impr Proj-CDBG (66485)\". Compared with a page crop at 6x (432 dpi) on 2026-12-14."
+  },
+  "fy2025:p146:r10": {
+   "ocr": "Fund Tota!",
+   "printed": "Fund Total",
+   "evidence": "PDF page 146, row 10: the page prints \"Fund Total\"; OCR read \"Fund Tota!\". Compared with a page crop at 6x (432 dpi) on 2026-12-14."
+  },
+  "fy2025:p146:r14": {
+   "ocr": "Fund Tota!",
+   "printed": "Fund Total",
+   "evidence": "PDF page 146, row 14: the page prints \"Fund Total\"; OCR read \"Fund Tota!\". Compared with a page crop at 6x (432 dpi) on 2026-12-14."
+  },
+  "fy2025:p146:r22": {
+   "ocr": "Fund Tota!",
+   "printed": "Fund Total",
+   "evidence": "PDF page 146, row 22: the page prints \"Fund Total\"; OCR read \"Fund Tota!\". Compared with a page crop at 6x (432 dpi) on 2026-12-14."
+  },
+  "fy2025:p146:r38": {
+   "ocr": "Fund Tota!",
+   "printed": "Fund Total",
+   "evidence": "PDF page 146, row 38: the page prints \"Fund Total\"; OCR read \"Fund Tota!\". Compared with a page crop at 6x (432 dpi) on 2026-12-14."
+  },
+  "fy2025:p146:r42": {
+   "ocr": "Fund Tota!",
+   "printed": "Fund Total",
+   "evidence": "PDF page 146, row 42: the page prints \"Fund Total\"; OCR read \"Fund Tota!\". Compared with a page crop at 6x (432 dpi) on 2026-12-14."
+  },
+  "fy2025:p147:r21": {
+   "ocr": "Seaport Bivd. Landscape Maint. (65184)",
+   "printed": "Seaport Blvd. Landscape Maint. (65184)",
+   "evidence": "PDF page 147, row 21: the page prints \"Seaport Blvd. Landscape Maint. (65184)\"; OCR read \"Seaport Bivd. Landscape Maint. (65184)\". Compared with a page crop at 6x (432 dpi) on 2026-12-14."
+  },
+  "fy2025:p147:r31": {
+   "ocr": "Traffic Contro! Maint. (65131)",
+   "printed": "Traffic Control Maint. (65131)",
+   "evidence": "PDF page 147, row 31: the page prints \"Traffic Control Maint. (65131)\"; OCR read \"Traffic Contro! Maint. (65131)\". Compared with a page crop at 6x (432 dpi) on 2026-12-14."
+  },
+  "fy2025:p147:r43": {
+   "ocr": "Storm Water Col. & Disposal (65162)",
+   "printed": "Storm Water Col. & Disposal (65161)",
+   "evidence": "PDF page 147, row 43: the code is printed (65161). Digit 5 reads 1; OCR read 2. Compared with a page crop at 6x (432 dpi) on 2026-12-14."
+  },
+  "fy2025:p148:r10": {
+   "ocr": "Fund Tota!",
+   "printed": "Fund Total",
+   "evidence": "PDF page 148, row 10: the page prints \"Fund Total\"; OCR read \"Fund Tota!\". Compared with a page crop at 6x (432 dpi) on 2026-12-14."
+  },
+  "fy2025:p148:r14": {
+   "ocr": "Fund Tota!",
+   "printed": "Fund Total",
+   "evidence": "PDF page 148, row 14: the page prints \"Fund Total\"; OCR read \"Fund Tota!\". Compared with a page crop at 6x (432 dpi) on 2026-12-14."
+  },
+  "fy2025:p148:r17": {
+   "ocr": "PFA 2021 VETERANS MEMORIAL /SENIOR CENTER LEASE BOND FUND|",
+   "printed": "PFA 2021 VETERANS' MEMORIAL/SENIOR CENTER LEASE BOND FUND",
+   "evidence": "PDF page 148, row 17: under DEBT SERVICE FUNDS, above the Debt Service (61423) line, the page prints \"PFA 2021 VETERANS' MEMORIAL/SENIOR CENTER LEASE BOND FUND\". OCR read \"PFA 2021 VETERANS MEMORIAL /SENIOR CENTER LEASE BOND FUND|\". The start was compared with a page crop at 6x and the whole line with a full-page image on 2026-12-14."
+  },
+  "fy2025:p148:r20": {
+   "ocr": "Fund Tota!",
+   "printed": "Fund Total",
+   "evidence": "PDF page 148, row 20: the page prints \"Fund Total\"; OCR read \"Fund Tota!\". Compared with a page crop at 6x (432 dpi) on 2026-12-14."
+  },
+  "fy2025:p149:r18": {
+   "ocr": "Fund Tota!",
+   "printed": "Fund Total",
+   "evidence": "PDF page 149, row 18: the page prints \"Fund Total\"; OCR read \"Fund Tota!\". Compared with a page crop at 6x (432 dpi) on 2026-12-14."
+  },
+  "fy2025:p149:r28": {
+   "ocr": "Fund Tota!",
+   "printed": "Fund Total",
+   "evidence": "PDF page 149, row 28: the page prints \"Fund Total\"; OCR read \"Fund Tota!\". Compared with a page crop at 6x (432 dpi) on 2026-12-14."
+  },
+  "fy2025:p150:r8": {
+   "ocr": "Fund Tota!",
+   "printed": "Fund Total",
+   "evidence": "PDF page 150, row 8: the page prints \"Fund Total\"; OCR read \"Fund Tota!\". Compared with a page crop at 6x (432 dpi) on 2026-12-14."
+  },
+  "fy2025:p150:r17": {
+   "ocr": "Fund Tota!",
+   "printed": "Fund Total",
+   "evidence": "PDF page 150, row 17: the page prints \"Fund Total\"; OCR read \"Fund Tota!\". Compared with a page crop at 6x (432 dpi) on 2026-12-14."
+  },
+  "fy2025:p150:r38": {
+   "ocr": "Bidg. Maint. & Repair Svcs. (67242)",
+   "printed": "Bldg. Maint. & Repair Svcs. (67242)",
+   "evidence": "PDF page 150, row 38: the page prints \"Bldg. Maint. & Repair Svcs. (67242)\"; OCR read \"Bidg. Maint. & Repair Svcs. (67242)\". Compared with a page crop at 6x (432 dpi) on 2026-12-14."
+  },
+  "fy2025:p151:r12": {
+   "ocr": "Fund Tota!",
+   "printed": "Fund Total",
+   "evidence": "PDF page 151, row 12: the page prints \"Fund Total\"; OCR read \"Fund Tota!\". Compared with a page crop at 6x (432 dpi) on 2026-12-14."
+  },
+  "fy2025:p151:r21": {
+   "ocr": "Fund Tota!",
+   "printed": "Fund Total",
+   "evidence": "PDF page 151, row 21: the page prints \"Fund Total\"; OCR read \"Fund Tota!\". Compared with a page crop at 6x (432 dpi) on 2026-12-14."
+  },
+  "fy2026:p154:r8": {
+   "ocr": "Homelessness initiatives (61250)",
+   "printed": "Homelessness Initiatives (61250)",
+   "evidence": "PDF page 154, row 8: the page prints \"Homelessness Initiatives (61250)\"; OCR read \"Homelessness initiatives (61250)\". Compared with a page crop at 6x (432 dpi) on 2026-12-14."
+  },
+  "fy2026:p154:r15": {
+   "ocr": "Legisl. Sves./Records Mgmt. (61310)",
+   "printed": "Legisl. Svcs./Records Mgmt. (61310)",
+   "evidence": "PDF page 154, row 15: the page prints \"Legisl. Svcs./Records Mgmt. (61310)\"; OCR read \"Legisl. Sves./Records Mgmt. (61310)\". Compared with a page crop at 6x (432 dpi) on 2026-12-14."
+  },
+  "fy2026:p155:r24": {
+   "ocr": "nformation/Referral (64212)",
+   "printed": "Information/Referral (64212)",
+   "evidence": "PDF page 155, row 24: the page prints \"Information/Referral (64212)\"; OCR read \"nformation/Referral (64212)\". Compared with a page crop at 6x (432 dpi) on 2026-12-14."
+  },
+  "fy2026:p155:r25": {
+   "ocr": "Human Sves. Assistance (64213)",
+   "printed": "Human Svcs. Assistance (64213)",
+   "evidence": "PDF page 155, row 25: the page prints \"Human Svcs. Assistance (64213)\"; OCR read \"Human Sves. Assistance (64213)\". Compared with a page crop at 6x (432 dpi) on 2026-12-14."
+  },
+  "fy2026:p155:r28": {
+   "ocr": "Landscape Maintenance-City (66124)",
+   "printed": "Landscape Maintenance-City (66121)",
+   "evidence": "PDF page 155, row 28: the code is printed (66121). Digit 5 reads 1; OCR read 4. Compared with a page crop at 6x (432 dpi) on 2026-12-14."
+  },
+  "fy2026:p155:r31": {
+   "ocr": "Youth and Teen Services (66134)",
+   "printed": "Youth and Teen Services (66131)",
+   "evidence": "PDF page 155, row 31: the code is printed (66131). Digit 5 reads 1; OCR read 4. Compared with a page crop at 6x (432 dpi) on 2026-12-14."
+  },
+  "fy2026:p155:r44": {
+   "ocr": "Senior Services (66174)",
+   "printed": "Senior Services (66171)",
+   "evidence": "PDF page 155, row 44: the code is printed (66171). Digit 5 reads 1; OCR read 4. Compared with a page crop at 6x (432 dpi) on 2026-12-14."
+  },
+  "fy2026:p156:r5": {
+   "ocr": "‘Training (62113)",
+   "printed": "Training (62113)",
+   "evidence": "PDF page 156, row 5: the page prints \"Training (62113)\"; OCR read \"‘Training (62113)\". Compared with a page crop at 6x (432 dpi) on 2026-12-14."
+  },
+  "fy2026:p156:r12": {
+   "ocr": "Climate Action Plan Programs (65133)",
+   "printed": "Climate Action Plan Programs (65138)",
+   "evidence": "PDF page 156, row 12: the code is printed (65138). Digit 5 reads 8; OCR read 3. Compared with a page crop at 6x (432 dpi) on 2026-12-14."
+  },
+  "fy2026:p156:r26": {
+   "ocr": "Covidi9 Emergency Rental Assistance (66482)",
+   "printed": "Covid19 Emergency Rental Assistance (66482)",
+   "evidence": "PDF page 156, row 26: the page prints \"Covid19 Emergency Rental Assistance (66482)\"; OCR read \"Covidi9 Emergency Rental Assistance (66482)\". Compared with a page crop at 6x (432 dpi) on 2026-12-14."
+  },
+  "fy2026:p157:r5": {
+   "ocr": "Affordable Housing Preservation Program (66453)",
+   "printed": "Affordable Housing Preservation Program (66458)",
+   "evidence": "PDF page 157, row 5: the code is printed (66458). Digit 5 reads 8; OCR read 3. Compared with a page crop at 6x (432 dpi) on 2026-12-14."
+  },
+  "fy2026:p157:r31": {
+   "ocr": "Storm Water Coll. & Disposal (65164)",
+   "printed": "Storm Water Coll. & Disposal (65161)",
+   "evidence": "PDF page 157, row 31: the code is printed (65161). Digit 5 reads 1; OCR read 4. Compared with a page crop at 6x (432 dpi) on 2026-12-14."
+  },
+  "fy2026:p157:r39": {
+   "ocr": "Covidi9 Emergency Rental Assistance (66482)",
+   "printed": "Covid19 Emergency Rental Assistance (66482)",
+   "evidence": "PDF page 157, row 39: the page prints \"Covid19 Emergency Rental Assistance (66482)\"; OCR read \"Covidi9 Emergency Rental Assistance (66482)\". Compared with a page crop at 6x (432 dpi) on 2026-12-14."
+  },
+  "fy2026:p157:r40": {
+   "ocr": "Public Services - CDBG (66433)",
+   "printed": "Public Services - CDBG (66483)",
+   "evidence": "PDF page 157, row 40: the code is printed (66483). Digit 4 reads 8; OCR read 3. Compared with a page crop at 6x (432 dpi) on 2026-12-14."
+  },
+  "fy2026:p157:r42": {
+   "ocr": "Housing & Pub Fac impr Proj-CDBG (66485)",
+   "printed": "Housing & Pub Fac Impr Proj-CDBG (66485)",
+   "evidence": "PDF page 157, row 42: the page prints \"Housing & Pub Fac Impr Proj-CDBG (66485)\"; OCR read \"Housing & Pub Fac impr Proj-CDBG (66485)\". Compared with a page crop at 6x (432 dpi) on 2026-12-14."
+  },
+  "fy2026:p158:r1": {
+   "ocr": "SPECIAL REVENUE FUNDS CONT,",
+   "printed": "SPECIAL REVENUE FUNDS CONT.",
+   "evidence": "PDF page 158, row 1: the page prints \"SPECIAL REVENUE FUNDS CONT.\"; OCR read \"SPECIAL REVENUE FUNDS CONT,\". Compared with a page crop at 6x (432 dpi) on 2026-12-14."
+  },
+  "fy2026:p158:r19": {
+   "ocr": "Affordable Housing Preservation Program (66453)",
+   "printed": "Affordable Housing Preservation Program (66458)",
+   "evidence": "PDF page 158, row 19: the code is printed (66458). Digit 5 reads 8; OCR read 3. Compared with a page crop at 6x (432 dpi) on 2026-12-14."
+  },
+  "fy2026:p158:r27": {
+   "ocr": "Affordable Housing Preservation Program (66453)",
+   "printed": "Affordable Housing Preservation Program (66458)",
+   "evidence": "PDF page 158, row 27: the code is printed (66458). Digit 5 reads 8; OCR read 3. Compared with a page crop at 6x (432 dpi) on 2026-12-14."
+  },
+  "fy2026:p159:r21": {
+   "ocr": "Seaport Blvd, Landscape Maint. (65184)",
+   "printed": "Seaport Blvd. Landscape Maint. (65184)",
+   "evidence": "PDF page 159, row 21: the page prints \"Seaport Blvd. Landscape Maint. (65184)\"; OCR read \"Seaport Blvd, Landscape Maint. (65184)\". Compared with a page crop at 6x (432 dpi) on 2026-12-14."
+  },
+  "fy2026:p159:r38": {
+   "ocr": "Non-departmental (39999)",
+   "printed": "Non-departmental (89999)",
+   "evidence": "PDF page 159, row 38: the code is printed (89999). Digit 1 reads 8; OCR read 3. Compared with a page crop at 6x (432 dpi) on 2026-12-14."
+  },
+  "fy2026:p159:r44": {
+   "ocr": "Storm Water Col. & Disposal (65164)",
+   "printed": "Storm Water Col. & Disposal (65161)",
+   "evidence": "PDF page 159, row 44: the code is printed (65161). Digit 5 reads 1; OCR read 4. Compared with a page crop at 6x (432 dpi) on 2026-12-14."
+  },
+  "fy2026:p160:r11": {
+   "ocr": "PRG JUST WF IPRS RP IME Pe Pe 1B PMR PPS Re el",
+   "printed": "PFA 2021 VETERANS' MEMORIAL/SENIOR CENTER LEASE BOND FUND",
+   "evidence": "PDF page 160, row 11: under DEBT SERVICE FUNDS, above the Debt Service (61423) line, the page prints \"PFA 2021 VETERANS' MEMORIAL/SENIOR CENTER LEASE BOND FUND\". OCR returned noise for this line. The start was compared with a page crop at 6x and the whole line with a full-page image on 2026-12-14."
+  },
+  "fy2026:p161:r5": {
+   "ocr": "Admin. Support Sves. (61710)",
+   "printed": "Admin. Support Svcs. (61710)",
+   "evidence": "PDF page 161, row 5: the page prints \"Admin. Support Svcs. (61710)\"; OCR read \"Admin. Support Sves. (61710)\". Compared with a page crop at 6x (432 dpi) on 2026-12-14."
+  },
+  "fy2026:p161:r10": {
+   "ocr": "Patrol Services (62134)",
+   "printed": "Patrol Services (62131)",
+   "evidence": "PDF page 161, row 10: the code is printed (62131). Digit 5 reads 1; OCR read 4. Compared with a page crop at 6x (432 dpi) on 2026-12-14."
+  },
+  "fy2026:p161:r20": {
+   "ocr": "Admin. Support Sves. (61710)",
+   "printed": "Admin. Support Svcs. (61710)",
+   "evidence": "PDF page 161, row 20: the page prints \"Admin. Support Svcs. (61710)\"; OCR read \"Admin. Support Sves. (61710)\". Compared with a page crop at 6x (432 dpi) on 2026-12-14."
+  },
+  "fy2026:p161:r31": {
+   "ocr": "Admin. Support Sves. (61710)",
+   "printed": "Admin. Support Svcs. (61710)",
+   "evidence": "PDF page 161, row 31: the page prints \"Admin. Support Svcs. (61710)\"; OCR read \"Admin. Support Sves. (61710)\". Compared with a page crop at 6x (432 dpi) on 2026-12-14."
+  },
+  "fy2026:p161:r35": {
+   "ocr": "NFORMATION TECHNOLOGY",
+   "printed": "INFORMATION TECHNOLOGY",
+   "evidence": "PDF page 161, row 35: the page prints \"INFORMATION TECHNOLOGY\"; OCR read \"NFORMATION TECHNOLOGY\". Compared with a page crop at 6x (432 dpi) on 2026-12-14."
+  },
+  "fy2026:p161:r48": {
+   "ocr": "{excluding Internal Svcs & Fiduciary Funds)",
+   "printed": "(excluding Internal Svcs & Fiduciary Funds)",
+   "evidence": "PDF page 161, row 48: the page prints \"(excluding Internal Svcs & Fiduciary Funds)\"; OCR read \"{excluding Internal Svcs & Fiduciary Funds)\". Compared with a page crop at 6x (432 dpi) on 2026-12-14."
+  },
+  "fy2026:p162:r11": {
+   "ocr": "Employee Benefits (67310)",
+   "printed": "Employee Benefits (67810)",
+   "evidence": "PDF page 162, row 11: the code is printed (67810). Digit 3 reads 8; OCR read 3. Compared with a page crop at 6x (432 dpi) on 2026-12-14."
+  },
+  "fy2026:p162:r12": {
+   "ocr": "Employee Benefits (67320)",
+   "printed": "Employee Benefits (67820)",
+   "evidence": "PDF page 162, row 12: the code is printed (67820). Digit 3 reads 8; OCR read 3. Compared with a page crop at 6x (432 dpi) on 2026-12-14."
+  },
+  "fy2026:p162:r14": {
+   "ocr": "Employee Benefits (67240)",
+   "printed": "Employee Benefits (67840)",
+   "evidence": "PDF page 162, row 14: the code is printed (67840). Digit 3 reads 8; OCR read 2. Compared with a page crop at 6x (432 dpi) on 2026-12-14."
+  },
+  "fy2026:p162:r15": {
+   "ocr": "Leave Buyouts (67260)",
+   "printed": "Leave Buyouts (67860)",
+   "evidence": "PDF page 162, row 15: the code is printed (67860). Digit 3 reads 8; OCR read 2. Compared with a page crop at 6x (432 dpi) on 2026-12-14."
+  },
+  "fy2026:p162:r26": {
+   "ocr": "NFORMATION TECHNOLOGY",
+   "printed": "INFORMATION TECHNOLOGY",
+   "evidence": "PDF page 162, row 26: the page prints \"INFORMATION TECHNOLOGY\"; OCR read \"NFORMATION TECHNOLOGY\". Compared with a page crop at 6x (432 dpi) on 2026-12-14."
+  },
+  "fy2026:p162:r27": {
+   "ocr": "nformation Technology (67110)",
+   "printed": "Information Technology (67110)",
+   "evidence": "PDF page 162, row 27: the page prints \"Information Technology (67110)\"; OCR read \"nformation Technology (67110)\". Compared with a page crop at 6x (432 dpi) on 2026-12-14."
+  },
+  "fy2026:p162:r28": {
+   "ocr": "Telephone Services (67214)",
+   "printed": "Telephone Services (67211)",
+   "evidence": "PDF page 162, row 28: the code is printed (67211). Digit 5 reads 1; OCR read 4. Compared with a page crop at 6x (432 dpi) on 2026-12-14."
+  },
+  "fy2026:p162:r38": {
+   "ocr": "Bldg. Maint. & Repair Swes. (67242)",
+   "printed": "Bldg. Maint. & Repair Svcs. (67242)",
+   "evidence": "PDF page 162, row 38: the page prints \"Bldg. Maint. & Repair Svcs. (67242)\"; OCR read \"Bldg. Maint. & Repair Swes. (67242)\". Compared with a page crop at 6x (432 dpi) on 2026-12-14."
+  },
+  "fy2026:p163:r3": {
+   "ocr": "NFORMATION TECHNOLOGY",
+   "printed": "INFORMATION TECHNOLOGY",
+   "evidence": "PDF page 163, row 3: the page prints \"INFORMATION TECHNOLOGY\"; OCR read \"NFORMATION TECHNOLOGY\". Compared with a page crop at 6x (432 dpi) on 2026-12-14."
+  },
+  "fy2026:p163:r4": {
+   "ocr": "nformation Technology (67110)",
+   "printed": "Information Technology (67110)",
+   "evidence": "PDF page 163, row 4: the page prints \"Information Technology (67110)\"; OCR read \"nformation Technology (67110)\". Compared with a page crop at 6x (432 dpi) on 2026-12-14."
+  },
+  "fy2027:p148:r37": {
+   "ocr": "GIS/CAD Program — Operating (63015)",
+   "printed": "GIS/CAD Program – Operating (63015)",
+   "evidence": "PDF page 148, row 37: the page prints \"GIS/CAD Program – Operating (63015)\"; OCR read \"GIS/CAD Program — Operating (63015)\". Compared with a page crop at 6x (432 dpi) on 2026-12-14."
+  }
+ },
+ "about": "Readings settled by eye from the page image. 'labels': row names and program codes as printed, where Tesseract misread them (names only, no amounts). 'amounts': cells where Tesseract's passes disagreed or agreed on a wrong figure; each entry picks one of the values Tesseract itself produced for that cell (operating.py refuses anything else) and says what can be seen on the page. All need a person's confirmation."
+}

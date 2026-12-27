@@ -1,0 +1,253 @@
+{
+ "version": "1.3.0",
+ "about": "Printed totals that do not equal the figures printed above them. gap = added up minus printed. Both numbers are kept; nothing was adjusted. An entry applies only to this exact total and gap.",
+ "operating": [
+  {
+   "row_key": "fy2024:p153:r50:c2",
+   "from": "lines",
+   "printed": 21777471,
+   "gap": -2,
+   "note": "Rounding-size: each printed figure appears to be rounded on its own (our inference; the book does not say so). Figures come from the text layer, not OCR."
+  },
+  {
+   "row_key": "fy2024:p154:r30:c2",
+   "from": "lines",
+   "printed": 167226418,
+   "gap": -2,
+   "note": "Rounding-size: each printed figure appears to be rounded on its own (our inference; the book does not say so). Figures come from the text layer, not OCR."
+  },
+  {
+   "row_key": "fy2024:p157:r45:c3",
+   "from": "printed totals",
+   "printed": 23017435,
+   "gap": 2,
+   "note": "Rounding-size: each printed figure appears to be rounded on its own (our inference; the book does not say so). Figures come from the text layer, not OCR."
+  },
+  {
+   "row_key": "fy2024:p159:r32:c3",
+   "from": "printed totals",
+   "printed": 288867425,
+   "gap": 2,
+   "note": "Rounding-size: each printed figure appears to be rounded on its own (our inference; the book does not say so). Figures come from the text layer, not OCR."
+  },
+  {
+   "row_key": "fy2024:p159:r32:c3",
+   "from": "lines",
+   "printed": 288867425,
+   "gap": 3,
+   "note": "Rounding-size: each printed figure appears to be rounded on its own (our inference; the book does not say so). Figures come from the text layer, not OCR."
+  },
+  {
+   "row_key": "fy2025:p149:r34:c1",
+   "from": "lines",
+   "printed": 2131420,
+   "gap": 6720,
+   "note": "The printed Water Fund Administrative Services subtotal leaves out the Debt Service line (6,720) printed above it; the fund, group and all-funds totals carry the same omission."
+  },
+  {
+   "row_key": "fy2025:p149:r43:c1",
+   "from": "lines",
+   "printed": 36898405,
+   "gap": 6720,
+   "note": "The printed Water Fund Administrative Services subtotal leaves out the Debt Service line (6,720) printed above it; the fund, group and all-funds totals carry the same omission."
+  },
+  {
+   "row_key": "fy2025:p149:r44:c1",
+   "from": "lines",
+   "printed": 78964114,
+   "gap": 6720,
+   "note": "The printed Water Fund Administrative Services subtotal leaves out the Debt Service line (6,720) printed above it; the fund, group and all-funds totals carry the same omission."
+  },
+  {
+   "row_key": "fy2025:p149:r45:c1",
+   "from": "lines",
+   "printed": 263484025,
+   "gap": 6720,
+   "note": "The printed Water Fund Administrative Services subtotal leaves out the Debt Service line (6,720) printed above it; the fund, group and all-funds totals carry the same omission."
+  },
+  {
+   "row_key": "fy2025:p148:r10:c2",
+   "from": "lines",
+   "printed": 3361123,
+   "gap": 96252,
+   "note": "The printed Capital Outlay Fund total leaves out the GIS/CAD Program line (96,252) printed above it; the group total carries the same omission."
+  },
+  {
+   "row_key": "fy2025:p148:r15:c2",
+   "from": "lines",
+   "printed": 3370094,
+   "gap": 96252,
+   "note": "The printed Capital Outlay Fund total leaves out the GIS/CAD Program line (96,252) printed above it; the group total carries the same omission."
+  },
+  {
+   "row_key": "fy2025:p149:r34:c2",
+   "from": "lines",
+   "printed": 2391274,
+   "gap": 305000,
+   "note": "The printed Water Fund Administrative Services subtotal leaves out the Debt Service line (305,000) printed above it; the fund and group totals carry the same omission."
+  },
+  {
+   "row_key": "fy2025:p149:r43:c2",
+   "from": "lines",
+   "printed": 49893226,
+   "gap": 305000,
+   "note": "The printed Water Fund Administrative Services subtotal leaves out the Debt Service line (305,000) printed above it; the fund and group totals carry the same omission."
+  },
+  {
+   "row_key": "fy2025:p149:r44:c2",
+   "from": "lines",
+   "printed": 95417980,
+   "gap": 305000,
+   "note": "The printed Water Fund Administrative Services subtotal leaves out the Debt Service line (305,000) printed above it; the fund and group totals carry the same omission."
+  },
+  {
+   "row_key": "fy2025:p149:r45:c2",
+   "from": "lines",
+   "printed": 328178120,
+   "gap": 401254,
+   "note": "Carries two omissions from the 2023-24 adjusted column: GIS/CAD Program (96,252) and Water Fund Debt Service (305,000), plus 2 dollars of rounding."
+  },
+  {
+   "row_key": "fy2026:p155:r21:c1",
+   "from": "lines",
+   "printed": 11690598,
+   "gap": -2,
+   "note": "Rounding-size: each printed figure appears to be rounded on its own (our inference; the book does not say so). Every added cell was compared with the page by eye."
+  },
+  {
+   "row_key": "fy2026:p156:r10:c1",
+   "from": "lines",
+   "printed": 56466258,
+   "gap": -2,
+   "note": "Rounding-size: each printed figure appears to be rounded on its own (our inference; the book does not say so). Every added cell was compared with the page by eye."
+  },
+  {
+   "row_key": "fy2026:p156:r31:c1",
+   "from": "lines",
+   "printed": 174797965,
+   "gap": -3,
+   "note": "Rounding-size: each printed figure appears to be rounded on its own (our inference; the book does not say so)."
+  },
+  {
+   "row_key": "fy2026:p158:r28:c1",
+   "from": "lines",
+   "printed": 462695,
+   "gap": 2353,
+   "note": "The printed Housing Support Fund total leaves out the Anti-Displacement line (2,353) printed above it."
+  },
+  {
+   "row_key": "fy2026:p159:r46:c1",
+   "from": "lines",
+   "printed": 10714356,
+   "gap": 2355,
+   "note": "Carries the Housing Support Fund omission of Anti-Displacement (2,353) from PDF page 158, plus 2 dollars of rounding."
+  },
+  {
+   "row_key": "fy2026:p161:r47:c1",
+   "from": "lines",
+   "printed": 284605570,
+   "gap": 2353,
+   "note": "Carries the Housing Support Fund omission of Anti-Displacement (2,353) from PDF page 158. Rounding elsewhere in the column cancels out."
+  },
+  {
+   "row_key": "fy2026:p156:r10:c2",
+   "from": "lines",
+   "printed": 60486885,
+   "gap": 2,
+   "note": "Rounding-size: each printed figure appears to be rounded on its own (our inference; the book does not say so). Every added cell was compared with the page by eye."
+  },
+  {
+   "row_key": "fy2026:p156:r31:c2",
+   "from": "lines",
+   "printed": 207526430,
+   "gap": 2,
+   "note": "Rounding-size: each printed figure appears to be rounded on its own (our inference; the book does not say so)."
+  },
+  {
+   "row_key": "fy2026:p161:r45:c2",
+   "from": "lines",
+   "printed": 52832304,
+   "gap": 2908538,
+   "note": "The printed Water Fund total is the Public Works Services subtotal again: it leaves out the Finance subtotal (2,908,537) printed above it. The other dollar is rounding."
+  },
+  {
+   "row_key": "fy2026:p161:r46:c2",
+   "from": "lines",
+   "printed": 109479263,
+   "gap": 2908537,
+   "note": "Carries the Water Fund omission of its Finance subtotal (2,908,537)."
+  },
+  {
+   "row_key": "fy2026:p161:r47:c2",
+   "from": "lines",
+   "printed": 360302776,
+   "gap": 2908539,
+   "note": "Carries the Water Fund omission of its Finance subtotal (2,908,537), plus 2 dollars of rounding."
+  },
+  {
+   "row_key": "fy2027:p140:r23:c1",
+   "from": "lines",
+   "printed": 7176327,
+   "gap": -2,
+   "note": "Rounding-size: each printed figure appears to be rounded on its own (our inference; the book does not say so). Every added cell was compared with the page by eye."
+  },
+  {
+   "row_key": "fy2027:p142:r31:c1",
+   "from": "lines",
+   "printed": 185843397,
+   "gap": -3,
+   "note": "Rounding-size: each printed figure appears to be rounded on its own (our inference; the book does not say so)."
+  },
+  {
+   "row_key": "fy2027:p145:r47:c1",
+   "from": "printed totals",
+   "printed": 12206235,
+   "gap": 2,
+   "note": "Rounding-size: each printed figure appears to be rounded on its own (our inference; the book does not say so)."
+  },
+  {
+   "row_key": "fy2027:p147:r64:c1",
+   "from": "lines",
+   "printed": 307374339,
+   "gap": -3,
+   "note": "Rounding-size: each printed figure appears to be rounded on its own (our inference; the book does not say so)."
+  },
+  {
+   "row_key": "fy2027:p147:r63:c2",
+   "from": "lines",
+   "printed": 118036183,
+   "gap": -2,
+   "note": "Rounding-size: each printed figure appears to be rounded on its own (our inference; the book does not say so)."
+  },
+  {
+   "row_key": "fy2027:p147:r64:c2",
+   "from": "lines",
+   "printed": 382653301,
+   "gap": -2,
+   "note": "Rounding-size: each printed figure appears to be rounded on its own (our inference; the book does not say so)."
+  }
+ ],
+ "cip": [
+  {
+   "row_key": "fy2026:p404:t3:r13",
+   "from": "projects",
+   "printed": 5700000,
+   "gap": -2180000,
+   "note": "Two figures are misprinted in the Sewer list: Sewer System Capacity Improvement Program prints \"$2,00,000\" (kept as unread) and SCADA Rehabilitation prints $20,000. The by-fund list (PDF page 419) and the project pages (445 and 446) of the same book print 2,000,000 and 200,000, which agree with the total. Seen on the page image."
+  },
+  {
+   "row_key": "fy2026:p416:t2:r16",
+   "from": "projects",
+   "printed": 31786986,
+   "gap": 1000,
+   "note": "Levee Capital Improvements prints $1,282,941 in the fund 357 list (PDF page 415; the total is on page 416) but $1,281,941 in the area list and on its project page (PDF page 432). Seen on the page image."
+  },
+  {
+   "row_key": "fy2027:p404:t2:r15",
+   "from": "projects",
+   "printed": 1155664,
+   "gap": -500000,
+   "note": "The fund 285 list has two empty rows where the area list (PDF page 397) shows Bike and Pedestrian Enhancements (100,000) and Caltrain Grade Separation Project (400,000). Seen on the page image."
+  }
+ ]
+}

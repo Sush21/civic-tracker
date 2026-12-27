@@ -8,7 +8,16 @@
     "seed": "node scripts/seed-sample.mjs",
     "build": "node src/build.mjs",
     "check": "node scripts/check.mjs",
-    "serve": "node scripts/serve.mjs"
+    "preview": "node src/build.mjs --preview",
+    "preview:check": "node scripts/check.mjs dist-preview",
+    "pages:test": "node --test src/test/pages.test.mjs",
+    "serve": "node scripts/serve.mjs",
+    "release:bengaluru": "node scripts/release/build-release.mjs --config scripts/release/config/bengaluru.json --out data/candidates/bengaluru.json",
+    "release:redwood-city": "node scripts/release/build-budget-release.mjs --config scripts/release/config/redwood-city.json --out data/candidates/redwood-city.json",
+    "release:discrepancies": "node scripts/release/list-discrepancies.mjs",
+    "release:check": "node scripts/release/check-release.mjs",
+    "release:publish": "node scripts/release/publish-release.mjs",
+    "release:test": "node --test scripts/release/test/release.test.mjs scripts/release/test/budget.test.mjs"
   },
-  "engines": { "node": ">=20" }
+  "engines": { "node": ">=22" }
 }
