@@ -22,3 +22,8 @@ output "certificate_arn" {
   description = "Certificate ARN. It stays PENDING_VALIDATION until the nameservers are switched."
   value       = aws_acm_certificate.site.arn
 }
+
+output "ses_identity_arn" {
+  description = "SES identity for the domain, used by 50-email. Empty when mail.ses is false."
+  value       = one(aws_sesv2_email_identity.domain[*].arn)
+}

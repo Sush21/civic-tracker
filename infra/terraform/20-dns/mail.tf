@@ -60,3 +60,26 @@ resource "aws_route53_record" "mail" {
     each.value.type == "TXT" ? join("\"\"", regexall(".{1,255}", value)) : value
   ]
 }
+
+# Amazon SES verifies the domain and signs its mail through these three records. Verification
+# starts once the nameservers point here (step 2b), and SES gives up after 72 hours.
+resource "aws_sesv2_email_identity" "domain" {
+  count = var.mail.ses ? 1 : 0
+
+  email_identity = var.domain_name
+
+  dkim_signing_attributes {
+    next_signing_key_length = "RSA_2048_BIT"
+  }
+}
+
+resource "aws_route53_record" "ses_dkim" {
+  # Easy DKIM always issues three tokens.
+  count = var.mail.ses ? 3 : 0
+
+  zone_id = aws_route53_zone.main.zone_id
+  name    = "${aws_sesv2_email_identity.domain[0].dkim_signing_attributes[0].tokens[count.index]}._domainkey.${var.domain_name}"
+  type    = "CNAME"
+  ttl     = 3600
+  records = ["${aws_sesv2_email_identity.domain[0].dkim_signing_attributes[0].tokens[count.index]}.dkim.amazonses.com"]
+}
