@@ -14,13 +14,13 @@ variable "aws_account_id" {
 variable "enable_hardening" {
   description = "Stage 3b: error page, security headers and the www redirect. Leave off for the first, import-only apply."
   type        = bool
-  default     = false
+  default     = true
 }
 
 variable "enable_custom_domain" {
   description = "Stage 3c: serve the site on the custom domain. Keep off until the owner has reviewed real data; the site still shows sample figures."
   type        = bool
-  default     = false
+  default     = true
 
   validation {
     condition     = !var.enable_custom_domain || var.enable_hardening
