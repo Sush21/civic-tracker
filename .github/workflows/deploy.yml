@@ -50,3 +50,49 @@ jobs:
           aws s3 sync dist/assets "s3://$S3_BUCKET/assets" --cache-control "public,max-age=3600"
           aws s3 sync dist/downloads "s3://$S3_BUCKET/downloads" --cache-control "public,max-age=300"
           aws cloudfront create-invalidation --distribution-id "$DISTRIBUTION_ID" --paths "/*"
+
+  # Tells Bing and other IndexNow engines which pages exist, after a successful deploy.
+  # Its own job: no AWS token, no repository access. A failed ping never fails the deploy.
+  indexnow:
+    needs: deploy
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 3
+    permissions: {}
+    env:
+      INDEXNOW_HOST: jaagodesh.org
+      INDEXNOW_KEY: d77ba2dcbae6d8844a852619b7377579 # public by design; served as /<key>.txt
+      INDEXNOW_ENDPOINT: https://api.indexnow.org/indexnow
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with: { name: site, path: dist }
+      - name: Ping IndexNow with the sitemap URLs
+        shell: node {0}
+        run: |
+          const { existsSync, readdirSync, readFileSync } = require("node:fs");
+          const { INDEXNOW_HOST: host, INDEXNOW_KEY: key, INDEXNOW_ENDPOINT: endpoint } = process.env;
+          const keyLocation = `https://${host}/${key}.txt`;
+          const skip = (why) => { console.log(`::notice::IndexNow skipped: ${why}`); process.exit(0); };
+          const timeout = { signal: AbortSignal.timeout(15000) };
+          (async () => {
+            const live = await fetch(keyLocation, timeout).then((r) => (r.ok ? r.text() : ""), () => "");
+            if (live.trim() !== key) skip(`${keyLocation} is not live yet.`);
+            const maps = (existsSync("dist") ? readdirSync("dist") : []).filter((f) => /^sitemap.*\.xml$/.test(f));
+            if (!maps.length) skip("the build has no sitemap.xml.");
+            const urls = new Set();
+            for (const f of maps) {
+              for (const [, loc] of readFileSync(`dist/${f}`, "utf8").matchAll(/<loc>\s*([^<]+?)\s*<\/loc>/g)) {
+                const url = loc.replaceAll("&amp;", "&");
+                if (url.startsWith(`https://${host}/`) && !url.endsWith(".xml")) urls.add(url);
+              }
+            }
+            if (!urls.size) skip("the sitemap lists no pages on this host.");
+            const urlList = [...urls].slice(0, 10000);
+            const res = await fetch(endpoint, {
+              ...timeout, method: "POST",
+              headers: { "content-type": "application/json; charset=utf-8" },
+              body: JSON.stringify({ host, key, keyLocation, urlList }),
+            }).catch((e) => ({ status: 0, statusText: e.message }));
+            if (res.status === 200 || res.status === 202) console.log(`IndexNow accepted ${urlList.length} URLs (HTTP ${res.status}).`);
+            else console.log(`::warning::IndexNow returned HTTP ${res.status} ${res.statusText}. The deploy is unaffected.`);
+          })();

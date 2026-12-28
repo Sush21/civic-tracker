@@ -458,6 +458,11 @@ because GitHub creates a missing environment without any protection.
 The role can list, write and delete files in the site bucket and clear this distribution's
 cache, nothing else. Only the `production` environment on this repository's `main` branch can use it.
 
+After each successful deploy, a separate `indexnow` job sends the URLs in the built `sitemap.xml` to
+IndexNow, which passes them to Bing and other search engines. It has no AWS access. It skips with a notice
+until `https://jaagodesh.org/d77ba2dcbae6d8844a852619b7377579.txt` is live and the build has a sitemap.
+If the ping fails, the job shows a warning, but the deploy still counts as done. The key is public by design.
+
 **If the deploy says `Not authorized to perform sts:AssumeRoleWithWebIdentity`,** the name GitHub
 sends does not match the role. This shows what GitHub sent:
 
@@ -482,6 +487,39 @@ If the GitHub provider existed before and you imported it, other roles may use i
 break them. First make Terraform forget it, then expect 2 to destroy:
 
     terraform -chdir=40-github-oidc state rm aws_iam_openid_connect_provider.github
+
+### Search engines (after step 3c)
+
+**What it does:** proves to Google Search Console that you own the domain, then lists the sitemap
+there and in Bing Webmaster Tools. Google checks a TXT record on the bare domain. Bing copies the
+verified site from Search Console, so it needs no DNS record.
+
+1. Search Console → Add property → **Domain** → `jaagodesh.org`. Copy the TXT value it shows. It starts
+   with `google-site-verification=`.
+2. In `20-dns/variables.tf`, in the `default` of `mail`, add the value as one line:
+
+       apex_txt = ["google-site-verification=VALUE"]
+
+   Do not put it in `spf`. The SPF value and these values share one TXT record set, and Terraform writes both.
+   Then, with the everyday login (set-up above):
+
+       terraform -chdir=20-dns apply
+
+   **Expect:** `0 to add, 1 to change, 0 to destroy`, a change to the TXT record on the bare domain.
+   The `v=spf1` value must stay in it. **Stop if** the plan removes the SPF value or shows any other change.
+   Commit the change. The value is public once it is in DNS.
+3. Check, then press **Verify** in Search Console. DNS can take up to an hour:
+
+       dig +short TXT jaagodesh.org
+
+   **Expect:** the `v=spf1` value and the `google-site-verification=` value.
+4. Search Console → Sitemaps → add `https://jaagodesh.org/sitemap.xml` → Submit.
+5. Bing Webmaster Tools → Add a site → **Import from Google Search Console**. Choose `jaagodesh.org`.
+   Then go to Sitemaps and check that `https://jaagodesh.org/sitemap.xml` is listed. If it is not, submit it there.
+
+**Stop if** either tool cannot read the sitemap. It must load at that address first.
+**Undo:** remove the value from `apex_txt` and apply. Expect `0 to add, 1 to change, 0 to destroy`.
+Search Console then loses verification after a while.
 
 ### Protecting `main`
 
@@ -556,6 +594,10 @@ The distribution is on CloudFront's Free flat-rate plan ($0, including the WAF).
 does not allow custom response headers policies or removing the WAF, and allows five cache
 behaviours. That is why security headers come from a CloudFront Function. The function does
 not run on error responses.
+
+The Free plan also has **no access logs**. The CloudFront feature table and the pricing page list
+standard logging only for Pro and above. So there are no visitor logs, and the site stores no visitor IP
+addresses. Visitor analytics need a plan change first. Decide that before adding a logs bucket.
 
 Two accepted limits:
 
