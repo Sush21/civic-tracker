@@ -184,11 +184,9 @@ Process: the light one in CLAUDE.md. Each change gets its owning agent's tests a
 pull request. `security-reviewer` runs once for the Instagram publishing script, because it handles a token and
 posts publicly.
 
-## Decisions needed from the owner
-1. Site name: "Jaagodesh" or "Civic Spending Tracker"?
-2. Allow AI crawlers? (Recommended: yes.)
-3. Instagram handle, and whether captions are bilingual (English plus Kannada / Spanish), or English only until
-   native speakers have reviewed the translations.
-4. CloudFront logs for analytics (recommended), or no analytics.
-5. Native speakers for Kannada and Spanish: the site will now be found by more people, so the machine translations
-   matter more.
+## Owner decisions (2026-12-27)
+1. Site name: **Jaagodesh**.
+2. AI crawlers: **allowed**.
+3. Instagram: **@lathe_ig** (to be confirmed), with **English-only** captions.
+4. Analytics: **CloudFront standard logs** in a private bucket, with no third-party script.
+5. Translations: the site keeps its machine-drafted Kannada and Spanish pages, and social posts are in English.
