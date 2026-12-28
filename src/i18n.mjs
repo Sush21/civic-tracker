@@ -70,6 +70,11 @@ export const otherLabel = (loc, other) => (loc === 'en' ? S.en.languageFor[other
 const PAGES = {
   en: {
     skip: 'Skip to main content', menu: 'Main menu', siteTagline: 'See where public money goes, with a source for every figure.',
+    // Descriptions for search results: the page's own sentence comes first, then as many of these as fit.
+    tailFigures: 'Every figure links to its source.', tailCsv: 'Download the data as CSV.', tailAsGiven: 'Figures are shown as the source gives them.', tailFree: 'Free to read.', tailOpen: 'No sign-up.', tailCorr: 'Corrections are listed openly.', tailSite: 'From {site}.', srcLine: 'Source: {source}, release {id}.', relOnly: 'Release {id}.',
+    descSources: '{city}: where the figures in release {id} come from, with each source file’s link, licence and fingerprint, and the CSV downloads.',
+    descMethod: '{city}: how the figures in release {id} were made, what each amount means, and what the sources do not say.',
+    descCorr: '{city}: corrections to the figures in release {id}, each with the old and new figure and the reason, and how to report an error.',
     draft: 'Draft, not approved. These pages are for checking only. Please do not cite or share any figure.', draftOf: 'Release {id}, file SHA-256 starts with {hash}.',
     sampleCity: 'Sample data: invented figures', notFound: 'Page not found', releaseDate: 'Release date', crumbs: 'You are here',
     searchNoJs: 'Search needs JavaScript.',
@@ -96,6 +101,10 @@ const PAGES = {
   },
   kn: {
     skip: 'ಮುಖ್ಯ ವಿಷಯಕ್ಕೆ ಹೋಗಿ', menu: 'ಮುಖ್ಯ ಮೆನು', siteTagline: 'ಸಾರ್ವಜನಿಕ ಹಣ ಎಲ್ಲಿಗೆ ಹೋಗುತ್ತದೆ ಎಂದು ನೋಡಿ; ಪ್ರತಿ ಅಂಕಿಗೂ ಮೂಲವಿದೆ.',
+    tailFigures: 'ಪ್ರತಿ ಅಂಕಿಯೂ ತನ್ನ ಮೂಲಕ್ಕೆ ಕೊಂಡಿ ನೀಡುತ್ತದೆ.', tailCsv: 'ದತ್ತಾಂಶವನ್ನು CSV ಆಗಿ ಡೌನ್‌ಲೋಡ್ ಮಾಡಬಹುದು.', tailAsGiven: 'ಅಂಕಿಗಳನ್ನು ಮೂಲ ನೀಡಿದಂತೆಯೇ ತೋರಿಸಲಾಗಿದೆ.', tailFree: 'ಓದಲು ಉಚಿತ.', tailOpen: 'ನೋಂದಣಿ ಬೇಡ.', tailCorr: 'ತಿದ್ದುಪಡಿಗಳನ್ನು ಬಹಿರಂಗವಾಗಿ ಪಟ್ಟಿ ಮಾಡಲಾಗುತ್ತದೆ.', tailSite: '{site} ಪ್ರಕಟಣೆ.', srcLine: 'ಮೂಲ: {source}, ಬಿಡುಗಡೆ {id}.', relOnly: 'ಬಿಡುಗಡೆ {id}.',
+    descSources: '{city}: ಬಿಡುಗಡೆ {id}ರ ಅಂಕಿಗಳು ಎಲ್ಲಿಂದ ಬಂದಿವೆ; ಪ್ರತಿ ಮೂಲ ಕಡತದ ಕೊಂಡಿ, ಪರವಾನಗಿ ಮತ್ತು ಗುರುತು, ಹಾಗೂ CSV ಡೌನ್‌ಲೋಡ್‌ಗಳು.',
+    descMethod: '{city}: ಬಿಡುಗಡೆ {id}ರ ಅಂಕಿಗಳನ್ನು ಹೇಗೆ ತಯಾರಿಸಲಾಯಿತು, ಪ್ರತಿ ಮೊತ್ತದ ಅರ್ಥವೇನು, ಮತ್ತು ಮೂಲಗಳು ಏನನ್ನು ಹೇಳುವುದಿಲ್ಲ.',
+    descCorr: '{city}: ಬಿಡುಗಡೆ {id}ರ ಅಂಕಿಗಳ ತಿದ್ದುಪಡಿಗಳು, ಪ್ರತಿಯೊಂದರ ಹಳೆಯ ಮತ್ತು ಹೊಸ ಅಂಕಿ ಹಾಗೂ ಕಾರಣದೊಂದಿಗೆ, ಮತ್ತು ತಪ್ಪನ್ನು ತಿಳಿಸುವ ವಿಧಾನ.',
     draft: 'ಕರಡು, ಅನುಮೋದನೆಯಾಗಿಲ್ಲ. ಈ ಪುಟಗಳು ಪರಿಶೀಲನೆಗೆ ಮಾತ್ರ. ದಯವಿಟ್ಟು ಯಾವುದೇ ಅಂಕಿಯನ್ನು ಉಲ್ಲೇಖಿಸಬೇಡಿ ಅಥವಾ ಹಂಚಿಕೊಳ್ಳಬೇಡಿ.', draftOf: 'ಬಿಡುಗಡೆ {id}, ಕಡತದ SHA-256 ಆರಂಭ: {hash}.',
     sampleCity: 'ಮಾದರಿ ದತ್ತಾಂಶ: ಕಲ್ಪಿತ ಅಂಕಿಗಳು', notFound: 'ಪುಟ ಸಿಗಲಿಲ್ಲ', releaseDate: 'ಬಿಡುಗಡೆ ದಿನಾಂಕ', crumbs: 'ನೀವು ಇಲ್ಲಿದ್ದೀರಿ',
     searchNoJs: 'ಹುಡುಕಾಟಕ್ಕೆ JavaScript ಬೇಕು.',
@@ -122,6 +131,10 @@ const PAGES = {
   },
   es: {
     skip: 'Ir al contenido principal', menu: 'Menú principal', siteTagline: 'Vea a dónde va el dinero público, con una fuente para cada cifra.',
+    tailFigures: 'Cada cifra enlaza a su fuente.', tailCsv: 'Descargue los datos en CSV.', tailAsGiven: 'Las cifras se muestran como las da la fuente.', tailFree: 'Lectura libre.', tailOpen: 'Sin registro.', tailCorr: 'Las correcciones se publican.', tailSite: 'De {site}.', srcLine: 'Fuente: {source}, versión {id}.', relOnly: 'Versión {id}.',
+    descSources: '{city}: de dónde vienen las cifras de la versión {id}: el enlace, la licencia y la huella de cada archivo, y las descargas en CSV.',
+    descMethod: '{city}: cómo se hicieron las cifras de la versión {id}, qué significa cada importe y qué no dicen las fuentes.',
+    descCorr: '{city}: correcciones a las cifras de la versión {id}, cada una con la cifra anterior, la nueva y el motivo, y cómo informar de un error.',
     draft: 'Borrador sin aprobar. Estas páginas son solo para revisión. No cite ni comparta ninguna cifra.', draftOf: 'Versión {id}; el SHA-256 del archivo empieza por {hash}.',
     sampleCity: 'Datos de muestra: cifras inventadas', notFound: 'Página no encontrada', releaseDate: 'Fecha de la versión', crumbs: 'Usted está aquí',
     searchNoJs: 'La búsqueda necesita JavaScript.',
@@ -150,6 +163,18 @@ const PAGES = {
 const PAY = {
   en: {
     crore: 'crore', lakh: 'lakh',
+    // One sentence per kind of page: the main figure and the period. srcLine (or, in a description that would be too long,
+    // relOnly) follows it. Shown first on the page and used in its description. A "Short" form says the same in fewer words.
+    srcPay: '{body} payment files', placeTitle: '{place}: payments for city works, {fy}',
+    ansPay: '{place}: {count} for city works in {fy}, billed {amount} in total.',
+    ansPayNone: '{place}: the source lists no payments for city works in {fy}.',
+    ansPayShort: '{place}: {count} in {fy}, billed {amount}.',
+    descCatPageShort: '{place}, page {n} of {total}: works ({range}), {fy}.', descNamesShort: '{title}: payments in {fy}, {a} to {b}.',
+    descCatPage: '{place}, page {n} of {total}: works ({range}) with payments in {fy}.',
+    descNames: '{title}: payments for city works in {fy} to names printed without a contractor code, {a} to {b}.',
+    descContractors: '{city}: contractors paid for city works in {fy}, {coded} with a contractor code in the source, and names printed without one.',
+    descSearchPay: '{city}: search payments for city works in {fy} by ward number, work code or contractor name.',
+    descEmbedPay: '{city}: payments for city works in {fy} by kind of work, as a table other sites can show.',
     payTitle: 'Payments for city works, {fy}', payLead: 'See what contractors billed the city for works in your ward, and what was paid out. Each payment shows the file and row it comes from.',
     payLookup: 'Search payments', payHelp: 'Type a ward number, a place or road name, a kind of work, a contractor or a work code.',
     wardMapHelp: 'Two places have this ward number, because the city’s files use two ward maps. Open each one and look for road or area names you know. Your ward number today may be different from both.',
@@ -185,6 +210,16 @@ const PAY = {
   },
   kn: {
     crore: 'ಕೋಟಿ', lakh: 'ಲಕ್ಷ',
+    srcPay: '{body} ಪಾವತಿ ಕಡತಗಳು', placeTitle: '{place}: ನಗರದ ಕಾಮಗಾರಿಗಳ ಪಾವತಿಗಳು, {fy}',
+    ansPay: '{place}: {fy}ರಲ್ಲಿ ನಗರದ ಕಾಮಗಾರಿಗಳಿಗೆ {count}, ಒಟ್ಟು ಬಿಲ್ ಮೊತ್ತ {amount}.',
+    ansPayNone: '{place}: {fy}ರಲ್ಲಿ ನಗರದ ಕಾಮಗಾರಿಗಳಿಗೆ ಯಾವುದೇ ಪಾವತಿಯನ್ನು ಮೂಲ ಪಟ್ಟಿ ಮಾಡಿಲ್ಲ.',
+    ansPayShort: '{place}: {fy}ರಲ್ಲಿ {count}, ಬಿಲ್ ಮೊತ್ತ {amount}.',
+    descCatPageShort: '{place}, ಪುಟ {n} / {total}: ಕಾಮಗಾರಿಗಳು ({range}), {fy}.', descNamesShort: '{title}: {fy}ರ ಪಾವತಿಗಳು, {a} ರಿಂದ {b}.',
+    descCatPage: '{place}, ಪುಟ {n} / {total}: ಕಾಮಗಾರಿಗಳು ({range}), {fy}ರ ಪಾವತಿಗಳು.',
+    descNames: '{title}: {fy}ರಲ್ಲಿ ಗುತ್ತಿಗೆದಾರರ ಸಂಕೇತವಿಲ್ಲದೆ ಮುದ್ರಿಸಿದ ಹೆಸರುಗಳಿಗೆ ನಗರದ ಕಾಮಗಾರಿಗಳ ಪಾವತಿಗಳು, {a} ರಿಂದ {b}.',
+    descContractors: '{city}: {fy}ರಲ್ಲಿ ನಗರದ ಕಾಮಗಾರಿಗಳಿಗೆ ಪಾವತಿ ಪಡೆದ ಗುತ್ತಿಗೆದಾರರು; ಮೂಲದಲ್ಲಿ ಸಂಕೇತವಿರುವವರು {coded}, ಮತ್ತು ಸಂಕೇತವಿಲ್ಲದೆ ಮುದ್ರಿಸಿದ ಹೆಸರುಗಳು.',
+    descSearchPay: '{city}: {fy}ರ ನಗರದ ಕಾಮಗಾರಿಗಳ ಪಾವತಿಗಳನ್ನು ವಾರ್ಡ್ ಸಂಖ್ಯೆ, ಕಾಮಗಾರಿ ಸಂಕೇತ ಅಥವಾ ಗುತ್ತಿಗೆದಾರರ ಹೆಸರಿನಿಂದ ಹುಡುಕಿ.',
+    descEmbedPay: '{city}: {fy}ರ ನಗರದ ಕಾಮಗಾರಿಗಳ ಪಾವತಿಗಳು ಕಾಮಗಾರಿಯ ಬಗೆಯ ಪ್ರಕಾರ, ಇತರ ತಾಣಗಳು ತೋರಿಸಬಹುದಾದ ಪಟ್ಟಿಯಾಗಿ.',
     payTitle: 'ನಗರದ ಕಾಮಗಾರಿಗಳ ಪಾವತಿಗಳು, {fy}', payLead: 'ನಿಮ್ಮ ವಾರ್ಡ್‌ನ ಕಾಮಗಾರಿಗಳಿಗೆ ಗುತ್ತಿಗೆದಾರರು ನಗರಕ್ಕೆ ಎಷ್ಟು ಬಿಲ್ ಮಾಡಿದ್ದಾರೆ ಮತ್ತು ಎಷ್ಟು ಪಾವತಿಯಾಗಿದೆ ಎಂದು ನೋಡಿ. ಪ್ರತಿ ಪಾವತಿಯೂ ತಾನು ಬಂದ ಕಡತ ಮತ್ತು ಸಾಲನ್ನು ತೋರಿಸುತ್ತದೆ.',
     payLookup: 'ಪಾವತಿಗಳನ್ನು ಹುಡುಕಿ', payHelp: 'ವಾರ್ಡ್ ಸಂಖ್ಯೆ, ಸ್ಥಳ ಅಥವಾ ರಸ್ತೆಯ ಹೆಸರು, ಕಾಮಗಾರಿಯ ಬಗೆ, ಗುತ್ತಿಗೆದಾರರ ಹೆಸರು ಅಥವಾ ಕಾಮಗಾರಿ ಸಂಕೇತವನ್ನು ಬರೆಯಿರಿ. ಸ್ಥಳ ಮತ್ತು ಗುತ್ತಿಗೆದಾರರ ಹೆಸರುಗಳನ್ನು ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಬರೆಯಿರಿ.',
     wardMapHelp: 'ನಗರದ ಕಡತಗಳು ಎರಡು ವಾರ್ಡ್ ನಕ್ಷೆಗಳನ್ನು ಬಳಸುವುದರಿಂದ, ಎರಡು ಸ್ಥಳಗಳಿಗೆ ಈ ವಾರ್ಡ್ ಸಂಖ್ಯೆ ಇದೆ. ಎರಡನ್ನೂ ತೆರೆದು ನಿಮಗೆ ಗೊತ್ತಿರುವ ರಸ್ತೆ ಅಥವಾ ಪ್ರದೇಶದ ಹೆಸರುಗಳನ್ನು ಹುಡುಕಿ. ಇಂದಿನ ನಿಮ್ಮ ವಾರ್ಡ್ ಸಂಖ್ಯೆ ಎರಡಕ್ಕಿಂತಲೂ ಬೇರೆಯಾಗಿರಬಹುದು.',
@@ -222,6 +257,23 @@ const PAY = {
 const BUD = {
   en: {
     budTitle: 'City budget', budLookup: 'Search the budget and projects', budHelp: 'Type a department, fund, district or project name.',
+    // As for payments: srcLine or relOnly follows each sentence. A "Short" form says the same in fewer words.
+    srcBud: '{city} budget books', srcMap: '{city} capital project map', projectsN: '{n} project|{n} projects',
+    ansBud: '{city}: {amount} spent in fiscal year {fy} ({coverage}), as the budget book reports it.',
+    ansBudLines: '{city}: {amount} spent in fiscal year {fy} ({coverage}), adding up the lines the budget book prints.',
+    descBudIndex: '{city}: the city budget for {from} to {to}, with {stages} by year.',
+    descBudYear: '{city} budget, fiscal year {fy}: {stages}, by fund, department and service.',
+    descEmbedBud: '{city}: budget totals by year, as a table other sites can show.',
+    descProjects: '{city}: {count} in the capital project lists for {from} to {to}, with each year’s amount and place.',
+    descCitywide: '{city}: capital projects the city map places citywide, and those it places nowhere, for {from} to {to}.',
+    descSearchBud: '{city}: search the budget and capital projects by department, fund, district or project name.',
+    projTitle: '{title}: capital project, {years}', budIndexTitle: 'City budget by year, {from} to {to}',
+    ansProjRecShort: '{title}: {amount} recommended for {fy}.', ansProjBudShort: '{title}: {amount} budgeted for {fy}.', placeCap: '{place}: capital projects, {from} to {to}',
+    ansProjRec: '{title}: {amount} recommended for fiscal year {fy}{more}.', ansProjBud: '{title}: {amount} budgeted for fiscal year {fy}{more}.',
+    projMore: ', and an amount for one more year|, and amounts for {n} more years',
+    ansProjNone: '{title}: listed for fiscal year {fy}, but its amount cannot be read in the budget book.',
+    ansDist: '{place}: {n} capital project in the lists for {from} to {to} is placed here.|{place}: {n} capital projects in the lists for {from} to {to} are placed here.',
+    ansDistNone: '{place}: no capital project in the lists for {from} to {to} is placed here.',
     district: 'Council district', districts: 'Council districts', districtName: 'District {code}',
     budYears: 'Totals by year', budYear: 'Budget {fy}', budYearNav: 'Years', stageHelp: 'What each amount means', notPublished: 'No figure in our books', fiscalYear: 'Fiscal year', line: 'Line', fund: 'Fund', department: 'Department',
     stage_recommended: 'Recommended budget', stage_adjusted: 'Adjusted budget', stage_actual: 'Actual spending',
@@ -250,6 +302,22 @@ const BUD = {
   },
   es: {
     budTitle: 'Presupuesto de la ciudad', budLookup: 'Buscar en el presupuesto y los proyectos', budHelp: 'Escriba el nombre de un departamento, fondo, distrito o proyecto. Los nombres están en inglés.',
+    srcBud: 'libros de presupuesto de {city}', srcMap: 'mapa de proyectos de capital de {city}', projectsN: '{n} proyecto|{n} proyectos',
+    ansBud: '{city}: {amount} gastados en el año fiscal {fy} ({coverage}), según el libro de presupuesto.',
+    ansBudLines: '{city}: {amount} gastados en el año fiscal {fy} ({coverage}), según la suma de las partidas del libro.',
+    descBudIndex: '{city}: presupuesto de {from} a {to}, con {stages} por año.',
+    descBudYear: 'Presupuesto de {city}, {fy}: {stages}, por fondo, departamento y servicio.',
+    descEmbedBud: '{city}: totales del presupuesto por año, en una tabla que otros sitios pueden mostrar.',
+    descProjects: '{city}: {count} en las listas de proyectos de capital de {from} a {to}, con el importe y el lugar de cada año.',
+    descCitywide: '{city}: proyectos de capital que el mapa de la ciudad sitúa en toda la ciudad, y los que no sitúa, de {from} a {to}.',
+    descSearchBud: '{city}: busque en el presupuesto y los proyectos de capital por departamento, fondo, distrito o nombre de proyecto.',
+    projTitle: '{title}: proyecto de capital, {years}', budIndexTitle: 'Presupuesto de la ciudad por año, {from} a {to}',
+    ansProjRecShort: '{title}: {amount} recomendados para {fy}.', ansProjBudShort: '{title}: {amount} presupuestados para {fy}.', placeCap: '{place}: proyectos de capital, {from} a {to}',
+    ansProjRec: '{title}: {amount} recomendados para el año fiscal {fy}{more}.', ansProjBud: '{title}: {amount} presupuestados para el año fiscal {fy}{more}.',
+    projMore: ', y un importe para otro año|, y importes para otros {n} años',
+    ansProjNone: '{title}: figura en la lista de {fy}, pero su importe no se puede leer en el libro.',
+    ansDist: '{place}: {n} proyecto de capital de las listas de {from} a {to} está ubicado aquí.|{place}: {n} proyectos de capital de las listas de {from} a {to} están ubicados aquí.',
+    ansDistNone: '{place}: ningún proyecto de capital de las listas de {from} a {to} está ubicado aquí.',
     district: 'Distrito del concejo', districts: 'Distritos del concejo', districtName: 'Distrito {code}',
     budYears: 'Totales por año', budYear: 'Presupuesto {fy}', budYearNav: 'Años', stageHelp: 'Qué significa cada importe', notPublished: 'Sin cifra en nuestros libros', fiscalYear: 'Año fiscal', line: 'Partida', fund: 'Fondo', department: 'Departamento',
     stage_recommended: 'Presupuesto recomendado', stage_adjusted: 'Presupuesto ajustado', stage_actual: 'Gasto real',
@@ -289,6 +357,22 @@ const BUD = {
     topic_population: 'Las cifras de población vienen de fuentes y fechas distintas. No las combine. Detalle en inglés:',
   },
 };
+// English only: the site home page, llms.txt and the Dataset markup. The site home page is in English for now.
+const META = {
+  en: {
+    siteAbout1: '{site} shows how cities spend public money, with a link to the source of every figure.',
+    siteAbout2: 'Each city’s figures come from a numbered release that anyone can download, check and cite.',
+    homeTitle: '{site}: public spending in {cities}, with a source for every figure', cities: 'Cities',
+    homeDesc: '{site} shows public spending in {cities}: payments, budgets and capital projects, each figure linked to its source.',
+    dsName: '{city} public spending, release {id}',
+    dsDescription: 'Figures on {what} for {city}, taken from records published by {body}. Release {id}, published {date}. Every figure keeps a reference to the page or row of its source file.',
+    dsWhat_payments: 'payments for city works', dsWhat_budget: 'the operating budget', dsWhat_capital: 'capital projects',
+    llmsCovers: 'Covers {what}, from records published by {body}.',
+    llmsCite: 'Cite the site, the city, the release ID and the page address. A published release does not change: a correction comes as a new release and is listed on the city’s Corrections page.',
+    citeAs: '{site}, {city}, release {id}. {url}',
+    llmsRules: 'Every figure comes from a release and names its source file and page or row. A figure the source does not give is marked as missing, never shown as zero. Recommended budget amounts are proposals: they are not approved or spent amounts.',
+  },
+};
 // Category names, where the release gives only English. Category notes stay in English, marked as English.
 const CATEGORY = {
   es: {
@@ -302,7 +386,7 @@ const CATEGORY = {
   },
 };
 export const categoryName = (loc, id) => CATEGORY[loc]?.[id];
-const find = (loc, key) => PAGES[loc]?.[key] ?? PAY[loc]?.[key] ?? BUD[loc]?.[key] ?? S[loc]?.[key];
+const find = (loc, key) => PAGES[loc]?.[key] ?? PAY[loc]?.[key] ?? BUD[loc]?.[key] ?? S[loc]?.[key] ?? META[loc]?.[key];
 export const has = (loc, key) => find(loc, key) !== undefined;
 export function template(loc, key) {
   const s = find(loc, key);

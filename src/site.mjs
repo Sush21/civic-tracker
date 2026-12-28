@@ -10,6 +10,7 @@ import { paymentPages, paymentsCsv, paymentsSearch } from './payments-pages.mjs'
 import { budgetCsv, budgetPages } from './budget-pages.mjs';
 import { capitalCsv, capitalPages } from './capital-pages.mjs';
 import { buildSampleCity } from './sample-pages.mjs';
+import { breadcrumbs, cityAnswer, dataset, describe, ldScript, llmsTxt, named, robotsTxt, sentence, sitemap, sitemapIndex, sourceName } from './seo.mjs';
 
 const ASSETS = fileURLToPath(new URL('./assets', import.meta.url));
 // Pages about one contractor, one work, or a list of contractors. Search engines may list them, like every public
@@ -37,6 +38,11 @@ export function buildSite({ rels, cfg, out, drafts = null, approvals = [] }) {
   const email = cfg.contactEmail ?? '';
   if (email && !/^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(email)) throw new Error('site.config.json: contactEmail is not an email address');
   if (!email && !preview && rels.some((r) => !r.release.sample)) throw new Error('site.config.json: contactEmail is empty. A published release that is not sample data needs an address for corrections.');
+  // Canonical links, sitemaps and the Dataset markup use full addresses, so the site address must be exact.
+  if (!/^https:\/\/[a-z0-9.-]+(:\d+)?$/.test(cfg.baseUrl ?? '')) throw new Error('site.config.json: baseUrl must be https://host, with no path or trailing slash');
+  // IndexNow (indexnow.org): the key is 8 to 128 letters, digits or dashes, published as /<key>.txt.
+  if (cfg.indexNowKey !== undefined && !/^[A-Za-z0-9-]{8,128}$/.test(cfg.indexNowKey)) throw new Error('site.config.json: indexNowKey must be 8 to 128 letters, digits or dashes');
+  const abs = (p) => `${cfg.baseUrl}${p}`, enTails = (site) => ['tailFigures', 'tailCsv', 'tailAsGiven', 'tailFree', 'tailOpen', 'tailCorr', 'tailSite'].map((k) => tv('en', k, { site }));
   let pages = 0;
   const made = new Set();
   const write = (path, text) => {
@@ -45,6 +51,8 @@ export function buildSite({ rels, cfg, out, drafts = null, approvals = [] }) {
     writeFileSync(f, text);
     if (f.endsWith('.html')) pages++;
   };
+  // Pages a search engine may list, by city and language. A preview lists none.
+  const listed = new Map(), csvs = new Map();
   const head = (loc, title, more = '', noindex = false) => `<!doctype html>
 <html lang="${loc}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">${preview ? '<meta name="robots" content="noindex,nofollow">' : noindex ? '<meta name="robots" content="noindex">' : ''}
 <title>${esc(title)}</title>${more}<link rel="stylesheet" href="/assets/site.css"></head>`;
@@ -57,24 +65,49 @@ export function buildSite({ rels, cfg, out, drafts = null, approvals = [] }) {
     if (!rel.formatVersion) {
       if (preview) throw new Error(`${rel.release.id}: sample data has no preview`);
       buildSampleCity({ rel, cfg, write });
-    } else buildCity({ rel, cfg, write, head, draft, preview, approval: approvals.find((a) => a.release === rel.release.id) });
+    } else csvs.set(rel, buildCity({ rel, cfg, write, head, draft, preview, abs, listed, approval: approvals.find((a) => a.release === rel.release.id) }));
   }
 
   // City chooser and "not found". Sample and real cities can stand side by side, so the label goes on the city.
   const allSample = rels.every((r) => r.release.sample);
-  const bare = (title, body) => `${head('en', title)}<body>${draft('en')}${allSample ? `<p class="sample" role="note">${esc(t('en', 'sampleBanner'))}</p>` : ''}<header><a class="brand" href="/">${esc(cfg.siteName)}</a></header><main id="main">${body}</main></body></html>`;
+  const bare = (title, body, more = '', noindex = false) => `${head('en', title, more, noindex)}<body>${draft('en')}${allSample ? `<p class="sample" role="note">${esc(t('en', 'sampleBanner'))}</p>` : ''}<header><a class="brand" href="/">${esc(cfg.siteName)}</a></header><main id="main">${body}</main></body></html>`;
   const tile = (r) => {
     const g = r.government, line = !r.formatVersion ? g.hero.en : r.payments ? tv('en', 'payTitle', { fy: r.payments.period.fiscalYear }) : tv('en', r.budget ? 'budTitle' : 'capTitle');
     return `<li><a href="/${g.id}/">${esc(g.name.en)}</a><small>${esc(line)}</small>${r.release.sample && !allSample ? `<small><b>${esc(tv('en', 'sampleCity'))}</b></small>` : ''}${g.locales.filter((l) => l !== 'en').map((l) => `<a class="lang" lang="${l}" hreflang="${l}" href="/${l}/${g.id}/">${esc(otherLabel('en', l))}</a>`).join('')}</li>`;
   };
-  write('index.html', bare(cfg.siteName, `<section class="hero"><h1>${esc(allSample ? t('en', 'tagline') : tv('en', 'siteTagline'))}</h1></section><h2>${esc(t('en', 'chooseCity'))}</h2><ul class="tiles big">${rels.map(tile).join('')}</ul>`));
+  // The site home page: what the site is, then each city with one figure from its release, its source and the release ID.
+  const real = rels.filter((r) => r.formatVersion), cities = new Intl.ListFormat('en').format(rels.map((r) => r.government.name.en));
+  const cityTile = (r) => {
+    const g = r.government, a = cityAnswer(r, 'en'), said = a && sentence('en', a.key, a.vars, { source: sourceName(r, 'en', a.kind), href: `/${g.id}/about/sources/${a.doc ? `#${a.doc}` : ''}`, id: r.release.id });
+    return `<li><a href="/${g.id}/">${esc(g.name.en)}</a>${said ? `<p>${said.html}</p>` : ''}${g.locales.filter((l) => l !== 'en').map((l) => `<a class="lang" lang="${l}" hreflang="${l}" href="/${l}/${g.id}/">${esc(otherLabel('en', l))}</a>`).join('')}</li>`;
+  };
+  if (allSample) write('index.html', bare(cfg.siteName, `<section class="hero"><h1>${esc(t('en', 'tagline'))}</h1></section><h2>${esc(t('en', 'chooseCity'))}</h2><ul class="tiles big">${rels.map(tile).join('')}</ul>`));
+  else {
+    const desc = describe(tv('en', 'homeDesc', { site: cfg.siteName, cities }), enTails(cfg.siteName)), url = abs('/');
+    const graph = { '@context': 'https://schema.org', '@graph': [
+      { '@type': 'WebSite', '@id': `${url}#website`, name: cfg.siteName, url, inLanguage: [...new Set(rels.flatMap((r) => r.government.locales))], publisher: { '@id': `${url}#organization` } },
+      { '@type': 'Organization', '@id': `${url}#organization`, name: cfg.siteName, url, ...(email ? { email } : {}) }] };
+    const meta = `<meta name="description" content="${esc(desc)}"><link rel="canonical" href="${esc(url)}"><meta property="og:title" content="${esc(cfg.siteName)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${esc(url)}"><meta property="og:type" content="website">${ldScript(graph)}${ldScript(breadcrumbs([[cfg.siteName, url]]))}`;
+    write('index.html', bare(tv('en', 'homeTitle', { site: cfg.siteName, cities }), `<section class="hero"><h1>${esc(cfg.siteName)}</h1><p>${esc(tv('en', 'siteAbout1', { site: cfg.siteName }))} ${esc(tv('en', 'siteAbout2'))}</p></section><h2>${esc(tv('en', 'cities'))}</h2><ul class="tiles big">${rels.map((r) => (r.formatVersion ? cityTile(r) : tile(r))).join('')}</ul>`, meta));
+  }
   const places = (loc) => `<ul class="plain">${rels.map((r) => r.government).filter((g) => g.locales.includes(loc)).map((g) => `<li><a href="${loc === 'en' ? '' : `/${loc}`}/${g.id}/">${esc(g.name[loc] ?? g.name.en)}</a></li>`).join('')}</ul>`;
   const others = [...new Set(rels.flatMap((r) => r.government.locales))].filter((l) => l !== 'en');
-  write('404.html', bare(`${tv('en', 'notFound')} · ${cfg.siteName}`, `<h1>${esc(tv('en', 'notFound'))}</h1><p>${esc(t('en', 'chooseCity'))}:</p>${places('en')}${others.map((l) => `<section lang="${l}"><h2>${esc(tv(l, 'notFound'))}</h2><p>${esc(t(l, 'chooseCity'))}:</p>${places(l)}</section>`).join('')}`));
+  write('404.html', bare(`${tv('en', 'notFound')} · ${cfg.siteName}`, `<h1>${esc(tv('en', 'notFound'))}</h1><p>${esc(t('en', 'chooseCity'))}:</p>${places('en')}${others.map((l) => `<section lang="${l}"><h2>${esc(tv(l, 'notFound'))}</h2><p>${esc(t(l, 'chooseCity'))}:</p>${places(l)}</section>`).join('')}`, '', true));
+
+  // Public builds only: what search engines and answer engines read first. A preview must never be listed.
+  if (!preview) {
+    write('robots.txt', robotsTxt(cfg.baseUrl));
+    const newest = real.map((r) => r.release.created).sort().at(-1) ?? new Date().toISOString().slice(0, 10);
+    const maps = [['site', [[abs('/'), newest]]], ...[...listed].map(([key, { urls, lastmod }]) => [key, urls.map((u) => [u, lastmod])])];
+    for (const [key, urls] of maps) write(`sitemaps/${key}.xml`, sitemap(urls));
+    write('sitemap.xml', sitemapIndex(maps.map(([key, urls]) => [abs(`/sitemaps/${key}.xml`), urls.map((u) => u[1]).sort().at(-1)])));
+    write('llms.txt', llmsTxt({ rels, cfg, abs, filesOf: (r) => csvs.get(r) ?? [] }));
+    if (cfg.indexNowKey) write(`${cfg.indexNowKey}.txt`, cfg.indexNowKey);
+  }
   return pages;
 }
 
-function buildCity({ rel, cfg, write, head, draft, preview, approval }) {
+function buildCity({ rel, cfg, write, head, draft, preview, abs, listed, approval }) {
   const g = rel.government, city = g.id, cur = g.currency, down = `/downloads/${rel.release.id}`;
   const file = (f) => `${preview ? 'DRAFT-' : ''}${f}`;           // a saved copy of a draft stays recognizable
   const files = {};
@@ -82,12 +115,15 @@ function buildCity({ rel, cfg, write, head, draft, preview, approval }) {
   if (rel.budget) files['budget.csv'] = ['budCsv', budgetCsv(rel)];
   if (rel.capitalProjects) files['capital-projects.csv'] = ['capCsv', capitalCsv(rel)];
   for (const [f, [, rows]] of Object.entries(files)) write(`${down}/${file(f)}`, csv(rows));
+  const csvList = Object.entries(files).map(([f, [k]]) => [tv('en', k), `${down}/${file(f)}`]);
   write(`${down}/${file('datapackage.json')}`, JSON.stringify(dataPackage(rel, files, file, preview), null, 2));
   const shards = rel.payments ? paymentsSearch(rel, SHARD) : { files: {}, list: [], names: [] };
   for (const [f, rows] of Object.entries(shards.files)) write(`/${city}/search-index/${f}`, JSON.stringify(rows));
 
   for (const loc of g.locales) {
-    const base = `${loc === 'en' ? '' : `/${loc}`}/${city}`, other = g.locales.find((l) => l !== loc);
+    const pathIn = (l) => `${l === 'en' ? '' : `/${l}`}/${city}`, base = pathIn(loc), other = g.locales.find((l) => l !== loc), cityName = g.name[loc] ?? g.name.en;
+    const sitemapKey = `${city}-${loc}`;
+    if (!preview) listed.set(sitemapKey, { urls: [], lastmod: rel.release.created });
     const T = (k, vars) => esc(tv(loc, k, vars));
     const raw = (k, vars) => tv(loc, k, vars);
     const N = (k, n, vars = {}) => esc(tv(loc, k, { n: count(cur, n), one: n === 1, ...vars }));
@@ -120,10 +156,22 @@ function buildCity({ rel, cfg, write, head, draft, preview, approval }) {
 
     const nav = [['/', 'home'], ...(rel.payments ? [['/#wards', 'wards'], ['/contractors/', 'contractors']] : []), ...(rel.budget ? [['/budget/', 'budget']] : []), ...(rel.capitalProjects ? [['/projects/', 'capTitle']] : []), ...(!rel.payments && rel.capitalProjects ? [['/#districts', 'districts']] : []),
       ['/search/', 'search'], ['/about/methodology/', 'about']];
-    const page = (path, title, body, { embed = false, script = false } = {}) => {
-      const og = `<meta property="og:title" content="${esc(title)} · ${esc(g.name[loc] ?? g.name.en)}"><meta property="og:type" content="website">`;
-      const alt = other ? `${other === 'en' ? '' : `/${other}`}/${city}${path}` : '';
-      const top = head(loc, `${title} · ${g.name[loc] ?? g.name.en} · ${cfg.siteName}`, `${og}${alt && `<link rel="alternate" hreflang="${other}" href="${alt}">`}`, NAMED.test(path) && cfg.indexNamedPages === false);
+    // One sentence with the main figure, the period and the source. kind: the source name to use; docs: the files behind it.
+    const tell = (key, vars, { kind, docs = [], cite = true }) => sentence(loc, key, vars, { source: sourceName(rel, loc, kind), href: `${base}/about/sources/${docs.length === 1 ? `#${docs[0]}` : ''}`, id: rel.release.id, cite });
+    const tails = ['tailFigures', 'tailCsv', 'tailAsGiven', 'tailFree', 'tailOpen', 'tailCorr', 'tailSite'].map((k) => tv(loc, k, { site: cfg.siteName }));
+    // desc: the page's own sentence for search results. up: the pages between the city home and this one, for the
+    // breadcrumb markup. ld: more structured data; an empty url there is filled with this page's address. Every page links to itself in each language, and English is the default.
+    const page = (path, title, body, { embed = false, script = false, desc, up = [], ld = [] } = {}) => {
+      if (!desc) throw new Error(`${base}${path}: a page needs a description`);
+      const url = abs(`${base}${path}`), description = describe(desc, tails), deflt = g.locales.includes('en') ? 'en' : g.locales[0];
+      // An embed is a copy of a table for other sites' frames, so search engines are asked to list the full page instead.
+      const noindex = embed || (NAMED.test(path) && cfg.indexNamedPages === false);
+      if (!noindex && !preview) listed.get(sitemapKey).urls.push(url);
+      const langs = [...g.locales.map((l) => [l, l]), ['x-default', deflt]].map(([h, l]) => `<link rel="alternate" hreflang="${h}" href="${esc(abs(`${pathIn(l)}${path}`))}">`).join('');
+      const trail = [[cfg.siteName, abs('/')], [cityName, abs(`${base}/`)], ...up.map(([n, p]) => [n, abs(`${base}${p}`)]), ...(path === '/' ? [] : [[title, url]])];
+      const meta = `<meta name="description" content="${esc(description)}"><link rel="canonical" href="${esc(url)}">${langs}<meta property="og:title" content="${esc(title)} · ${esc(cityName)}"><meta property="og:description" content="${esc(description)}"><meta property="og:url" content="${esc(url)}"><meta property="og:type" content="website">${[breadcrumbs(trail), ...ld.map((x) => (x.url === '' ? { ...x, url } : x))].map(ldScript).join('')}`;
+      const alt = other ? `${pathIn(other)}${path}` : '';
+      const top = head(loc, `${title} · ${cityName} · ${cfg.siteName}`, meta, noindex);
       if (embed) return write(`${base}${path}index.html`, `${top}<body class="embed">${draft(loc, [rel.release.id])}<main>${body.replaceAll('<a ', '<a target="_top" ')}</main></body></html>`);
       write(`${base}${path}index.html`, `${top}<body><a class="skip" href="#main">${T('skip')}</a>${draft(loc, [rel.release.id])}
 <header><a class="brand" href="/">${esc(cfg.siteName)}</a><span class="city">${lab(g.name)}</span><nav aria-label="${T('menu')}">${nav.map(([u, k]) => `<a href="${base}${u}"${u === path ? ' aria-current="page"' : ''}>${T(k)}</a>`).join('')}${alt && `<a class="lang" lang="${other}" hreflang="${other}" href="${alt}">${esc(otherLabel(loc, other))}</a>`}</nav></header>
@@ -141,25 +189,32 @@ function buildCity({ rel, cfg, write, head, draft, preview, approval }) {
 <noscript><p>${T('searchNoJs')}</p></noscript><p class="browse">${T('orBrowse')} ${browse.map(([u, k]) => `<a href="${base}${u}">${T(k)}</a>`).join(' ')}</p>`;
     const embedCode = (path, what) => `<h2>${T('embedCode')}</h2><p><code>&lt;iframe src="${esc(cfg.baseUrl)}${base}${path}" width="100%" height="520" loading="lazy" title="${esc(`${g.name[loc] ?? g.name.en}: ${what}`)}"&gt;&lt;/iframe&gt;</code></p>`;
 
-    const ctx = { rel, loc, base, down: (f) => `${down}/${file(f)}`, raw, mix, T, N, m, D, lab, source, inLang, cat, catText, headline, cite, bar, table, notes, crumbs, page, embedCode, core };
+    const ctx = { rel, loc, base, down: (f) => `${down}/${file(f)}`, raw, mix, T, N, m, D, lab, source, inLang, cat, catText, headline, cite, bar, table, notes, crumbs, page, embedCode, core, tell, cityName };
     const home = [];
     const method = [];
     if (rel.payments) paymentPages({ ...ctx, home, method });
     if (rel.budget) budgetPages({ ...ctx, home, method });
     if (rel.capitalProjects) capitalPages({ ...ctx, home, method });
     const title = rel.payments ? tv(loc, 'payTitle', { fy: rel.payments.period.fiscalYear }) : tv(loc, rel.budget ? 'budTitle' : 'capTitle');
-    page('/', title, `<section class="hero"><h1>${lab(g.name)}: ${esc(title)}</h1><p>${T(rel.payments ? 'payLead' : 'budLead')}</p>${lookup()}</section>${home.join('\n')}`, { script: true });
-    page('/search/', tv(loc, 'search'), `<h1>${T('search')}</h1>${lookup()}`, { script: true });
+    // The first paragraph answers "how much, when, from where" in one sentence.
+    const a = cityAnswer(rel, loc), lead = a && tell(a.key, a.vars, { kind: a.kind, docs: a.doc ? [a.doc] : [] }), city2 = named(g.name, loc);
+    const kind = rel.payments ? 'pay' : 'bud', fy = rel.payments?.period.fiscalYear;
+    page('/', title, `<section class="hero"><h1>${lab(g.name)}: ${esc(title)}</h1>${lead ? `<p class="answer">${lead.html}</p>` : ''}<p>${T(rel.payments ? 'payLead' : 'budLead')}</p>${lookup()}</section>${home.join('\n')}`,
+      { script: true, desc: lead?.forms ?? tell('descSources', { city: city2 }, { kind, cite: false }).forms });
+    page('/search/', tv(loc, 'search'), `<h1>${T('search')}</h1>${lookup()}`, { script: true, desc: tell(rel.payments ? 'descSearchPay' : 'descSearchBud', { city: city2, fy }, { kind }).forms });
     write(`${base}/search-index/core.json`, JSON.stringify({ items: core, shards: shards.list.map((s) => ({ ...s, url: `/${city}/search-index/${s.url}` })), ...(rel.payments ? { sets: Object.fromEntries(rel.areaSets.map((s) => [s.id, tv(loc, 'wardMap', { n: s.areaCount })])), ward: template(loc, 'wardIn'), code: template(loc, 'codeN'), noCode: tv(loc, 'noCode'), contractor: tv(loc, 'contractor'), people: shards.names.map((f) => `/${city}/search-index/${f}`) } : {}) }));
-    aboutPages({ ...ctx, cfg, files, method, approval });
+    aboutPages({ ...ctx, cfg, files, method, approval, abs, kind, csvList: () => csvList });
   }
+  return csvList;
 }
 
 // A field with no label of its own yet: "fundName" becomes "Fund name".
 const words = (k) => { const s = k.replace(/([a-z])([A-Z])/g, '$1 $2').toLowerCase(); return s[0].toUpperCase() + s.slice(1); };
 
-function aboutPages({ rel, loc, base, down, raw, T, N, m, D, lab, source, table, page, cfg, files, method, approval }) {
-  const about = (path, key, body) => page(`/about/${path}/`, raw(key), `<nav class="crumb" aria-label="${T('about')}">${['methodology', 'sources', 'corrections'].map((k) => `<a href="${base}/about/${k}/"${k === path ? ' aria-current="page"' : ''}>${T(k)}</a>`).join(' · ')}</nav><h1>${T(key)}</h1>${body}`);
+function aboutPages({ rel, loc, base, down, raw, T, N, m, D, lab, source, table, page, cfg, files, method, approval, tell, abs, kind, csvList }) {
+  const city = named(rel.government.name, loc), descOf = { sources: 'descSources', methodology: 'descMethod', corrections: 'descCorr' };
+  const extra = (path) => (path === 'sources' ? [dataset({ rel, url: abs(`/${rel.government.id}/about/sources/`), abs, files: csvList(), siteName: cfg.siteName, siteUrl: abs('/') })] : []);
+  const about = (path, key, body) => page(`/about/${path}/`, raw(key), `<nav class="crumb" aria-label="${T('about')}">${['methodology', 'sources', 'corrections'].map((k) => `<a href="${base}/about/${k}/"${k === path ? ' aria-current="page"' : ''}>${T(k)}</a>`).join(' · ')}</nav><h1>${T(key)}</h1>${body}`, { desc: tell(descOf[path], { city }, { kind, cite: false }).forms, ld: extra(path) });
   const item = (k, v) => `<dt>${k}</dt><dd>${v}</dd>`;
   about('sources', 'sources', `<p>${T('sourcesIntro')}</p>${rel.sources.map((s) => `<section id="${s.id}"><h2>${source(s.title)}</h2><dl class="facts">
 ${item(T('openLink'), `${s.url ? `<a href="${esc(s.url)}" rel="noopener">${esc(s.url)}</a>` : T('notKnown')}${s.urlNote ? `<br>${source(s.urlNote)}` : ''}`)}${item(T('licence'), `${s.licence ? source(s.licence) : T('notKnown')}${s.licenceNote ? `<br>${source(s.licenceNote)}` : ''}`)}

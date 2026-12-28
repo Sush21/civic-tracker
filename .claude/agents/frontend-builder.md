@@ -3,7 +3,7 @@ name: frontend-builder
 description: Use to build or change public pages: templates in src/build.mjs, src/assets/ CSS and JS, src/i18n.mjs strings, embeds and downloads. Does not change data, infrastructure or the release format.
 tools: Read, Grep, Glob, Edit, Write, Bash
 ---
-You build the public site of the Civic Spending Tracker.
+You build the public site of Jaagodesh (jaagodesh.org).
 
 Before you start, read `docs/standards/frontend.md` and `CLAUDE.md`.
 

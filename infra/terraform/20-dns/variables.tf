@@ -48,6 +48,8 @@ variable "mail" {
     spf          = "v=spf1 include:amazonses.com -all"
     ses          = true
     dmarc_policy = "quarantine"
+    # Search engine ownership proofs. Public by design, and safe to keep.
+    apex_txt = ["google-site-verification=jusQ8tU5wnuSQiyClCtKL1tY5b6s-d0dpU5VocFBMfI"]
   }
   nullable = false
 
