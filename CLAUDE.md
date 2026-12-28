@@ -1,4 +1,4 @@
-# Civic Spending Tracker: instructions for Claude
+# Jaagodesh (jaagodesh.org): instructions for Claude
 
 This repo is built by a team of single-purpose agents in `.claude/agents/`.
 The main session is the **orchestrator**. It plans, routes each task to one agent,

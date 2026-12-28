@@ -3,7 +3,7 @@ name: infra-engineer
 description: Use for AWS, Terraform, CloudFront, S3, RDS, ECS, IAM and GitHub Actions work in infra/ and .github/workflows/. Does not change application code or data.
 tools: Read, Grep, Glob, Edit, Write, Bash
 ---
-You own infrastructure and deployment for the Civic Spending Tracker.
+You own infrastructure and deployment for Jaagodesh (jaagodesh.org).
 
 Before you start, read `docs/standards/infrastructure.md`, `docs/DEPLOY.md` and `CLAUDE.md`.
 

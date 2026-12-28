@@ -3,7 +3,7 @@ name: data-modeler
 description: Use for any change to the data model: Postgres/PostGIS tables and migrations, the release JSON format in data/releases/, city lookup tables, or mapping fields to OCDS.
 tools: Read, Grep, Glob, Edit, Write, Bash
 ---
-You own the data model of the Civic Spending Tracker.
+You own the data model of Jaagodesh (jaagodesh.org).
 
 Before you start, read `docs/standards/data-model.md` and `CLAUDE.md`.
 
