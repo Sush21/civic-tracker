@@ -186,6 +186,6 @@ posts publicly.
 ## Owner decisions (2026-12-27)
 1. Site name: **Jaagodesh**.
 2. AI crawlers: **allowed**.
-3. Instagram: **@lathe_ig** (to be confirmed), with **English-only** captions.
+3. Instagram: **@belathe_ig**, with **English-only** captions.
 4. Analytics: **Google Search Console plus Instagram Insights only.** The CloudFront Free plan has no access logs, so A5's log bucket and weekly report are dropped for now. Upgrading to Pro ($15 a month) adds logs if they are ever needed. No third-party script.
 5. Translations: the site keeps its machine-drafted Kannada and Spanish pages, and social posts are in English.
