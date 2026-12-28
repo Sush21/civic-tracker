@@ -3,6 +3,7 @@
 import { tv } from './i18n.mjs';
 import { count, cut, day, esc, squeeze } from './format.mjs';
 import { tallyOf } from './release-checks.mjs';
+import { payVars } from './seo.mjs';
 
 const PER_PAGE = 100;                                  // works on one category page
 const NAMES_PAGE = 120;                                // payments on one page of names without a code
@@ -41,7 +42,7 @@ function model(rel) {
   return M;
 }
 
-export function paymentPages({ rel, loc, base, down, raw, mix, inLang, T, N, m, D, lab, source, cat, catText, headline, cite, bar, table, notes, crumbs, page, embedCode, core, home, method }) {
+export function paymentPages({ rel, loc, base, down, raw, mix, inLang, T, N, m, D, lab, source, cat, catText, headline, cite, bar, table, notes, crumbs, page, embedCode, core, home, method, tell, cityName }) {
   const M = model(rel), { P } = M, fy = P.period.fiscalYear, cur = P.currency, all = P.totals.overall, n0 = (n) => count(cur, n);
   const mapName = (setId) => raw('wardMap', { n: M.sets.get(setId).areaCount });
   const wardFull = (a) => raw('wardIn', { code: a.code, map: mapName(a.areaSet) });
@@ -63,6 +64,14 @@ export function paymentPages({ rel, loc, base, down, raw, mix, inLang, T, N, m, 
   const bills = P.transactions.map((t) => t.billDate).sort();
 
   const when = (iso) => day(loc, cur, iso);
+  // The answer-first sentence: how many payments, for which year, billed how much, and from which files.
+  // short: the same sentence in fewer words, for a description that would otherwise be too long.
+  const answer = (place, x, rows, docs = docsOf(rows)) => {
+    const vars = x ? payVars(rel, loc, place, x) : { place, fy }, said = tell(x ? 'ansPay' : 'ansPayNone', vars, { kind: 'pay', docs });
+    const short = x ? tell('ansPayShort', vars, { kind: 'pay', docs }).forms : [];
+    return { ...said, short: [said.forms[0], short[0], said.forms[1], short[1]].filter(Boolean) };
+  };
+  const city = { t: cityName, h: lab(rel.government.name) };
 
   // ---- Notes, shown beside the figures they are about
   const X = P.repeatedBillIds;
@@ -112,18 +121,20 @@ export function paymentPages({ rel, loc, base, down, raw, mix, inLang, T, N, m, 
 <section><h2>${T('byMap')}</h2>${table({ caption: T('byMap'), quiet: true, heads: [T('file'), { h: T('paymentsCol'), n: 1 }, ...heads3, T('source')], rows: Object.entries(P.totals.bySource).map(([doc, x]) => [esc(upper(fileName(doc))), n0(x.count), ...three(x), fileCite(doc)]), foot: [[T('allKinds'), n0(all.count), ...three(all), '']] })}</section>
 <section><h2>${T('byBill')}</h2><p>${T('byBillHelp', { fy })}</p>${table({ caption: T('byBill'), quiet: true, note: from(P.transactions), heads: [T('billYear'), { h: T('paymentsCol'), n: 1 }, ...heads3], rows: Object.entries(P.totals.byBillYear).sort().map(([y, x]) => [y, n0(x.count), ...three(x)]), foot: [[T('allKinds'), n0(all.count), ...three(all)]] })}</section>
 <section><h2>${T('downloads')}</h2><p><a href="${down('payments.csv')}">${T('payCsv')}</a> · <a href="${base}/about/sources/#downloads">${T('downloads')}</a></p>${embedCode('/embed/payments/', raw('byCat'))}</section>`);
-  page('/embed/payments/', raw('byCat'), `<h1>${lab(rel.government.name)}: ${T('payTitle', { fy })}</h1>${catTable}<p>${note.proof} ${note.cats} ${note.amounts} ${note.repeat}</p><p><a href="${base}/">${T('backTo')}</a></p>`, { embed: true });
+  page('/embed/payments/', raw('byCat'), `<h1>${lab(rel.government.name)}: ${T('payTitle', { fy })}</h1>${catTable}<p>${note.proof} ${note.cats} ${note.amounts} ${note.repeat}</p><p><a href="${base}/">${T('backTo')}</a></p>`, { embed: true, desc: tell('descEmbedPay', { city, fy }, { kind: 'pay', docs: docsOf(P.transactions) }).forms });
 
   // ---- Wards
   for (const a of rel.areas) {
     const rows = [...(M.byArea.get(a.id) ?? [])].sort((x, y) => byText(x.work, y.work) || byText(x.item, y.item)), sum = P.totals.byArea[a.id];
     const twins = rel.areas.filter((b) => b.code === a.code && b.areaSet !== a.areaSet);
     const cats = Map.groupBy(rows, (t) => itemOf(t).classification.id);
+    const ownDocs = sum ? docsOf(rows) : [...M.docSets].filter(([, set]) => set.has(a.areaSet)).map(([doc]) => doc), said = answer(wardFull(a), sum, rows, ownDocs);
+    const place = { '@context': 'https://schema.org', '@type': 'AdministrativeArea', name: wardFull(a), identifier: a.code, description: said.text, url: '', containedInPlace: { '@type': 'AdministrativeArea', name: rel.government.name.en } };
     const twin = rel.areaSets.length > 1 ? `<p class="cover">${twins.length ? `${T('wardTwin')} ${twins.map(wardLink).join(', ')}` : T('wardTwinNone')}</p>` : '';
-    page(`/ward/${a.id}/`, wardFull(a), `${crumbs(`<a href="${base}/#wards">${T('wards')}</a>`)}<h1>${T('wardIn', { code: a.code, map: mapName(a.areaSet) })}</h1>${twin}
+    page(`/ward/${a.id}/`, raw('placeTitle', { place: wardFull(a), fy }), `${crumbs(`<a href="${base}/#wards">${T('wards')}</a>`)}<h1>${T('wardIn', { code: a.code, map: mapName(a.areaSet) })}</h1><p class="answer">${said.html}</p>${twin}
 ${sum ? `${kpi(sum)}` : `<p>${T('wardEmpty')}</p><p>${[...M.docSets].filter(([, s]) => s.has(a.areaSet)).map(([doc]) => fileCite(doc)).join(' ')}</p>`}${explain(note.wards, note.period, note.proof, note.amounts, repeatHere(rows), note.cats, note.desc)}
 ${cats.size > 1 ? `<h2>${T('wardCats')}</h2>${table({ caption: T('wardCats'), quiet: true, note: from(rows), heads: [T('kind'), { h: T('paymentsCol'), n: 1 }, ...heads3], rows: [...cats].map(([id, r]) => [id, tallyOf(r)]).sort((x, y) => y[1].gross - x[1].gross).map(([id, x]) => [`<a href="${base}/category/${id}/">${cat(id)}</a>`, n0(x.count), ...three(x)]), foot: [[T('totalWard'), n0(sum.count), ...three(sum)]] })}` : ''}
-${sum ? `<h2>${T('wardWorks')}</h2>${payTable(rows, { caption: T('wardWorks'), skip: ['ward'], total: T('totalWard') })}` : ''}`);
+${sum ? `<h2>${T('wardWorks')}</h2>${payTable(rows, { caption: T('wardWorks'), skip: ['ward'], total: T('totalWard') })}` : ''}`, { desc: said.short, ld: [place] });
     core.push([wardFull(a), sum ? raw('payments', { n: n0(sum.count), one: sum.count === 1 }) : raw('wardNone'), `/ward/${a.id}/`, '', a.code]);
   }
 
@@ -137,11 +148,12 @@ ${sum ? `<h2>${T('wardWorks')}</h2>${payTable(rows, { caption: T('wardWorks'), s
     pages.forEach((list, i) => {
       const mixed = docsOf(list.flat()).length > 1;
       const links = pages.map((l, j) => `<li><a href="${base}${url(j)}"${j === i ? ' aria-current="page"' : ''}>${j + 1}<small>${esc(where(l))}</small></a></li>`).join('');
-      const c = rel.categories.list.find((k) => k.id === id), title = `${catText(id)}${i ? ` · ${raw('pageOf', { n: i + 1, total: pages.length })}` : ''}`;
-      page(url(i), title, `${crumbs(`<a href="${base}/#kinds">${T('kind')}</a>`)}<h1>${cat(id)}</h1><p class="cover">${note.cats}</p>${c.note ? `<p>${lab(c.note)}</p>` : ''}
+      const c = rel.categories.list.find((k) => k.id === id), title = `${raw('placeTitle', { place: catText(id), fy })}${i ? ` · ${raw('pageOf', { n: i + 1, total: pages.length })}` : ''}`;
+      const kindName = { t: catText(id), h: cat(id) }, said = i ? ['descCatPage', 'descCatPageShort'].flatMap((k) => tell(k, { place: kindName, n: i + 1, total: pages.length, range: where(list), fy }, { kind: 'pay', docs: docsOf(list.flat()) }).forms) : answer(kindName, x, rows);
+      page(url(i), title, `${crumbs(`<a href="${base}/#kinds">${T('kind')}</a>`)}<h1>${cat(id)}</h1>${i ? '' : `<p class="answer">${said.html}</p>`}<p class="cover">${note.cats}</p>${c.note ? `<p>${lab(c.note)}</p>` : ''}
 ${i ? '' : `${kpi(x)}<p class="key">${from(rows)}</p>${explain(note.period, note.proof, note.amounts, repeatHere(rows, 'noterepeatkind'), note.wards, note.desc)}`}
 <h2 id="works">${T('catWorks')}${pages.length > 1 ? ` <small>${T('pageOf', { n: i + 1, total: pages.length })}</small>` : ''}</h2><p>${T('catSort')}</p>${pager('pagesNav', links)}
-${table({ caption: `${T('catWorks')}: ${cat(id)}`, quiet: true, note: from(list.flat()), heads: [T('work'), T('ward'), { h: T('paymentsCol'), n: 1 }, ...heads3, T('source')], rows: list.map((e) => { const w = M.work.get(e[0].work), i2 = itemOf(e[0]); return [`<a href="${workUrl(w)}">${descText(i2, 140)}</a><small>${esc(w.code)}</small>${i2.classification.lowConfidence ? `<small class="flag">${T('lowConf')}</small>` : ''}`, wardLink(M.areas.get(w.area)), n0(e.length), ...three(tallyOf(e)), e.map((t) => rowRef(t.src, mixed)).join('; ')]; }) })}${pager('pagesNavEnd', links)}`);
+${table({ caption: `${T('catWorks')}: ${cat(id)}`, quiet: true, note: from(list.flat()), heads: [T('work'), T('ward'), { h: T('paymentsCol'), n: 1 }, ...heads3, T('source')], rows: list.map((e) => { const w = M.work.get(e[0].work), i2 = itemOf(e[0]); return [`<a href="${workUrl(w)}">${descText(i2, 140)}</a><small>${esc(w.code)}</small>${i2.classification.lowConfidence ? `<small class="flag">${T('lowConf')}</small>` : ''}`, wardLink(M.areas.get(w.area)), n0(e.length), ...three(tallyOf(e)), e.map((t) => rowRef(t.src, mixed)).join('; ')]; }) })}${pager('pagesNavEnd', links)}`, { desc: i ? said : said.short, up: i ? [[raw('placeTitle', { place: catText(id), fy }), url(0)]] : [] });
     });
     core.push([catText(id), `${raw('kind')} · ${raw('payments', { n: n0(x.count), one: x.count === 1 })}`, `/category/${id}/`, rel.categories.list.find((k) => k.id === id).label.en, '']);
   }
@@ -149,11 +161,12 @@ ${table({ caption: `${T('catWorks')}: ${cat(id)}`, quiet: true, note: from(list.
   // ---- Works: every description and payment under one work code
   for (const w of M.works) {
     const a = M.areas.get(w.area), rows = M.byWork.get(w.id), sum = tallyOf(rows), many = w.items.length > 1;
+    const workDesc = answer(`${raw('workCode', { code: w.code })}, ${wardFull(a)}`, sum, rows).short;
     page(`/work/${w.id}/`, `${raw('workCode', { code: w.code })}: ${cut(squeeze(w.items[0].description), 70)}`, `${crumbs(wardLink(a))}${many ? `<h1>${T('workCode', { code: w.code })}</h1>` : `<h1 class="long">${T('workCode', { code: w.code })}: ${descText(w.items[0], 70)}</h1>`}${many ? `<p>${N('workKinds', w.items.length)}</p>` : ''}
 ${kpi(sum, many ? T('totalHere') : '')}
 ${w.items.map((i, k) => { const own = rows.filter((t) => t.item === i.id); return `<section${many ? ` id="d${k + 1}"` : ''}><h2>${many ? T('workOf', { n: k + 1, total: w.items.length }) : T('descTerm')}</h2><blockquote class="desc">${descText(i)}</blockquote>
 <p>${T('kind')}: <a href="${base}/category/${i.classification.id}/">${cat(i.classification.id)}</a>${i.classification.lowConfidence ? ` <small class="flag">${T('lowConf')}</small>` : ''}</p>${payTable(own, { quiet: false, caption: many ? `${T('paymentsCol')}: ${T('workOf', { n: k + 1, total: w.items.length })}` : T('paymentsCol'), skip: ['ward'], total: T('total'), numbers: true })}</section>`; }).join('')}
-${explain(note.period, note.proof, note.amounts, repeatHere(rows), note.cats, note.wards, note.desc)}<p><a href="${base}/about/corrections/#report">${T('reportError')}</a></p>`);
+${explain(note.period, note.proof, note.amounts, repeatHere(rows), note.cats, note.wards, note.desc)}<p><a href="${base}/about/corrections/#report">${T('reportError')}</a></p>`, { desc: workDesc, up: [[raw('placeTitle', { place: wardFull(a), fy }), `/ward/${a.id}/`]] });
   }
 
   // ---- Contractors: alphabetical, one fixed neutral template
@@ -161,19 +174,21 @@ ${explain(note.period, note.proof, note.amounts, repeatHere(rows), note.cats, no
   page('/contractors/', raw('contractors'), `${crumbs()}<h1>${T('contractors')}</h1><p>${T('contractorsLead')}</p><p class="cover">${T('contractorNote')}</p>
 <h2 id="names">${T('nameOnly')}</h2><p>${T('nameOnlyHelp')}</p><ul class="grid wide">${namePages.map((x) => `<li><a href="${base}${x.path}">${esc(x.letter)}${x.group.length > 1 ? `<small>${mix('nameRange', { a: who(x.list[0]), b: who(x.list.at(-1)) })}</small>` : ''}</a></li>`).join('')}</ul>
 <h2 id="coded">${T('coded')}</h2><p>${T('codedHelp')}</p><nav aria-label="${T('jumpTo')}"><ul class="grid">${letters.map(([l]) => `<li><a href="#${l === '#' ? 'other' : l}">${l}</a></li>`).join('')}</ul></nav>
-${letters.map(([l, list]) => `<h3 id="${l === '#' ? 'other' : l}">${l}</h3><ul class="plain">${list.map((p) => `<li><a href="${partyUrl(p)}">${who(p)}</a> <small>${T('codeN', { code: p.identifier.id })}</small></li>`).join('')}</ul>`).join('')}`);
+${letters.map(([l, list]) => `<h3 id="${l === '#' ? 'other' : l}">${l}</h3><ul class="plain">${list.map((p) => `<li><a href="${partyUrl(p)}">${who(p)}</a> <small>${T('codeN', { code: p.identifier.id })}</small></li>`).join('')}</ul>`).join('')}`, { desc: tell('descContractors', { city, fy, coded: n0(coded.length) }, { kind: 'pay', docs: docsOf(P.transactions) }).forms });
   const related = (p) => { const ids = [...new Set([...p.sameCode, ...p.sameName])]; return ids.length ? `<p>${T('sameOthers')}: ${ids.map((i) => M.parties.get(i)).sort((a, b) => byText(a.name, b.name) || byText(a.id, b.id)).map((o) => `<a href="${partyUrl(o)}">${who(o)}</a> (${o.identifier ? T('codeN', { code: o.identifier.id }) : T('noCode')})`).join(', ')}. ${T('sameHelp')}</p>` : ''; };
   const reply = `<p>${T('rightOfReply')} <a href="${base}/about/corrections/#report">${T('reportError')}</a></p>`;
   for (const p of coded) {
     const rows = M.byPayee.get(p.id);
     page(`/contractor/${p.id}/`, `${p.name} (${raw('codeN', { code: p.identifier.id })})`, `${crumbs(`<a href="${base}/contractors/">${T('contractors')}</a>`)}<h1>${who(p)} <small>${T('codeN', { code: p.identifier.id })}</small></h1><p class="cover">${T('contractorNote')}</p>${p.nameMayBeCutShort ? `<p>${T('cutShort')}</p>` : ''}
-${kpi(tallyOf(rows), T('totalCode'))}<p>${T('codedHelp')}</p>${related(p)}<h2>${T('contractorPays')}</h2>${payTable(rows, { caption: T('contractorPays'), skip: ['payee'], total: T('total') })}${explain(note.period, note.proof, note.amounts, repeatHere(rows), note.cats, note.wards)}${reply}`);
+${kpi(tallyOf(rows), T('totalCode'))}<p>${T('codedHelp')}</p>${related(p)}<h2>${T('contractorPays')}</h2>${payTable(rows, { caption: T('contractorPays'), skip: ['payee'], total: T('total') })}${explain(note.period, note.proof, note.amounts, repeatHere(rows), note.cats, note.wards)}${reply}`,
+      { desc: answer(`${p.name} (${raw('codeN', { code: p.identifier.id })})`, tallyOf(rows), rows).short, up: [[raw('contractors'), '/contractors/']] });
   }
   for (const x of namePages) {
     const nav = (label) => (x.group.length > 1 ? `<nav class="pager" aria-label="${T(label)}"><ol>${x.group.map((y, j) => `<li><a href="${base}${y.path}"${y === x ? ' aria-current="page"' : ''}>${j + 1}<small>${mix('nameRange', { a: who(y.list[0]), b: who(y.list.at(-1)) })}</small></a></li>`).join('')}</ol></nav>` : '');
     const rows = x.list.flatMap((p) => M.byPayee.get(p.id)), where = x.group.length > 1 ? `${x.letter}, ${raw('pageOf', { n: x.group.indexOf(x) + 1, total: x.group.length })}` : x.letter;
     page(x.path, raw('nameOnlyTitle', { a: where }), `${crumbs(`<a href="${base}/contractors/">${T('contractors')}</a>`)}<h1>${T('nameOnlyTitle', { a: where })}</h1><p>${T('nameOnlyHelp')}</p><p class="cover">${T('contractorNote')}</p>${nav('pagesNav')}${explain(note.period, note.proof, note.amounts, repeatHere(rows), note.cats, note.wards)}
-${x.list.map((p) => `<section id="${p.id}"><h2>${who(p)}</h2><p>${T('nameOnlyNote')}${p.nameMayBeCutShort ? ` ${T('cutShort')}` : ''}</p>${related(p)}${payTable(M.byPayee.get(p.id), { caption: mix('namePays', { name: who(p) }), skip: ['payee'] })}</section>`).join('')}${nav('pagesNavEnd')}${reply}`);
+${x.list.map((p) => `<section id="${p.id}"><h2>${who(p)}</h2><p>${T('nameOnlyNote')}${p.nameMayBeCutShort ? ` ${T('cutShort')}` : ''}</p>${related(p)}${payTable(M.byPayee.get(p.id), { caption: mix('namePays', { name: who(p) }), skip: ['payee'] })}</section>`).join('')}${nav('pagesNavEnd')}${reply}`,
+      { desc: ['descNames', 'descNamesShort'].flatMap((k) => tell(k, { title: raw('nameOnlyTitle', { a: where }), fy, a: x.list[0].name, b: x.list.at(-1).name }, { kind: 'pay', docs: docsOf(rows) }).forms), up: [[raw('contractors'), '/contractors/']] });
   }
 
   // ---- Method notes: the same sentences as beside the figures

@@ -1,4 +1,4 @@
-# Civic Spending Tracker
+# Jaagodesh
 
 Follow public money down to your own street, with a source for every number.
 MVP cities: Bengaluru ("What was spent on my road?") and Redwood City

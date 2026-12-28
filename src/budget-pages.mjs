@@ -9,7 +9,7 @@ const ON_YEAR = ['funds-covered', 'lead-figure', 'source-discrepancy', 'missing-
 const ELSEWHERE = ['scope', 'stages', 'adopted-heading', 'capital-projects', 'capital-years', 'capital-districts', 'population'];
 
 export function budgetPages(ctx) {
-  const { rel, loc, base, down, raw, T, m, D, lab, source, cat, catText, bar, table, notes, crumbs, page, embedCode, core, home, method } = ctx;
+  const { rel, loc, base, down, raw, T, m, D, lab, source, cat, catText, bar, table, notes, crumbs, page, embedCode, core, home, method, tell, cityName } = ctx;
   const { at, key, say, none, gap, gapNote, total, whyDiffer, madeBy, note, topics } = figureTools(ctx);
   const B = rel.budget, cats = new Map((rel.categories?.list ?? []).map((c) => [c.id, c])), stages = new Map(B.stages.map((s) => [s.id, s]));
   const stage = (id) => (has(loc, `stage_${id}`) ? T(`stage_${id}`) : lab(stages.get(id).label));
@@ -26,6 +26,9 @@ export function budgetPages(ctx) {
   // A total the release does not have: either the book gives none of its lines, or it prints no total for them.
   const orWhy = (t, tb, y, s, scope) => total(t, B, t ? '' : T(tb.lines.some((l) => l.fiscalYear === y.id && l.amounts[s] !== null && Object.entries(scope).every(([k, v]) => l[k] === v)) ? 'noTotal' : 'noLines'));
   const wholeName = (t) => `${t.fiscalYear}, ${stage(t.stage)}`;
+  // Descriptions: which kinds of figure a page has, in words, from the release.
+  const city = { t: cityName, h: lab(rel.government.name) }, stageWord = (id) => { const s = has(loc, `stage_${id}`) ? raw(`stage_${id}`) : stages.get(id).label[loc] ?? stages.get(id).label.en; return s[0].toLowerCase() + s.slice(1); };
+  const stageList = (ids) => new Intl.ListFormat(loc).format(ids.map(stageWord));
 
   // Tables that cover the same money agree, so each coverage is shown once.
   const coverages = [...Map.groupBy(B.tables, (t) => t.coverage).values()];
@@ -71,8 +74,9 @@ export function budgetPages(ctx) {
   home.push(`<p><a href="${base}/budget/">${T('allYears')}</a> · <a href="${down('budget.csv')}">${T('budCsv')}</a></p>${notes([T('notemissing'), ...proposed, ...apart, ...note('scope', 'funds-covered', 'lead-figure', 'departments', 'categories')])}`);
 
   const every = (opts) => byYear(years, B.stages.map((s) => s.id), opts);
-  page('/budget/', raw('budTitle'), `${crumbs()}<h1>${T('budTitle')}</h1><p>${T('budLead')}</p>${stageHelp}<section><h2>${T('budYears')}</h2>${every({ quiet: coverages.length === 1 })}</section>${origin(years)}${notes([T('notemissing'), ...proposed, ...apart, ...note('stages', ...ON_YEAR), ...renamed(years), ...note(...other)])}${csvLink}${embedCode('/embed/budget/', raw('budYears'))}`);
-  page('/embed/budget/', raw('budYears'), `<h1>${lab(rel.government.name)}: ${T('budTitle')}</h1>${every({ level: 2 })}<p>${[T('notemissing'), ...proposed, ...note('funds-covered')].join(' ')}</p><p><a href="${base}/budget/">${T('backTo')}</a></p>`, { embed: true });
+  page('/budget/', raw('budIndexTitle', { from: years[0].id, to: years.at(-1).id }), `${crumbs()}<h1>${T('budTitle')}</h1><p>${T('budLead')}</p>${stageHelp}<section><h2>${T('budYears')}</h2>${every({ quiet: coverages.length === 1 })}</section>${origin(years)}${notes([T('notemissing'), ...proposed, ...apart, ...note('stages', ...ON_YEAR), ...renamed(years), ...note(...other)])}${csvLink}${embedCode('/embed/budget/', raw('budYears'))}`,
+    { desc: tell('descBudIndex', { city, from: years[0].id, to: years.at(-1).id, stages: stageList(B.stages.map((s) => s.id)) }, { kind: 'bud' }).forms });
+  page('/embed/budget/', raw('budYears'), `<h1>${lab(rel.government.name)}: ${T('budTitle')}</h1>${every({ level: 2 })}<p>${[T('notemissing'), ...proposed, ...note('funds-covered')].join(' ')}</p><p><a href="${base}/budget/">${T('backTo')}</a></p>`, { embed: true, desc: tell('descEmbedBud', { city }, { kind: 'bud' }).forms });
 
   const groupId = (tb, g) => (g.id ? `${tb.id}-${g.id}` : tb.id);
   for (const y of years) {
@@ -102,7 +106,8 @@ export function budgetPages(ctx) {
     page(`/budget/${y.id}/`, raw('budYear', { fy: y.id }), `${crumbs(`<a href="${base}/budget/">${T('budget')}</a>`)}<h1>${T('budYear', { fy: y.id })}</h1><p>${D(y.startDate)} – ${D(y.endDate)}</p>
 <nav class="pager" aria-label="${T('budYearNav')}"><ol>${years.map((x) => `<li><a href="${base}/budget/${x.id}/"${x === y ? ' aria-current="page"' : ''}>${x.id}</a></li>`).join('')}</ol></nav>${y.stages.includes('actual') ? '' : `<p class="cover">${T('planOnly')}</p>`}
 ${stageHelp}${gone.length ? `<h2>${T('goneTitle')}</h2><dl class="facts">${gone.map((s) => `<dt>${stage(s.id)}</dt><dd>${none(reason(y, s.id))}</dd>`).join('')}</dl>` : ''}${tables.length > 1 ? `<p class="cover">${T('notesplit')}</p>` : ''}
-${sections}${origin([y])}${notes([T('notemissing'), ...proposed, ...apart, ...renamed([y]), ...note(...ON_YEAR)])}${csvLink}`);
+${sections}${origin([y])}${notes([T('notemissing'), ...proposed, ...apart, ...renamed([y]), ...note(...ON_YEAR)])}${csvLink}`,
+      { desc: tell('descBudYear', { city, fy: y.id, stages: stageList(shownStages) }, { kind: 'bud' }).forms, up: [[raw('budTitle'), '/budget/']] });
     core.push([raw('budYear', { fy: y.id }), raw('budget'), `/budget/${y.id}/`, '', '']);
   }
   // Search: each department and fund opens the latest year that lists it, at its own table. Services open the latest actual year.

@@ -104,11 +104,13 @@ test('tables: every row has one cell for each column, column names are plain tex
   for (const [, pick, rule] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) if (/\.stack/.test(pick)) assert.doesNotMatch(rule, /display:none|visibility:hidden/, pick);
 });
 
+// Not found and embedded tables are never listed: an embed is a copy of a table on its full page.
+const unlisted = (f) => f === '404.html' || /^([a-z]{2}\/)?[a-z-]+\/embed\//.test(f);
 test('public pages may be indexed, and one setting can take out contractor, name and work pages', () => {
   const named = (f) => /^(kn\/)?testville\/(contractors|contractor|work)\//.test(f), shut = build([paymentsFixture()], { cfg: { ...cfg, indexNamedPages: false } });
   assert.ok(shut.all.filter(named).length >= 10);
-  for (const f of shut.all) assert.equal(/<meta name="robots" content="noindex">/.test(shut.read(f)), named(f), f);
-  for (const f of A.all) assert.ok(!A.read(f).includes('name="robots"'), f);
+  for (const f of shut.all) assert.equal(/<meta name="robots" content="noindex">/.test(shut.read(f)), named(f) || unlisted(f), f);
+  for (const f of A.all) assert.equal(A.read(f).includes('name="robots"'), unlisted(f), f);
   assert.equal(JSON.parse(readFileSync(join(root, 'site.config.json'), 'utf8')).indexNamedPages, true);
 });
 
@@ -350,4 +352,127 @@ test('a place list has no empty cells, and the search hint speaks of districts',
   for (const f of ['sampleton/district/d1', 'sampleton/district/d2', 'sampleton/projects/citywide', 'es/sampleton/projects/citywide']) assert.doesNotMatch(A.read(`${f}/index.html`), /data-l="[^"]*"><\/td>/, f);
   assert.match(text(A.read('sampleton/projects/citywide/index.html')), /No match/); assert.match(text(A.read('sampleton/district/d1/index.html')), /No other district/);
   assert.match(A.read('sampleton/index.html'), /Type a district number, or at least 2 letters/); assert.match(A.read('testville/index.html'), /Type a ward number, or at least 2 letters/);
+});
+
+// ---- Search engines and answer engines
+const un = (s) => s.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+const lds = (h) => [...h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]));
+const canonical = (h) => h.match(/<link rel="canonical" href="([^"]*)">/)?.[1];
+const fileOf = (out, url) => { assert.ok(url.startsWith(`${cfg.baseUrl}/`), url); const p = url.slice(cfg.baseUrl.length + 1); return join(out, p.endsWith('/') || !p ? `${p}index.html` : p); };
+const listable = (b) => b.all.filter((f) => !unlisted(f));
+
+test('every JSON-LD block parses, and its numbers and files match the release', () => {
+  const pay = paymentsFixture(), bud = budgetFixture();
+  for (const f of A.all.filter((x) => x !== '404.html')) {
+    const blocks = lds(A.read(f)), crumbs = blocks.find((b) => b['@type'] === 'BreadcrumbList');
+    assert.ok(crumbs, `${f}: breadcrumbs`); assert.deepEqual(crumbs.itemListElement.map((x) => x.position), crumbs.itemListElement.map((_, i) => i + 1));
+    assert.equal(crumbs.itemListElement.at(-1).item, canonical(A.read(f)), f);
+    for (const x of crumbs.itemListElement) assert.ok(existsSync(fileOf(A.out, x.item)), x.item);
+  }
+  const home = lds(A.read('index.html'))[0]['@graph'];
+  assert.deepEqual(home.map((x) => x['@type']), ['WebSite', 'Organization']); assert.equal(home[1].name, cfg.siteName); assert.equal(home[1].logo, undefined);
+  // A ward: the place, and the same figures as the page, from the release totals.
+  for (const [id, x] of Object.entries(pay.payments.totals.byArea)) {
+    const area = lds(A.read(`testville/ward/${id}/index.html`)).find((b) => b['@type'] === 'AdministrativeArea');
+    assert.equal(area.url, `${cfg.baseUrl}/testville/ward/${id}/`); assert.equal(area.containedInPlace.name, pay.government.name.en);
+    assert.ok(area.description.includes(moneyShort('INR', x.gross, { crore: 'crore', lakh: 'lakh' }) ?? money('INR', x.gross)), id);
+    assert.ok(area.description.includes(`${count('INR', x.count)} payment`) && area.description.includes(pay.release.id), id);
+  }
+  const empty = lds(A.read('testville/ward/a-002/index.html')).find((b) => b['@type'] === 'AdministrativeArea');
+  assert.match(empty.description, /no payments/); assert.doesNotMatch(empty.description, /₹0/);
+  const district = lds(A.read('sampleton/district/d1/index.html')).find((b) => b['@type'] === 'AdministrativeArea');
+  assert.match(district.description, /^District 1: 1 capital project in the lists for 2024-25 to 2025-26 is placed here\./);
+  // The Dataset on each Sources page: release ID, dates, licences, sources and downloads, all from the release.
+  for (const [rel, path] of [[pay, 'testville'], [pay, 'kn/testville'], [bud, 'sampleton']]) {
+    const d = lds(A.read(`${path}/about/sources/index.html`)).find((b) => b['@type'] === 'Dataset');
+    const spans = [...(rel.payments ? [rel.payments.period] : []), ...(rel.budget?.fiscalYears ?? [])];
+    assert.equal(d.identifier, rel.release.id); assert.equal(d.datePublished, rel.release.created); assert.equal(d.url, `${cfg.baseUrl}/${rel.government.id}/about/sources/`);
+    assert.equal(d.temporalCoverage, `${spans.map((p) => p.startDate).sort()[0]}/${spans.map((p) => p.endDate).sort().at(-1)}`);
+    assert.deepEqual(d.isBasedOn, [...new Set(rel.sources.map((x) => x.url))]); assert.equal(d.license, undefined);          // the fixtures have no licence
+    assert.equal(d.creator.name, cfg.siteName); assert.equal(d.spatialCoverage.name, rel.government.name.en);
+    assert.ok(d.distribution.length >= 1);
+    for (const x of d.distribution) { assert.equal(x.encodingFormat, 'text/csv'); assert.ok(existsSync(fileOf(A.out, x.contentUrl)), x.contentUrl); assert.match(x.contentUrl, new RegExp(`/downloads/${rel.release.id}/`)); }
+  }
+  // Text from a source can never end the block early.
+  assert.ok(lds(A.read('testville/contractor/c-code/index.html')).some((b) => JSON.stringify(b).includes('<script>alert(1)')));
+  assert.ok(!A.read('testville/contractor/c-code/index.html').includes('<script>alert'));
+});
+
+test('canonical links are absolute and resolve, and every language links to every other, with English as the default', () => {
+  for (const f of A.all.filter((x) => x !== '404.html')) {
+    const h = A.read(f), url = canonical(h);
+    assert.ok(url, f); assert.equal(join(A.out, f), fileOf(A.out, url));
+    if (f === 'index.html') continue;
+    const alts = Object.fromEntries([...h.matchAll(/<link rel="alternate" hreflang="([^"]+)" href="([^"]+)">/g)].map((m) => [m[1], m[2]]));
+    const city = f.includes('testville') ? ['en', 'kn'] : ['en', 'es'];
+    assert.deepEqual(Object.keys(alts).sort(), [...city, 'x-default'].sort(), f);
+    assert.equal(alts['x-default'], alts.en, f); assert.ok(Object.values(alts).includes(url), `${f} links to itself`);
+    for (const [l, u] of Object.entries(alts)) { assert.ok(existsSync(fileOf(A.out, u)), u); assert.ok(readFileSync(fileOf(A.out, u), 'utf8').includes(`hreflang="${l === 'x-default' ? 'en' : l}" href="${u}"`), `${u} links back`); }
+    assert.match(h, new RegExp(`<html lang="${f.startsWith('kn/') ? 'kn' : f.startsWith('es/') ? 'es' : 'en'}">`));
+  }
+  assert.equal(canonical(A.read('404.html')), undefined); assert.match(A.read('404.html'), /<meta name="robots" content="noindex">/);
+});
+
+test('sitemaps list every listable page and nothing else, with the release date', () => {
+  const index = A.read('sitemap.xml'), maps = [...index.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
+  assert.deepEqual(maps.map((u) => u.slice(cfg.baseUrl.length)).sort(), ['/sitemaps/sampleton-en.xml', '/sitemaps/sampleton-es.xml', '/sitemaps/site.xml', '/sitemaps/testville-en.xml', '/sitemaps/testville-kn.xml']);
+  const urls = [];
+  for (const m of maps) {
+    const x = readFileSync(fileOf(A.out, m), 'utf8'), own = [...x.matchAll(/<url><loc>([^<]+)<\/loc><lastmod>([^<]+)<\/lastmod><\/url>/g)];
+    for (const [, u, date] of own) { urls.push(u); assert.equal(date, '2026-01-01'); }
+    assert.equal(own.length, (x.match(/<url>/g) ?? []).length);
+  }
+  assert.equal(new Set(urls).size, urls.length);
+  assert.deepEqual(urls.map((u) => fileOf(A.out, u)).sort(), listable(A).map((f) => join(A.out, f)).sort());
+});
+
+test('robots.txt, sitemaps, llms.txt and the IndexNow key are in public builds only', () => {
+  const key = 'abcdef0123456789', pub = build([paymentsFixture(), budgetFixture()], { cfg: { ...cfg, indexNowKey: key } });
+  const robots = pub.read('robots.txt');
+  for (const bot of ['*', 'GPTBot', 'ClaudeBot', 'PerplexityBot', 'Google-Extended']) assert.ok(robots.includes(`User-agent: ${bot}\nAllow: /\n`), bot);
+  assert.doesNotMatch(robots, /Disallow/); assert.match(robots, /\nSitemap: https:\/\/example\.org\/sitemap\.xml\n$/);
+  assert.equal(pub.read(`${key}.txt`), key); assert.ok(!existsSync(join(A.out, `${key}.txt`)));
+  const llms = pub.read('llms.txt');
+  for (const id of ['invented-payments', 'invented-budget']) assert.ok(llms.includes(`Release: ${id}, published 2026-01-01`), id);
+  assert.ok(llms.includes('https://example.org/downloads/invented-payments/payments.csv') && llms.includes('https://example.org/testville/about/methodology/'));
+  assert.ok(llms.includes(money('INR', paymentsFixture().payments.totals.overall.gross)) || llms.includes(moneyShort('INR', paymentsFixture().payments.totals.overall.gross, { crore: 'crore', lakh: 'lakh' })));
+  const p = build([paymentsFixture(), budgetFixture()], { cfg: { ...cfg, indexNowKey: key }, drafts: new Map([['invented-payments', 'abc123abc123'], ['invented-budget', 'abc123abc123']]) });
+  for (const f of ['robots.txt', 'sitemap.xml', 'sitemaps', 'llms.txt', `${key}.txt`]) assert.ok(!existsSync(join(p.out, f)), f);
+  for (const f of p.all) assert.match(p.read(f), /<meta name="robots" content="noindex,nofollow">/, f);
+  assert.throws(() => build([paymentsFixture()], { cfg: { ...cfg, indexNowKey: 'bad key/../x' } }), /indexNowKey/);
+  assert.throws(() => build([paymentsFixture()], { cfg: { ...cfg, baseUrl: 'https://example.org/' } }), /baseUrl/);
+  const site = JSON.parse(readFileSync(join(root, 'site.config.json'), 'utf8'));
+  assert.equal(site.siteName, 'Jaagodesh'); assert.match(site.indexNowKey, /^[a-f0-9]{32}$/);
+});
+
+test('descriptions and titles: one per page, unique, from 150 to 160 characters where the sentence allows, and no markup', () => {
+  const seen = new Map(), titles = new Map();
+  for (const b of [A, build([paymentsFixture(), budgetFixture()], { cfg: { ...cfg, siteName: 'Jaagodesh' } })]) for (const f of listable(b)) {
+    const h = b.read(f), raw = h.match(/<meta name="description" content="([^"]*)">/)?.[1], og = h.match(/<meta property="og:description" content="([^"]*)">/)?.[1];
+    assert.ok(raw, `${f}: description`); assert.equal(og, raw, f); assert.doesNotMatch(raw, /[<>]/, f);
+    const d = un(raw), group = `${b.out} ${f.split('/').slice(0, f.match(/^(kn|es)\//) ? 2 : 1).join('/')}`, title = un(h.match(/<title>([^<]*)<\/title>/)[1]);
+    assert.ok(d.length <= 160, `${f}: ${d.length}`); assert.ok(d.length >= 60, `${f}: ${d}`);
+    assert.doesNotMatch(d, /wasted|overspent|\$0\b|₹0\b/i, f);
+    assert.ok(!seen.has(`${group}|${d}`), `${f} has the same description as ${seen.get(`${group}|${d}`)}`); seen.set(`${group}|${d}`, f);
+    assert.ok(!titles.has(`${b.out}|${title}`), `${f} has the same title as ${titles.get(`${b.out}|${title}`)}`); titles.set(`${b.out}|${title}`, f);
+  }
+  assert.match(un(A.read('testville/ward/a-001/index.html').match(/<title>([^<]*)/)[1]), /^Ward 1 \(map with 2 wards\): payments for city works, 2025-26 · Testville \(invented\) · Test site$/);
+});
+
+test('the first paragraph of a city, ward, kind of work, project and district page gives the figure, the period and the source', () => {
+  const plain = (h) => un(h.replace(/<[^>]+>/g, '')), pay = paymentsFixture(), first = (p) => A.read(`${p}/index.html`).match(/<h1[^>]*>.*?<\/h1>(<p[^>]*>.*?<\/p>)/s)[1];
+  const short = (n) => moneyShort('INR', n, { crore: 'crore', lakh: 'lakh' }) ?? money('INR', n);
+  const ward = first('testville/ward/a-001'), x = pay.payments.totals.byArea['a-001'];
+  assert.match(ward, /^<p class="answer">Ward 1 \(map with 2 wards\): /); assert.ok(plain(ward).includes(short(x.gross)) && ward.includes('2025-26'), ward);
+  assert.ok(ward.includes('href="/testville/about/sources/#file-a"') && ward.includes('<code>invented-payments</code>'), ward);
+  const kind = first('testville/category/roads'); assert.ok(plain(kind).includes(short(pay.payments.totals.byCategory.roads.gross)), kind);
+  assert.match(A.read('testville/index.html'), new RegExp(`<h1>[^<]*</h1><p class="answer">Testville \\(invented\\): ${count('INR', pay.payments.totals.overall.count)} payments`));
+  assert.match(first('kn/testville/ward/a-001'), /<p class="answer">.*<span lang="en">Invented body<\/span>/);
+  const project = first('sampleton/project/p1'); assert.match(plain(project), /\$700 recommended for fiscal year 2025-26, and an amount for one more year\. Source: Sampleton \(invented\) budget books, release invented-budget\./);
+  assert.match(plain(first('sampleton/project/p3')), /amount cannot be read/); assert.doesNotMatch(first('sampleton/project/p3'), /\$0\b/);
+  assert.match(plain(first('sampleton/district/d2')), /^District 2: 2 capital projects in the lists for 2024-25 to 2025-26 are placed here\. Source: Sampleton \(invented\) capital project map, release invented-budget\./);
+  assert.match(first('es/sampleton/district/d1'), /<p class="answer">Distrito 1: 1 proyecto de capital/);
+  // The budget city leads with the latest actual spending, the number the release puts first.
+  assert.match(plain(A.read('sampleton/index.html')), /Sampleton \(invented\): \$1,234,567 spent in fiscal year 2023-24 \(operating budget\)/);
+  assert.match(A.read('index.html'), /<li><a href="\/testville\/">Testville \(invented\)<\/a><p>Testville \(invented\): 5 payments for city works in 2025-26, .*?release <code>invented-payments<\/code>\.<\/p>/);
 });
