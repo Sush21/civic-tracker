@@ -73,9 +73,8 @@ tools to quote correctly. The basics are the same as SEO, plus answer-first word
   `20-dns` `apex_txt` (one apply). Submit the sitemaps.
 - **IndexNow ping after each deploy,** so Bing and others pick up new releases within hours. It is one step in the
   deploy job.
-- **Privacy-friendly analytics:** turn on CloudFront standard logging to a private S3 bucket with 30-day expiry, plus
-  a small weekly report of top pages, referrers and countries. This needs no third-party script, so the CSP stays
-  strict and no visitor data leaves AWS.
+- **Analytics:** Google Search Console (searches, impressions, clicks per page) and Instagram Insights. The CloudFront
+  Free plan has no access logs; Pro ($15 a month) adds them if needed later. No third-party script, so the CSP stays strict.
 
 ### A6. Off-site discovery (owner, with drafts from the growth agent)
 - Ask OpenCity (the Bengaluru data source) to link back from the dataset page.
@@ -158,8 +157,8 @@ sequenceDiagram
 ### Cadence and learning loop
 - **Pilot:** 3 posts a week for 4 weeks (12 posts, about 6 per city), alternating "look up your area" posts with one
   finding each.
-- **Each week the agent drafts a short report:** reach, saves, shares, profile visits, link-in-bio clicks (from
-  CloudFront logs on `/?src=ig`), and every DM or comment that asks for something. The owner picks what to build next.
+- **Each week the agent drafts a short report:** reach, saves, shares, profile visits, profile and link-in-bio activity (from
+  Instagram Insights), and every DM or comment that asks for something. The owner picks what to build next.
 - Carousel posts (up to 10 images) work well for "how to read this" explainers. Start with single images, then try
   carousels in week 3.
 
@@ -188,5 +187,5 @@ posts publicly.
 1. Site name: **Jaagodesh**.
 2. AI crawlers: **allowed**.
 3. Instagram: **@lathe_ig** (to be confirmed), with **English-only** captions.
-4. Analytics: **CloudFront standard logs** in a private bucket, with no third-party script.
+4. Analytics: **Google Search Console plus Instagram Insights only.** The CloudFront Free plan has no access logs, so A5's log bucket and weekly report are dropped for now. Upgrading to Pro ($15 a month) adds logs if they are ever needed. No third-party script.
 5. Translations: the site keeps its machine-drafted Kannada and Spanish pages, and social posts are in English.
