@@ -17,6 +17,7 @@ created in the console; `infra/terraform/` takes them over without replacing the
 | `30-site` | The existing bucket, CloudFront distribution and function; later headers and domain | S3, CloudFront, WAF read, Route 53 |
 | `40-github-oidc` | The role GitHub uses to deploy | **IAM administrator** |
 | `50-email` | Forwards mail for contact@jaagodesh.org to the owner's mailbox | **IAM administrator** |
+| `60-feedback` | Feedback API at `/api/feedback`: function, tables, secrets, HTTP API | **IAM administrator** |
 
 **How every step works.** `terraform apply` first shows a plan and waits. Compare its last
 line ("Plan: ...") with the numbers below. Type `yes` only if they match; anything else
@@ -448,6 +449,199 @@ round would leave pages on the bare domain naming a www address that still redir
 `https://www.jaagodesh.org/` added and the sitemap resubmitted.
 
 **Undo:** revert the commit, apply, and redeploy. The redirect is cached for an hour (`max-age=3600`).
+
+### Turn on feedback (after step 3c and "Turn on email")
+
+**What it does:** visitors can send a short message from any page, with or without JavaScript. The form posts
+to `/api/feedback` on the same host (www.jaagodesh.org). CloudFront sends that path, uncached, to a small function in Mumbai
+(`ap-south-1`). The function checks every field, allows 5 messages per 10 minutes from each visitor (an IPv6
+visitor counts by their /64 block), saves the message in DynamoDB for 2 years, and emails it to the owner from
+`contact@jaagodesh.org`. If the visitor gave an
+email address, pressing Reply answers them. Nothing from feedback is published automatically. The design is in
+[ARCHITECTURE.md](ARCHITECTURE.md) section 8, and the contract in `docs/plans/feedback-round-1.md`.
+
+**Daily limits for all visitors together** (UTC day, variables in `60-feedback/variables.tf`): above
+`notify_daily_limit` (50) messages are still saved, but one "notifications paused for today" email replaces the
+rest until 00:00 UTC. Above `daily_limit` (500) the form answers "try again later" and nothing is saved. Both
+protect the owner's mailbox, the SES sending quota that forwarded mail also uses, and the cost. An alarm emails
+`alert_email` when either is reached, and when many requests try to skip CloudFront.
+
+The function never logs the message, the email address, the page or the visitor's IP address. For the rate
+limit it keeps only a salted hash of the IP, until DynamoDB expires it, usually within a few days. Requests sent straight to the API's own
+`execute-api` address, skipping CloudFront, are refused: CloudFront adds a secret header that only it knows.
+Only pages on `https://jaagodesh.org` and `https://www.jaagodesh.org` may post. That list is the one setting
+`allowed_origins` in `60-feedback/variables.tf`; change it there and apply `60-feedback` to add or drop a host.
+
+**Before you start:** "Turn on email" step 5 passed, step 3c is done, and the deployed site has the form and the
+`/feedback/thanks/` and `/feedback/error/` pages. Otherwise a visitor without JavaScript lands on a missing page.
+
+**Data residency.** Messages are stored only in `ap-south-1`. The notification copy goes to the owner's mailbox,
+outside `ap-south-1`, as with forwarded mail. **The owner must decide** whether the exception to INF-9 accepted
+on 2026-12-26 for mail also covers feedback notifications. If not, do not apply this stack yet.
+
+**Cost:** about $0 at the expected volume. Every part is billed per request or per GB stored (DynamoDB on demand,
+the HTTP API, Lambda, CloudWatch Logs); none has a monthly minimum. Point-in-time recovery, on the feedback table
+only, is billed per GB of table, which here is a few MB. The three alarms are billed per alarm per month, and SNS
+email per message; check the CloudWatch pricing page before applying. The daily limits cap the per-request costs,
+and the budget alert from step 0 covers the rest.
+
+**WAF rate limit: not relied on.** A rate-based rule on `/api/*` in the distribution's WAF would add a limit at
+the edge. The web ACL was created by the CloudFront console for the Free plan and is not managed in Terraform. It
+is not confirmed here whether the Free plan lets you add a custom rate-based rule, so the design does not depend
+on one. To find out, open CloudFront → the distribution → Security, or the plan's feature table in the
+CloudFront documentation. Any rule added there must be added by hand and noted here.
+
+**1. Create the API.** Use a terminal set up as in "Set up", then type the mailbox address used for email, and
+the alert address used in step 0:
+
+    printf 'Forward to: '; read -r TF_VAR_forward_to; export TF_VAR_forward_to
+
+    printf 'Alert email: '; read -r TF_VAR_alert_email; export TF_VAR_alert_email
+
+Check the account's Lambda concurrency. The function reserves 5 parallel copies, and AWS requires at least 10 to stay
+unreserved, so the account limit must be at least 15:
+
+    aws lambda get-account-settings --region ap-south-1 --query 'AccountLimit.[ConcurrentExecutions,UnreservedConcurrentExecutions]' --output text
+
+**Expect:** two numbers, the second at least 15. New accounts often show `10 10`. Then either request a higher
+limit (Service Quotas → AWS Lambda → Concurrent executions; free) and wait for it,
+or, until it is raised, change the default of `reserved_concurrency` in `60-feedback/variables.tf` to `-1` (no
+reservation; the daily limits and the API throttle still apply) and set it back to `5` afterwards.
+
+Switch to the administrator login, as in step 4.2. Replace the profile name:
+
+    export AWS_PROFILE=your-admin-profile
+    ../check-identity.sh
+
+**Expect:** `OK: right account, not root`, with the administrator's name. Then:
+
+    terraform -chdir=60-feedback init && terraform -chdir=60-feedback apply
+
+**Expect:** `23 to add, 0 to change, 0 to destroy`. Both addresses show as `(sensitive value)`, and the two
+SSM SecureStrings show no value at all. **Stop if** the address appears anywhere, if the numbers differ, or if it
+says the configuration set `civic-tracker-forward` was not found ("Turn on email" is not done).
+Close this terminal afterwards, so later steps do not run as administrator.
+
+AWS emails the alert address "AWS Notification - Subscription Confirmation". **Click the link**, or the alarms
+reach nobody. Check (as the everyday login): the command below must not print `PendingConfirmation`:
+
+    aws sns list-subscriptions --region ap-south-1 --query "Subscriptions[?contains(TopicArn,'civic-tracker-feedback-alarms')].SubscriptionArn" --output text
+
+**2. Check that the API refuses direct requests.** In a new terminal set up as in "Set up" (the everyday login):
+
+    curl -s -o /dev/null -w '%{http_code}\n' -X POST "https://$(terraform -chdir=60-feedback output -raw api_domain)/api/feedback"
+
+**Expect:** `403`. **Stop if** it is anything else, and ask for a review.
+
+**3. Route `/api/*` to it.** In `30-site/variables.tf`, change the default of `enable_feedback_api` to `true`. The
+everyday login must be able to read the two parameters 30-site uses, and no others (not the IP salt). If it lacks
+the right, an administrator adds this inline policy to it, with the account number filled in:
+
+    {"Version": "2012-10-17", "Statement": [{"Effect": "Allow", "Action": "ssm:GetParameter", "Resource": [
+      "arn:aws:ssm:ap-south-1:ACCOUNT-ID:parameter/civic-tracker/feedback/api-domain",
+      "arn:aws:ssm:ap-south-1:ACCOUNT-ID:parameter/civic-tracker/feedback/origin-secret"]}]}
+
+The origin secret uses the AWS managed key `aws/ssm`, whose key policy already allows decrypting through SSM.
+Then:
+
+    terraform -chdir=30-site apply
+
+**Expect:** `1 to add, 1 to change, 0 to destroy`: the origin request policy `civic-tracker-api`, and the
+distribution gaining one origin and one `/api/*` behaviour. The secret header shows as `(sensitive value)`.
+**Stop if** the plan changes the `*` behaviour, the S3 origin or anything else. **Stop if** AWS refuses the
+origin request policy or the behaviour because of the Free plan: set the default back to `false`, apply, and ask
+for a review. Do not move the distribution to a paid plan to fix it without deciding that first.
+It can take several minutes. Commit the change.
+
+**4. Test.** A message with no email address, as a script would send it:
+
+    curl -s -X POST https://www.jaagodesh.org/api/feedback -H 'Origin: https://www.jaagodesh.org' -H 'Accept: application/json' --data-urlencode 'page=/' --data-urlencode 'kind=other' --data-urlencode 'message=Deployment test, please ignore' --data-urlencode 'lang=en' --data-urlencode 'website='; echo
+
+**Expect:** `{"ok":true}`, and within a few minutes an email "Jaagodesh feedback: other (en)" in the owner's
+mailbox. Run it again with `Origin: https://www.jaagodesh.org` (expect `{"ok":true}` again), then without the
+`Origin` header. **Expect:** `{"ok":false,"error":"origin"}`.
+Finally, open a page on the site, send the form without an email address, and check that the thank-you page
+appears.
+
+**5. Check that visitors can't choose their own rate-limit key.** CloudFront must overwrite any
+`CloudFront-Viewer-Address` a visitor sends. Wait 10 minutes after step 4, then send six posts, each claiming a
+different address:
+
+    for i in 1 2 3 4 5 6; do curl -s -X POST https://www.jaagodesh.org/api/feedback -H 'Origin: https://www.jaagodesh.org' -H 'Accept: application/json' -H "CloudFront-Viewer-Address: 198.51.100.$i:443" --data-urlencode 'page=/' --data-urlencode 'kind=other' --data-urlencode "message=Rate limit test $i, please ignore" --data-urlencode 'lang=en' --data-urlencode 'website='; echo; done
+
+**Expect:** `{"ok":true}` five times, then `{"ok":false,"error":"rate-limited"}`. **Stop if** the sixth is accepted:
+the header is not being overwritten, and the per-visitor limit can be bypassed. Turn the API off (Undo step 1)
+and ask for a review. Five test emails arrive; delete them and the five items.
+
+If something fails:
+
+    aws logs tail /aws/lambda/civic-tracker-feedback --region ap-south-1 --since 30m
+
+The log shows only outcomes (`stored`, `rejected` with a reason, `limited`, `capped`, `trap`, `forbidden`,
+`warning`, `failed`), never message text, addresses or IPs. `warning` with `no-viewer-address` means CloudFront
+did not send the visitor's address, so everyone shares one rate-limit count: check the origin request policy
+`civic-tracker-api` in 30-site. `forbidden` after step 3 means the CloudFront header and the stored
+secret differ: apply `30-site` again. `stored` with `"notified":false` means the message is saved but the email
+failed: see "If forwarding stops later" under "Turn on email".
+
+**Reading feedback.** The email is the everyday copy. Every message is also in the table, as the everyday login:
+
+    aws dynamodb scan --region ap-south-1 --table-name civic-tracker-feedback --query 'Items[].[receivedAt.S,kind.S,page.S,message.S]' --output text
+
+Messages can hold personal data. Don't paste them into issues or pull requests. To delete one at someone's
+request, by its ID from the email:
+
+    aws dynamodb delete-item --region ap-south-1 --table-name civic-tracker-feedback --key '{"id":{"S":"PUT-THE-ID-HERE"}}'
+
+**Finding everything one person sent**, for example when they ask for it to be deleted. Replace the address,
+typed exactly as they gave it (the match is exact, including upper and lower case):
+
+    aws dynamodb scan --region ap-south-1 --table-name civic-tracker-feedback --filter-expression 'email = :e' --expression-attribute-values '{":e":{"S":"person@example.org"}}' --query 'Items[].[id.S,receivedAt.S]' --output text
+
+Delete each ID it prints with the `delete-item` command above, then run the scan again. **Expect:** no output.
+Messages sent without an email address can't be found this way; ask the person for the page and date.
+
+Point-in-time recovery keeps deleted items restorable for up to 35 days, after which they are gone. **The
+mailbox copies are outside the table**, so the table's 2-year expiry doesn't remove them: delete the matching
+notification emails in the owner's mailbox too, and in its trash.
+
+**Alarms.** Three alarms email the alert address:
+
+- `civic-tracker-feedback-notifications-paused`: today passed `notify_daily_limit`. Read the rest in the table.
+- `civic-tracker-feedback-daily-cap-reached`: today passed `daily_limit`; visitors see the error page until 00:00 UTC.
+- `civic-tracker-feedback-direct-requests`: many requests skipped CloudFront (`forbidden` in the log). They are
+  refused, but they use up the API's throttle, so real visitors may get errors. If it continues, change the
+  secrets (below) and ask for a review.
+
+For a flood, look at the `kind` and `lang` in the log to see whether it is one sender, and lower the limits in a
+reviewed commit if needed.
+
+**Change the secrets** (the IP salt and the CloudFront header), for example after a leak: raise the default of
+`secrets_version` in `60-feedback/variables.tf` by one, apply `60-feedback` as administrator (expect
+`0 to add, 3 to change, 0 to destroy`), then straight away apply `30-site` as the everyday login (expect
+`0 to add, 1 to change, 0 to destroy`). Between the two applies the form answers with the error page.
+
+**What needs IAM.** One role, `civic-tracker-feedback`, with one inline policy. It may add items to the feedback
+table (not read, change or delete them), update counts in the limits table, read its two SSM parameters, write
+its own logs, and send email only from `contact@jaagodesh.org` to the confirmed mailbox, through the
+configuration set from `50-email`. Creating or changing the function also passes that role to Lambda
+(`iam:PassRole`). As with `50-email`, plan and apply the whole stack as administrator. The SNS topic, its
+subscription, the log filters and the alarms need no IAM.
+
+**Undo**, in this order:
+
+1. As the everyday login: set `enable_feedback_api` back to `false` and apply `30-site`. Expect
+   `0 to add, 1 to change, 1 to destroy`. The form now shows the error page, so remove it from the site too.
+2. If the messages should be kept, export them first with the `scan` command above (without `--query`), into a
+   file outside the repo.
+3. The feedback table is protected from deletion. As administrator, turn that off, then destroy the stack:
+
+       aws dynamodb update-table --region ap-south-1 --table-name civic-tracker-feedback --no-deletion-protection-enabled
+
+       terraform -chdir=60-feedback destroy
+
+   Expect `23 to destroy`. This deletes every stored message, the two secrets, the logs and the alarms.
+   The notification emails in the mailbox stay: delete them by hand if they are no longer needed.
 
 ### 4. Deploying from GitHub
 

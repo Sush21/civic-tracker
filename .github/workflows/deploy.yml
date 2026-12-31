@@ -20,6 +20,7 @@ jobs:
       - run: node --test scripts/extract/test/work-orders.test.mjs
       - run: node --test scripts/connectors/test/connectors.test.mjs
       - run: node --test infra/email-forwarder/test/forwarder.test.mjs
+      - run: node --test infra/feedback-api/test/feedback.test.mjs
       # The deploy job publishes exactly these files, not a second build.
       - if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

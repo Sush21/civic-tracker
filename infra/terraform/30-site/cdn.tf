@@ -3,7 +3,10 @@
 # The distribution is on CloudFront's Free flat-rate plan, which constrains this file:
 #  - the WAF web ACL must stay attached;
 #  - custom response headers policies and custom cache policies are not allowed;
-#  - at most five cache behaviours.
+#  - at most five cache behaviours (three with /api/*).
+# The /api/* behaviour uses the managed CachingDisabled policy and a custom origin
+# request policy (api.tf). The plan's feature table does not list origin request
+# policies as excluded; if AWS refuses one, see "Turn on feedback" in docs/DEPLOY.md.
 
 # Created by the CloudFront console. Looked up, not managed here.
 data "aws_wafv2_web_acl" "site" {
@@ -61,6 +64,29 @@ resource "aws_cloudfront_distribution" "site" {
     origin_access_control_id = aws_cloudfront_origin_access_control.site.id
   }
 
+  # The feedback API (api.tf, 60-feedback). The header proves a request came through
+  # CloudFront; the function refuses any request without it.
+  dynamic "origin" {
+    for_each = var.enable_feedback_api ? [1] : []
+
+    content {
+      origin_id   = local.api_origin_id
+      domain_name = data.aws_ssm_parameter.api_domain[0].value
+
+      custom_origin_config {
+        http_port              = 80
+        https_port             = 443
+        origin_protocol_policy = "https-only"
+        origin_ssl_protocols   = ["TLSv1.2"]
+      }
+
+      custom_header {
+        name  = "x-origin-verify"
+        value = data.aws_ssm_parameter.api_origin_secret[0].value
+      }
+    }
+  }
+
   # Never used: the "*" behaviour below matches every path first. The console put the
   # function there, not here. Both are kept as found.
   default_cache_behavior {
@@ -70,6 +96,33 @@ resource "aws_cloudfront_distribution" "site" {
     cached_methods         = ["GET", "HEAD"]
     compress               = true
     cache_policy_id        = data.aws_cloudfront_cache_policy.optimized.id
+  }
+
+  # Must come before "*", which matches every path. Never cached. No viewer-request
+  # function: it would rewrite /api/feedback to /api/feedback/index.html. The
+  # security-headers function still runs on the replies.
+  dynamic "ordered_cache_behavior" {
+    for_each = var.enable_feedback_api ? [1] : []
+
+    content {
+      path_pattern             = "/api/*"
+      target_origin_id         = local.api_origin_id
+      viewer_protocol_policy   = "https-only"
+      allowed_methods          = ["GET", "HEAD", "OPTIONS", "PUT", "POST", "PATCH", "DELETE"]
+      cached_methods           = ["GET", "HEAD"]
+      compress                 = false
+      cache_policy_id          = data.aws_cloudfront_cache_policy.disabled.id
+      origin_request_policy_id = aws_cloudfront_origin_request_policy.api[0].id
+
+      dynamic "function_association" {
+        for_each = aws_cloudfront_function.viewer_response
+
+        content {
+          event_type   = "viewer-response"
+          function_arn = function_association.value.arn
+        }
+      }
+    }
   }
 
   ordered_cache_behavior {
