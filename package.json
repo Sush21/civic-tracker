@@ -2,6 +2,7 @@
   "name": "civic-spending-tracker",
   "version": "0.1.0",
   "private": true,
+  "license": "MIT",
   "type": "module",
   "description": "Release-driven static site for tracking local government spending (Bengaluru + Redwood City MVP).",
   "scripts": {
