@@ -37,7 +37,7 @@ variable "domain_name" {
 variable "enable_feedback_api" {
   description = "Send /api/* to the feedback API from 60-feedback. Apply 60-feedback first: this reads its SSM parameters."
   type        = bool
-  default     = false
+  default     = true
 
   validation {
     condition     = !var.enable_feedback_api || var.enable_custom_domain

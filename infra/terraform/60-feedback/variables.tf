@@ -91,7 +91,7 @@ variable "daily_limit" {
 variable "reserved_concurrency" {
   description = "Most copies of the function running at once. -1 for no reservation, if the account's concurrency limit is too low (see DEPLOY.md)."
   type        = number
-  default     = 5
+  default     = -1
 
   validation {
     condition     = var.reserved_concurrency == -1 || (var.reserved_concurrency >= 1 && floor(var.reserved_concurrency) == var.reserved_concurrency)

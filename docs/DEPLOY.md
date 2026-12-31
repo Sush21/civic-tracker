@@ -498,15 +498,13 @@ the alert address used in step 0:
 
     printf 'Alert email: '; read -r TF_VAR_alert_email; export TF_VAR_alert_email
 
-Check the account's Lambda concurrency. The function reserves 5 parallel copies, and AWS requires at least 10 to stay
-unreserved, so the account limit must be at least 15:
+`reserved_concurrency` defaults to `-1` (no reservation), because this account's Lambda concurrency limit is 10 and
+AWS requires at least 10 to stay unreserved. The API throttle (2 a second, bursts of 10) and the daily limits still
+cap the function. **Open item:** request a higher limit (Service Quotas → AWS Lambda → Concurrent executions; free).
+Once this shows a first number of at least 15, set `reserved_concurrency = 5` in `60-feedback/variables.tf` and
+apply, so a flood can't take the concurrency the mail forwarder shares:
 
     aws lambda get-account-settings --region ap-south-1 --query 'AccountLimit.[ConcurrentExecutions,UnreservedConcurrentExecutions]' --output text
-
-**Expect:** two numbers, the second at least 15. New accounts often show `10 10`. Then either request a higher
-limit (Service Quotas → AWS Lambda → Concurrent executions; free) and wait for it,
-or, until it is raised, change the default of `reserved_concurrency` in `60-feedback/variables.tf` to `-1` (no
-reservation; the daily limits and the API throttle still apply) and set it back to `5` afterwards.
 
 Switch to the administrator login, as in step 4.2. Replace the profile name:
 
@@ -533,8 +531,8 @@ reach nobody. Check (as the everyday login): the command below must not print `P
 
 **Expect:** `403`. **Stop if** it is anything else, and ask for a review.
 
-**3. Route `/api/*` to it.** In `30-site/variables.tf`, change the default of `enable_feedback_api` to `true`. The
-everyday login must be able to read the two parameters 30-site uses, and no others (not the IP salt). If it lacks
+**3. Route `/api/*` to it.** `enable_feedback_api` in `30-site/variables.tf` defaults to `true` (it was turned on on
+31 December 2026; to rebuild from scratch, apply 60-feedback before 30-site). The everyday login must be able to read the two parameters 30-site uses, and no others (not the IP salt). If it lacks
 the right, an administrator adds this inline policy to it, with the account number filled in:
 
     {"Version": "2012-10-17", "Statement": [{"Effect": "Allow", "Action": "ssm:GetParameter", "Resource": [
@@ -546,8 +544,10 @@ Then:
 
     terraform -chdir=30-site apply
 
-**Expect:** `1 to add, 1 to change, 0 to destroy`: the origin request policy `civic-tracker-api`, and the
-distribution gaining one origin and one `/api/*` behaviour. The secret header shows as `(sensitive value)`.
+**Expect:** `0 to add, 1 to change, 0 to destroy`: the distribution gaining one origin and one `/api/*`
+behaviour, which uses AWS's managed `Managed-AllViewerExceptHostHeader` policy (the Free plan allows no custom
+origin request policy). If an earlier attempt created `civic-tracker-api`, the plan also destroys it: that is
+expected. The secret header shows as `(sensitive value)`.
 **Stop if** the plan changes the `*` behaviour, the S3 origin or anything else. **Stop if** AWS refuses the
 origin request policy or the behaviour because of the Free plan: set the default back to `false`, apply, and ask
 for a review. Do not move the distribution to a paid plan to fix it without deciding that first.
@@ -579,8 +579,8 @@ If something fails:
 
 The log shows only outcomes (`stored`, `rejected` with a reason, `limited`, `capped`, `trap`, `forbidden`,
 `warning`, `failed`), never message text, addresses or IPs. `warning` with `no-viewer-address` means CloudFront
-did not send the visitor's address, so everyone shares one rate-limit count: check the origin request policy
-`civic-tracker-api` in 30-site. `forbidden` after step 3 means the CloudFront header and the stored
+did not send the visitor's address, so everyone shares one rate-limit count: check that the `/api/*` behaviour in
+30-site still uses `Managed-AllViewerExceptHostHeader`. `forbidden` after step 3 means the CloudFront header and the stored
 secret differ: apply `30-site` again. `stored` with `"notified":false` means the message is saved but the email
 failed: see "If forwarding stops later" under "Turn on email".
 
@@ -631,7 +631,7 @@ subscription, the log filters and the alarms need no IAM.
 **Undo**, in this order:
 
 1. As the everyday login: set `enable_feedback_api` back to `false` and apply `30-site`. Expect
-   `0 to add, 1 to change, 1 to destroy`. The form now shows the error page, so remove it from the site too.
+   `0 to add, 1 to change, 0 to destroy`. The form now shows the error page, so remove it from the site too.
 2. If the messages should be kept, export them first with the `scan` command above (without `--query`), into a
    file outside the repo.
 3. The feedback table is protected from deletion. As administrator, turn that off, then destroy the stack:

@@ -195,7 +195,8 @@ resource "aws_lambda_function" "feedback" {
   timeout          = 10
 
   # A ceiling on parallel copies, so a flood cannot use the account's whole concurrency
-  # (shared with the mail forwarder). -1 means no reservation; see DEPLOY.md.
+  # (shared with the mail forwarder). -1 (the current default, while the account limit is 10)
+  # means no ceiling; the API stage throttle limits it instead. See DEPLOY.md.
   reserved_concurrent_executions = var.reserved_concurrency
 
   logging_config {
