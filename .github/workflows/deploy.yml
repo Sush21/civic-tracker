@@ -60,7 +60,7 @@ jobs:
     timeout-minutes: 3
     permissions: {}
     env:
-      INDEXNOW_HOST: jaagodesh.org
+      INDEXNOW_HOST: www.jaagodesh.org
       INDEXNOW_KEY: d77ba2dcbae6d8844a852619b7377579 # public by design; served as /<key>.txt
       INDEXNOW_ENDPOINT: https://api.indexnow.org/indexnow
     steps:
