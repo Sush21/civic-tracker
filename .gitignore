@@ -16,6 +16,7 @@ __pycache__/
 !/data/raw/
 /data/raw/*
 !/data/raw/manifest.json
+!/data/raw/manifest.*.json
 !/data/release-approvals.json
 !/data/release-lock.json
 !/data/releases/

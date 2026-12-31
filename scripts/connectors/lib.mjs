@@ -1,16 +1,24 @@
 // Shared fetch + archive helper for every source connector (ingestion.md ING-1..ING-10).
 // Writes raw bytes to data/raw/<source-id>/<sha256-prefix>/<file> before anything parses them,
-// and records provenance in data/raw/manifest.json, the only file there that is committed.
+// and records provenance in a manifest: data/raw/manifest.json, or data/raw/manifest.<city>.json when the
+// source sets `city`. The manifests are the only files there that are committed.
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '../..');
-const manifestPath = join(root, 'data/raw/manifest.json');
-const AGENT = 'CivicSpendingTracker';
-// ING-8: set CONNECTOR_CONTACT to the project's public contact address once one is chosen.
-const USER_AGENT = `${AGENT}/0.1${process.env.CONNECTOR_CONTACT ? ` (+${process.env.CONNECTOR_CONTACT})` : ''}`;
+// One manifest per city, so adding a city never changes the inputs of a release already published from another.
+// No city (Bengaluru, Redwood City) keeps the original data/raw/manifest.json.
+export function manifestFile(city = null) {
+  if (city == null) return 'data/raw/manifest.json';
+  if (typeof city !== 'string' || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(city)) throw new Error(`invalid city key ${JSON.stringify(city)}`);
+  return `data/raw/manifest.${city}.json`;
+}
+const AGENT = 'Jaagodesh';
+// ING-8: the User-Agent names the project and its public contact (approved by the owner). CONNECTOR_CONTACT overrides it.
+const CONTACT = 'https://www.jaagodesh.org; contact@jaagodesh.org';
+export const USER_AGENT = `${AGENT}/0.1 (+${process.env.CONNECTOR_CONTACT?.trim() || CONTACT})`;
 const MIN_DELAY_MS = 1500;
 const TIMEOUT_MS = 480_000; // budget books run to tens of megabytes
 const MAX_ROBOTS_BYTES = 512 * 1024; // RFC 9309 asks crawlers to read at least 500 KiB
@@ -184,23 +192,33 @@ export const checks = {
 
 // ---- Archive ----------------------------------------------------------------------
 
-const readManifest = () => (existsSync(manifestPath) ? JSON.parse(readFileSync(manifestPath, 'utf8')) : { version: 1, entries: [] });
-const writeManifest = (manifest) => {
-  writeFileSync(`${manifestPath}.tmp`, `${JSON.stringify(manifest, null, 2)}\n`);
-  renameSync(`${manifestPath}.tmp`, manifestPath);
+const readManifest = (city) => { const file = join(root, manifestFile(city)); return existsSync(file) ? JSON.parse(readFileSync(file, 'utf8')) : { version: 1, entries: [] }; };
+const writeManifest = (city, manifest) => {
+  const file = join(root, manifestFile(city));
+  writeFileSync(`${file}.tmp`, `${JSON.stringify(manifest, null, 2)}\n`);
+  renameSync(`${file}.tmp`, file);
 };
 
 /**
  * Archive one raw file. No-op when the same content is already held (ING-4).
  * `stable(bytes)` returns the content with per-request noise (timings, view counts) removed;
  * it only decides whether the file changed. The stored bytes and `sha256` are always the raw ones.
+ * `source.city` picks the manifest (see manifestFile); a source shared by several cities is configured once per city.
  */
+/** A stored file name must be a plain name: no folders, no `..`, no control characters (defence in depth). */
+export function assertFilename(filename) {
+  const bad = typeof filename !== 'string' || !filename || filename === '.' || filename !== basename(filename)
+    || filename.includes('/') || filename.includes('\\') || filename.includes('..') || /[\u0000-\u001f\u007f]/.test(filename);
+  if (bad) throw new Error(`refusing file name ${JSON.stringify(filename)}`);
+}
+
 export function archive(source, { resource, title, url, bytes, filename, contentType, check, stable, partition = null, request = null, finalUrl = null, lastModified = null, origin = 'fetched', fetchedAt = new Date().toISOString(), extra = {} }) {
+  assertFilename(filename);
   if (!bytes?.length) throw new Error(`${resource}: empty file`);
   const passed = [].concat(check).map((c) => c(bytes));
   const hash = sha256(bytes);
   const contentKey = stable ? sha256(stable(bytes)) : hash;
-  const manifest = readManifest();
+  const manifest = readManifest(source.city);
   const held = manifest.entries.filter((e) => e.source === source.id && e.resource === resource && e.partition === partition).at(-1);
   if (held?.contentKey === contentKey) {
     const file = join(root, held.path);
@@ -219,7 +237,7 @@ export function archive(source, { resource, title, url, bytes, filename, content
   if (held?.contentKey === contentKey) { console.log(`restored   ${path}`); return held; }
   const entry = { asset: `raw/${source.id}`, source: source.id, resource, partition, title, origin, url, ...(finalUrl && finalUrl !== url && { finalUrl: recordedUrl(finalUrl, url) }), ...(request && { request }), fetchedAt, lastModified, sha256: hash, contentKey, bytes: bytes.length, contentType, path, licence: source.licence, attribution: source.attribution, checks: passed, ...extra };
   manifest.entries.push(entry);
-  writeManifest(manifest);
+  writeManifest(source.city, manifest);
   console.log(`archived   ${path} (${bytes.length} bytes)`);
   return entry;
 }
@@ -228,15 +246,15 @@ export function archive(source, { resource, title, url, bytes, filename, content
  * Correct provenance on a manually supplied entry. The file, its hash and its fetch time never change.
  * Fetched entries are refused: their URL records the request that was really made.
  */
-export function correctEntry(entry, patch) {
+export function correctEntry(entry, patch, { city = null } = {}) {
   const fields = Object.keys(patch).filter((k) => patch[k] !== undefined && patch[k] !== entry[k]);
   if (!fields.length) return entry;
   if (!entry.origin.startsWith('manually supplied')) throw new Error(`${entry.source}/${entry.resource} was fetched by a connector; its provenance cannot be edited`);
-  const manifest = readManifest();
+  const manifest = readManifest(city);
   const held = manifest.entries.findLast((e) => e.source === entry.source && e.resource === entry.resource && e.partition === entry.partition && e.sha256 === entry.sha256);
   for (const k of fields) held[k] = patch[k];
   held.corrections = [...(held.corrections ?? []), { at: new Date().toISOString(), fields }];
-  writeManifest(manifest);
+  writeManifest(city, manifest);
   console.log(`corrected  ${held.source}/${held.resource}: ${fields.join(', ')}`);
   return held;
 }
