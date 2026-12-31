@@ -558,7 +558,7 @@ It can take several minutes. Commit the change.
     curl -s -X POST https://www.jaagodesh.org/api/feedback -H 'Origin: https://www.jaagodesh.org' -H 'Accept: application/json' --data-urlencode 'page=/' --data-urlencode 'kind=other' --data-urlencode 'message=Deployment test, please ignore' --data-urlencode 'lang=en' --data-urlencode 'website='; echo
 
 **Expect:** `{"ok":true}`, and within a few minutes an email "Jaagodesh feedback: other (en)" in the owner's
-mailbox. Run it again with `Origin: https://www.jaagodesh.org` (expect `{"ok":true}` again), then without the
+mailbox. Run it again with `Origin: https://jaagodesh.org` (expect `{"ok":true}` again), then without the
 `Origin` header. **Expect:** `{"ok":false,"error":"origin"}`.
 Finally, open a page on the site, send the form without an email address, and check that the thank-you page
 appears.
