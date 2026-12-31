@@ -1,6 +1,8 @@
 output "api_domain" {
   description = "Execute-api host name; 30-site reads it from SSM. Direct requests to it get 403."
-  value       = aws_ssm_parameter.api_domain.value
+  # Read from the API itself: an SSM parameter's value is always sensitive to Terraform. The host is not secret;
+  # requests to it without CloudFront's origin header get 403.
+  value = trimprefix(aws_apigatewayv2_api.feedback.api_endpoint, "https://")
 }
 
 output "feedback_table" {

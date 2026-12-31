@@ -24,29 +24,16 @@ data "aws_cloudfront_cache_policy" "disabled" {
   name = "Managed-CachingDisabled"
 }
 
-# What reaches the API besides the body (CloudFront always forwards a POST body):
-# Origin and Accept, which the contract needs; Content-Type, to check the form encoding;
-# and CloudFront-Viewer-Address, which CloudFront sets to the visitor's IP and port for the
-# rate limit. No cookies, no query strings, and not Host, which would break API Gateway.
-resource "aws_cloudfront_origin_request_policy" "api" {
+# What reaches the API besides the body (CloudFront always forwards a POST body). The Free
+# flat-rate plan does not allow custom origin request policies, so this uses the managed
+# policy AWS provides for API Gateway origins: every viewer header except Host (which would
+# break API Gateway), plus CloudFront's viewer-location headers, including
+# CloudFront-Viewer-Address for the rate limit. It also forwards cookies and query strings;
+# the site sets no cookies and the function ignores both. CloudFront replaces a viewer's
+# x-origin-verify header with the origin's own value, and DEPLOY.md step 5 checks that a
+# forged CloudFront-Viewer-Address does not reach the function.
+data "aws_cloudfront_origin_request_policy" "api" {
   count = var.enable_feedback_api ? 1 : 0
 
-  name    = "civic-tracker-api"
-  comment = "Feedback API: Origin, Accept, Content-Type and viewer address only"
-
-  cookies_config {
-    cookie_behavior = "none"
-  }
-
-  headers_config {
-    header_behavior = "whitelist"
-
-    headers {
-      items = ["Origin", "Accept", "Content-Type", "CloudFront-Viewer-Address"]
-    }
-  }
-
-  query_strings_config {
-    query_string_behavior = "none"
-  }
+  name = "Managed-AllViewerExceptHostHeader"
 }

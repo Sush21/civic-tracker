@@ -2,11 +2,11 @@
 #
 # The distribution is on CloudFront's Free flat-rate plan, which constrains this file:
 #  - the WAF web ACL must stay attached;
-#  - custom response headers policies and custom cache policies are not allowed;
+#  - custom cache, origin request and response headers policies are not allowed
+#    (managed ones are);
 #  - at most five cache behaviours (three with /api/*).
-# The /api/* behaviour uses the managed CachingDisabled policy and a custom origin
-# request policy (api.tf). The plan's feature table does not list origin request
-# policies as excluded; if AWS refuses one, see "Turn on feedback" in docs/DEPLOY.md.
+# The /api/* behaviour uses the managed CachingDisabled and AllViewerExceptHostHeader
+# policies (api.tf).
 
 # Created by the CloudFront console. Looked up, not managed here.
 data "aws_wafv2_web_acl" "site" {
@@ -112,7 +112,7 @@ resource "aws_cloudfront_distribution" "site" {
       cached_methods           = ["GET", "HEAD"]
       compress                 = false
       cache_policy_id          = data.aws_cloudfront_cache_policy.disabled.id
-      origin_request_policy_id = aws_cloudfront_origin_request_policy.api[0].id
+      origin_request_policy_id = data.aws_cloudfront_origin_request_policy.api[0].id
 
       dynamic "function_association" {
         for_each = aws_cloudfront_function.viewer_response
