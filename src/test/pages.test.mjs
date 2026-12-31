@@ -88,7 +88,7 @@ test('amounts use Indian grouping, crore and lakh', () => {
 
 test('every new string exists in every language of its group, with the same blanks', () => {
   const blanks = (s) => [...new Set(s.match(/\{\w+\}/g))].sort().join();
-  for (const T of [stringTables.PAGES, stringTables.PAY, stringTables.BUD]) for (const l of Object.keys(T)) for (const k of Object.keys(T.en)) { assert.ok(T[l][k], `${l} ${k}`); assert.equal(blanks(T[l][k]), blanks(T.en[k]), `${l} ${k}`); }
+  for (const T of [stringTables.PAGES, stringTables.PAY, stringTables.BUD, stringTables.FEEDBACK]) for (const l of Object.keys(T)) for (const k of Object.keys(T.en)) { assert.ok(T[l][k], `${l} ${k}`); assert.equal(blanks(T[l][k]), blanks(T.en[k]), `${l} ${k}`); }
 });
 
 test('tables: every row has one cell for each column, column names are plain text, and no CSS hides an empty cell', () => {
@@ -104,8 +104,9 @@ test('tables: every row has one cell for each column, column names are plain tex
   for (const [, pick, rule] of css.matchAll(/([^{}]+)\{([^{}]*)\}/g)) if (/\.stack/.test(pick)) assert.doesNotMatch(rule, /display:none|visibility:hidden/, pick);
 });
 
-// Not found and embedded tables are never listed: an embed is a copy of a table on its full page.
-const unlisted = (f) => f === '404.html' || /^([a-z]{2}\/)?[a-z-]+\/embed\//.test(f);
+// Not found, the feedback result pages and embedded tables are never listed: an embed is a copy of a table on its full page.
+const plain = (f) => f === '404.html' || f.startsWith('feedback/');
+const unlisted = (f) => plain(f) || /^([a-z]{2}\/)?[a-z-]+\/embed\//.test(f);
 test('public pages may be indexed, and one setting can take out contractor, name and work pages', () => {
   const named = (f) => /^(kn\/)?testville\/(contractors|contractor|work)\//.test(f), shut = build([paymentsFixture()], { cfg: { ...cfg, indexNamedPages: false } });
   assert.ok(shut.all.filter(named).length >= 10);
@@ -363,7 +364,7 @@ const listable = (b) => b.all.filter((f) => !unlisted(f));
 
 test('every JSON-LD block parses, and its numbers and files match the release', () => {
   const pay = paymentsFixture(), bud = budgetFixture();
-  for (const f of A.all.filter((x) => x !== '404.html')) {
+  for (const f of A.all.filter((x) => !plain(x))) {
     const blocks = lds(A.read(f)), crumbs = blocks.find((b) => b['@type'] === 'BreadcrumbList');
     assert.ok(crumbs, `${f}: breadcrumbs`); assert.deepEqual(crumbs.itemListElement.map((x) => x.position), crumbs.itemListElement.map((_, i) => i + 1));
     assert.equal(crumbs.itemListElement.at(-1).item, canonical(A.read(f)), f);
@@ -388,7 +389,8 @@ test('every JSON-LD block parses, and its numbers and files match the release', 
     const spans = [...(rel.payments ? [rel.payments.period] : []), ...(rel.budget?.fiscalYears ?? [])];
     assert.equal(d.identifier, rel.release.id); assert.equal(d.datePublished, rel.release.created); assert.equal(d.url, `${cfg.baseUrl}/${rel.government.id}/about/sources/`);
     assert.equal(d.temporalCoverage, `${spans.map((p) => p.startDate).sort()[0]}/${spans.map((p) => p.endDate).sort().at(-1)}`);
-    assert.deepEqual(d.isBasedOn, [...new Set(rel.sources.map((x) => x.url))]); assert.equal(d.license, undefined);          // the fixtures have no licence
+    assert.deepEqual(d.isBasedOn.map((x) => x.url), rel.sources.map((x) => x.url)); assert.equal(d.license, 'https://creativecommons.org/licenses/by/4.0/');   // our compilation: CC BY 4.0
+    assert.ok(d.isBasedOn.every((x) => x.license === undefined));                                                              // the fixture sources have no licence of their own
     assert.equal(d.creator.name, cfg.siteName); assert.equal(d.spatialCoverage.name, rel.government.name.en);
     assert.ok(d.distribution.length >= 1);
     for (const x of d.distribution) { assert.equal(x.encodingFormat, 'text/csv'); assert.ok(existsSync(fileOf(A.out, x.contentUrl)), x.contentUrl); assert.match(x.contentUrl, new RegExp(`/downloads/${rel.release.id}/`)); }
@@ -399,7 +401,7 @@ test('every JSON-LD block parses, and its numbers and files match the release', 
 });
 
 test('canonical links are absolute and resolve, and every language links to every other, with English as the default', () => {
-  for (const f of A.all.filter((x) => x !== '404.html')) {
+  for (const f of A.all.filter((x) => !plain(x))) {
     const h = A.read(f), url = canonical(h);
     assert.ok(url, f); assert.equal(join(A.out, f), fileOf(A.out, url));
     if (f === 'index.html') continue;
@@ -475,4 +477,145 @@ test('the first paragraph of a city, ward, kind of work, project and district pa
   // The budget city leads with the latest actual spending, the number the release puts first.
   assert.match(plain(A.read('sampleton/index.html')), /Sampleton \(invented\): \$1,234,567 spent in fiscal year 2023-24 \(operating budget\)/);
   assert.match(A.read('index.html'), /<li><a href="\/testville\/">Testville \(invented\)<\/a><p>Testville \(invented\): 5 payments for city works in 2025-26, .*?release <code>invented-payments<\/code>\.<\/p>/);
+});
+
+test('licences: every page footer gives CC BY 4.0 for our data and MIT for the code; each source keeps its own licence', () => {
+  for (const f of A.all.filter((x) => !unlisted(x) || plain(x))) { const h = A.read(f); assert.ok(h.includes('<a href="https://creativecommons.org/licenses/by/4.0/" rel="license">CC BY 4.0</a>') && h.includes('>MIT</a>'), f); }
+  assert.match(A.read('kn/testville/index.html'), /<footer>[\s\S]*ನಾವು ಸಂಕಲಿಸಿದ ದತ್ತಾಂಶ/); assert.match(A.read('es/sampleton/index.html'), /<footer>[\s\S]*Los datos que recopilamos/);
+  const rel = paymentsFixture(); rel.sources[0].licence = 'Invented licence';
+  const b = build([rel]), pkg = JSON.parse(b.read('downloads/invented-payments/datapackage.json'));
+  assert.deepEqual(pkg.licenses.map((l) => l.path), ['https://creativecommons.org/licenses/by/4.0/']);
+  assert.deepEqual(pkg.sources.map((s) => s.licenses?.[0].title), ['Invented licence', undefined]);
+  const d = lds(b.read('testville/about/sources/index.html')).find((x) => x['@type'] === 'Dataset');
+  assert.equal(d.license, 'https://creativecommons.org/licenses/by/4.0/'); assert.equal(d.isBasedOn[0].license.name, 'Invented licence');
+  assert.match(b.read('testville/about/sources/index.html'), /Invented licence/);
+});
+
+test('ward page: each kind of work links to a page for that ward and kind, built only where there are payments', () => {
+  const pay = paymentsFixture(), ward = A.read('testville/ward/a-001/index.html');
+  const rows = [...ward.matchAll(/<tr role="row"><th scope="row" role="rowheader"><a href="\/testville\/ward\/a-001\/category\/([a-z-]+)\/">[\s\S]*?<\/tr>/g)];
+  assert.deepEqual(rows.map((r) => r[1]).sort(), ['drains', 'roads']);
+  for (const [row, id] of rows) {
+    const p = A.read(`testville/ward/a-001/category/${id}/index.html`), gross = row.match(/<td role="cell" class="n"[^>]*>(?:<div>)?([^<]*)/g).map((c) => c.replace(/<[^>]*>/g, ''))[1];
+    const own = pay.payments.transactions.filter((t) => t.work === 'a-001-01' && pay.payments.works[0].items.find((i) => i.id === t.item).classification.id === id);
+    assert.equal(gross, money('INR', own.reduce((s, t) => s + t.gross, 0)), id);                     // the ward table's row is the release's payments
+    assert.ok(p.match(/<div class="lead">[\s\S]*?<\/div>/)[0].includes(gross), id);                   // and the page leads with the same total
+    assert.match(p, /<nav class="crumb"[^>]*>.*<a href="\/testville\/ward\/a-001\/">Ward 1 \(map with 2 wards\)<\/a><\/nav>/); assert.ok(p.includes(`<a href="/testville/category/${id}/">`), id);
+    assert.ok(A.read('sitemaps/testville-en.xml').includes(`https://example.org/testville/ward/a-001/category/${id}/`), id);
+    assert.ok(existsSync(join(A.out, `kn/testville/ward/a-001/category/${id}/index.html`)), id);
+  }
+  for (const p of ['testville/ward/b-001/category/drains', 'testville/ward/a-002/category/roads', 'testville/ward/a-002/category']) assert.ok(!existsSync(join(A.out, p)), p);
+});
+
+test('donut chart on the city home: top kinds by amount, slices add up to the table total, and none with under two positive amounts', () => {
+  const slices = (h) => [...(h.match(/<figure class="pie">[\s\S]*?<\/figure>/)?.[0] ?? '').matchAll(/<path class="s(\d)" data-v="([^"]+)"/g)].map((x) => Number(x[2]));
+  const pay = A.read('testville/index.html'), all = paymentsFixture().payments.totals.overall;
+  const v = slices(pay), foot = pay.match(/<section id="kinds">[\s\S]*?<tfoot[\s\S]*?<\/tfoot>/)[0];
+  assert.equal(v.length, 2); assert.equal(v.reduce((s, x) => s + x, 0), all.gross); assert.ok(foot.includes(money('INR', all.gross)));
+  assert.match(pay, /<svg viewBox="-1 -1 2 2" width="192" height="192" aria-hidden="true" focusable="false">/); assert.match(pay.match(/<figcaption>[\s\S]*?<\/figcaption>/)[0], /^<figcaption>Bill amount by kind of work: chart of the largest amounts, with everything else together\. The slices add up to ₹5\.06 lakh \(₹5,05,632\)\. The table below lists every figure\. <a class="src" href="\/testville\/about\/sources\/#file-a">Source: [^<]*Release invented-payments\./);
+  assert.match(pay, /<li><span class="sw s1" aria-hidden="true"><\/span><span>Roads<\/span><span class="n">₹[\d,]+ · [\d.]+%<\/span><\/li>/);
+  assert.equal(slices(A.read('sampleton/index.html')).length, 0);                                    // one service with an actual figure: no chart
+  // A budget city with eight services, one of them negative: six slices, one for the rest, and the negative left out.
+  const bud = budgetFixture(), tb = bud.budget.tables[0], amounts = [400000, 300000, 200000, 150000, 100000, 50000, 30000, 4567, -60];
+  const ids = amounts.map((_, i) => ['water', 'parks'][i] ?? `s${i}`);
+  bud.categories.list.push(...ids.slice(2).map((id) => ({ id, label: { en: `Invented service ${id}` }, note: null })));
+  tb.statedTotals = tb.statedTotals.filter((t) => !t.scope.category).concat(amounts.map((amount, i) => ({ id: `x${i}`, fiscalYear: '2023-24', stage: 'actual', scope: { category: ids[i] }, amount, basis: 'printed', src: { doc: 'book', page: 6 }, note: null, discrepancy: null })));
+  const amountsTotal = amounts.reduce((s, x) => s + x, 0); tb.statedTotals.find((t) => t.id === 't3').amount = amountsTotal;
+  const h = build([bud]).read('sampleton/index.html'), w = slices(h);
+  assert.equal(w.length, 7); assert.deepEqual(w.slice(0, 6), amounts.slice(0, 6)); assert.equal(w[6], 30000 + 4567);
+  assert.equal(w.reduce((s, x) => s + x, 0), amountsTotal + 60);                                     // the table total, less the negative line left out
+  assert.match(h, /<figcaption>Actual spending: chart of the largest amounts/); assert.match(A.read('kn/testville/index.html'), /<figcaption>ಕಾಮಗಾರಿಯ ಬಗೆಯ ಪ್ರಕಾರ ಬಿಲ್ ಮೊತ್ತ: /);
+  assert.match(h, /Everything else \(2 more\)/); assert.match(h, /Negative amounts are left out of the chart\./);
+  assert.ok(h.match(/<tfoot[\s\S]*?<\/tfoot>/)[0].includes(usd(amountsTotal)));
+});
+
+test('feedback: every city page has the form with its own page and language, the spam trap and the storage notice; it works without JavaScript', () => {
+  const field = (h, name) => h.match(new RegExp(`<input type="hidden" name="${name}" value="([^"]*)">`))?.[1];
+  for (const [f, page, lang] of [['testville/index.html', '/testville/', 'en'], ['kn/testville/ward/a-001/index.html', '/kn/testville/ward/a-001/', 'kn'], ['es/sampleton/budget/index.html', '/es/sampleton/budget/', 'es']]) {
+    const h = A.read(f), form = h.split('<aside class="fb"')[1].split('</aside>')[0];
+    assert.match(form, /<form class="fbform" method="post" action="\/api\/feedback"/, f);
+    assert.equal(field(form, 'page'), page, f); assert.equal(field(form, 'lang'), lang, f);
+    assert.deepEqual([...form.matchAll(/name="kind" value="([^"]+)"/g)].map((m) => m[1]), ['error', 'missing', 'question', 'use-place', 'other'], f);
+    assert.match(form, /<fieldset id="fb-kinds"><legend>/); assert.ok(!form.includes(' checked'), `${f}: nothing preselected`);
+    assert.match(form, /<textarea id="fb-msg" name="message" rows="5" maxlength="2000" required aria-describedby="fb-msg-help">/);
+    assert.match(form, /<label for="fb-msg">/); assert.match(form, /<label for="fb-email">/);
+    assert.match(form, /<input id="fb-email" name="email" type="email" autocomplete="email"[^>]* aria-describedby="fb-email-help">/);
+    assert.match(form, /<div class="trap" aria-hidden="true"><label for="fb-web">[^<]+<\/label><input id="fb-web" name="website" type="text" value="" tabindex="-1" autocomplete="off"><\/div>/);
+    assert.match(form, /role="status" aria-live="polite"/); assert.match(form, /href="mailto:fix@example\.org"/);
+    assert.ok(h.indexOf('</main>') < h.indexOf('<aside class="fb"') && h.indexOf('<aside class="fb"') < h.indexOf('<footer>'), f);
+    assert.match(h, /<script src="\/assets\/feedback\.js" defer><\/script>/);
+    for (const k of ['fbPrivate', 'fbEmailHelp']) assert.ok(form.includes(stringTables.FEEDBACK[lang][k]), `${f} ${k}`);
+  }
+  assert.match(text(A.read('testville/index.html')), /We do not publish messages\. .*do not keep your IP address\. To stop spam, we keep a scrambled copy of it for a few days\. To have your message deleted, email fix@example\.org from the address you used\./);
+  for (const f of A.all) assert.doesNotMatch(A.read(f), /never store your IP|Nunca guardamos su direcci|ಎಂದಿಗೂ ಉಳಿಸುವುದಿಲ್ಲ/, f);
+  // An invalid field still shows focus (SC 2.4.7); the radios show their error on the fieldset; Send is never disabled while focused (SC 2.4.3).
+  const css0 = readFileSync(join(root, 'src/assets/site.css'), 'utf8'), js = readFileSync(join(root, 'src/assets/feedback.js'), 'utf8');
+  assert.match(css0, /\.fbform \[aria-invalid=true\]:focus-visible\{outline:3px solid var\(--acc\)/); assert.match(css0, /#fb-kinds:has\(\[aria-invalid=true\]\)\{border:/);
+  for (const [, pick, rule] of css0.matchAll(/([^{}]+)\{([^{}]*)\}/g)) if (pick.includes('aria-invalid') && !pick.includes(':focus-visible')) assert.doesNotMatch(rule, /outline/, pick);
+  assert.doesNotMatch(js, /\.disabled\s*=/); assert.match(js, /aria-disabled/);
+  // The trap is off-screen, never display:none alone.
+  const css = readFileSync(join(root, 'src/assets/site.css'), 'utf8'), trap = css.match(/\.trap\{([^}]*)\}/)[1];
+  assert.match(trap, /position:absolute/); assert.doesNotMatch(trap, /display:none/);
+  assert.doesNotMatch(A.read('testville/embed/payments/index.html'), /fbform/);
+  const p = build([paymentsFixture()], { drafts: new Map([['invented-payments', 'abc123abc123']]) });
+  assert.doesNotMatch(p.read('testville/index.html'), /fbform|feedback\.js/); assert.ok(!existsSync(join(p.out, 'feedback')));
+});
+
+test('feedback: "I use this place" is chosen already on a work page and a project page', () => {
+  for (const f of ['testville/work/a-001-01/index.html', 'kn/testville/work/a-001-01/index.html', 'sampleton/project/p1/index.html']) {
+    const checked = [...A.read(f).matchAll(/name="kind" value="([^"]+)" required checked/g)].map((m) => m[1]);
+    assert.deepEqual(checked, ['use-place'], f);
+  }
+});
+
+test('feedback: the thanks and error pages carry all three languages, link home, are noindex and are not in any sitemap', () => {
+  const maps = A.all.length && readdirSync(join(A.out, 'sitemaps')).map((m) => A.read(`sitemaps/${m}`)).join('\n');
+  for (const [f, title] of [['feedback/thanks/index.html', 'fbThanksTitle'], ['feedback/error/index.html', 'fbErrorTitle']]) {
+    const h = A.read(f);
+    assert.match(h, /<meta name="robots" content="noindex">/, f); assert.equal(canonical(h), undefined, f);
+    assert.match(h, new RegExp(`<h1>${stringTables.FEEDBACK.en[title]}</h1>`));
+    for (const l of ['kn', 'es']) assert.ok(h.includes(`<section lang="${l}"><h2>${stringTables.FEEDBACK[l][title]}</h2>`), `${f} ${l}`);
+    assert.equal((h.match(/<a href="\/">/g) ?? []).length, 3, f);
+    assert.ok(!maps.includes('/feedback/'), f);
+  }
+  const err = A.read('feedback/error/index.html');
+  assert.match(text(err), /Your message was not sent\. Check your email address and message, then try again\. If it still does not work, try again later or email fix@example\.org ?\./); assert.equal((err.match(/href="mailto:fix@example\.org"/g) ?? []).length, 3);
+  assert.ok(!A.read('sitemap.xml').includes('feedback'));
+});
+
+test('terms: a page for each city and language, a fourth About tab, linked from every footer, and listed like the other About pages', () => {
+  const T = stringTables.TERMS;
+  for (const [f, loc] of [['testville', 'en'], ['kn/testville', 'kn'], ['sampleton', 'en'], ['es/sampleton', 'es']]) {
+    const h = A.read(`${f}/about/terms/index.html`);
+    assert.match(h, new RegExp(`<h1>${T[loc].trTitle}</h1>`), f); assert.match(h, /<meta name="description" content="[^"]{60,}">/, f);
+    assert.equal(canonical(h), `${cfg.baseUrl}/${f}/about/terms/`); assert.doesNotMatch(h, /name="robots"/, f);
+    assert.match(h, new RegExp(`<a href="/${f}/about/terms/" aria-current="page">${T[loc].terms}</a></nav>`), f);
+    assert.ok(A.read(`sitemaps/${f.includes('testville') ? 'testville' : 'sampleton'}-${loc}.xml`).includes(`/${f}/about/terms/`), f);
+    assert.match(h, /release <code>invented-(payments|budget)<\/code>/, f); assert.match(h, /href="mailto:fix@example\.org"/, f);
+  }
+  for (const f of A.all.filter((x) => /^(kn\/|es\/)?(testville|sampleton)\//.test(x) && !x.includes('/embed/'))) {
+    const at = f.match(/^((?:kn\/|es\/)?(?:testville|sampleton))\//)[1], loc = f.startsWith('kn/') ? 'kn' : f.startsWith('es/') ? 'es' : 'en';
+    assert.ok(A.read(f).split('<footer>')[1].includes(`<a href="/${at}/about/terms/">${T[loc].terms}</a>`), f);
+  }
+  for (const f of ['index.html', '404.html', 'feedback/thanks/index.html', 'feedback/error/index.html']) assert.ok(A.read(f).split('<footer>')[1].includes(`<a href="/testville/about/terms/">${T.en.terms}</a>`), f);
+});
+
+test('terms: Kannada and Spanish pages open with an unofficial-translation note that links to the English page; English has none', () => {
+  for (const [f, loc, en] of [['kn/testville', 'kn', 'testville'], ['es/sampleton', 'es', 'sampleton']]) {
+    const main = A.read(`${f}/about/terms/index.html`).split('</h1>')[1];
+    assert.ok(main.startsWith(`<p class="cover" role="note"><strong>${stringTables.TERMS[loc].trUnofficial}</strong> <a href="/${en}/about/terms/" hreflang="en">${stringTables.TERMS[loc].trReadEnglish}</a></p>`), f);
+  }
+  assert.doesNotMatch(A.read('testville/about/terms/index.html'), /role="note"><strong>This is an unofficial/);
+});
+
+test('terms: the government names come from the releases, and the DataSF sentence appears only with a San Francisco release', () => {
+  const intro = (b, f) => text(b.read(f)).match(/is an independent project\. .*?any government, including (.*?)\. The figures/)?.[1] ?? text(b.read(f));
+  assert.equal(intro(A, 'testville/about/terms/index.html'), 'Invented body or Invented city');
+  assert.match(A.read('kn/testville/about/terms/index.html'), /<span lang="en">Invented body<\/span>/);
+  assert.doesNotMatch(text(A.read('testville/about/terms/index.html')), /DataSF/);
+  const sf = budgetFixture(); sf.government.body = 'Invented City and County of San Francisco';
+  const b = build([paymentsFixture(), sf]);
+  assert.equal(intro(b, 'testville/about/terms/index.html'), 'Invented body or Invented City and County of San Francisco');
+  assert.match(text(b.read('sampleton/about/terms/index.html')), /Sources page\. For example, San Francisco data comes from DataSF and is subject to the DataSF Terms of Use\./);
+  assert.match(text(b.read('es/sampleton/about/terms/index.html')), /Términos de uso de DataSF/);
 });

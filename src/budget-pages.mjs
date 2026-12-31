@@ -3,6 +3,7 @@
 import { has } from './i18n.mjs';
 import { esc } from './format.mjs';
 import { figureTools, isAll, leadAmount } from './figures.mjs';
+import { donut } from './donut.mjs';
 
 // Release notes that belong to one kind of page. A topic not named in either list is shown on the budget page.
 const ON_YEAR = ['funds-covered', 'lead-figure', 'source-discrepancy', 'missing-lines', 'departments', 'categories', 'reading-method'];
@@ -48,7 +49,9 @@ export function budgetPages(ctx) {
     const find = (id, s) => ts.find((t) => t.scope.category === id && t.stage === s), all = which.map((s) => whole([tb], y, s)), first = (id) => { const t = find(id, which[0]); return t ? leadAmount(t, B) : -Infinity; };
     const ids = [...new Set(ts.map((t) => t.scope.category))].sort((a, b) => first(b) - first(a)), most = Math.max(...ids.map(first));
     const lines = tb.lines.filter((l) => l.fiscalYear === y.id).flatMap((l) => which.map((s) => l.src[s]));
-    return table({ caption: T('byService', { fy: y.id }), note: `${madeBy(ts)}${withBar ? `${T('barsNote')} ` : ''}${key(lines)}`, heads: [T('category'), ...which.map((s) => ({ h: stage(s), n: 1 }))],
+    // The home page also shows these totals as a donut chart, for the same figure the bars use.
+    const chart = withBar ? donut({ parts: ids.map((id) => ({ label: cat(id), value: first(id) })), loc, T, m, what: stage(which[0]), cite: key(lines) }) : '';
+    return chart + table({ caption: T('byService', { fy: y.id }), note: `${madeBy(ts)}${withBar ? `${T('barsNote')} ` : ''}${key(lines)}`, heads: [T('category'), ...which.map((s) => ({ h: stage(s), n: 1 }))],
       rows: ids.map((id) => [`${cat(id)}${withBar && most > 0 ? bar(Math.max(0, first(id)) / most) : ''}${cats.get(id).note ? `<small>${cats.get(id).note[loc] ? lab(cats.get(id).note) : say(cats.get(id).note.en)}</small>` : ''}`, ...which.map((s) => orWhy(find(id, s), tb, y, s, { category: id }))]),
       foot: [[T('totalAll'), ...all.map((t) => total(t, B))]] }) + (withBar ? '' : whyDiffer(all, wholeName));
   };

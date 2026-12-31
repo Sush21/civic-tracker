@@ -1,6 +1,7 @@
 // Pages for the first release format, which only invented sample data may use.
 // Delete this file, the sample strings in i18n.mjs and assets/app.js once no sample release is left.
 import { t, otherLabel } from './i18n.mjs';
+import { DATA_LICENCE, licenceLine } from './seo.mjs';
 
 const ROAD_THRESHOLD = 0.7;
 
@@ -54,7 +55,7 @@ ${rel.release.sample ? `<p class="sample" role="note">${T('sampleBanner')}</p>` 
 <nav><a href="${base}/">${T('home')}</a><a href="${base}/budget/${latest}/">${T('budget')}</a><a href="${base}/search/">${T('search')}</a><a href="${base}/about/methodology/">${T('about')}</a><a class="lang" lang="${other}" href="${otherHref}">${esc(otherLabel(loc, other))}</a></nav></header>
 <main>${body}</main>
 <footer><p>${T('release')} <code>${rel.release.id}</code> · ${T('updated')} ${rel.release.created}</p>
-<p><a href="${base}/about/sources/">${T('sources')}</a> · <a href="${base}/about/methodology/">${T('methodology')}</a> · <a href="${base}/about/corrections/">${T('corrections')}</a> · <a href="${base}/about/corrections/#report">${T('reportError')}</a></p></footer>
+<p><a href="${base}/about/sources/">${T('sources')}</a> · <a href="${base}/about/methodology/">${T('methodology')}</a> · <a href="${base}/about/corrections/">${T('corrections')}</a> · <a href="${base}/about/corrections/#report">${T('reportError')}</a></p><p>${licenceLine(loc)}</p></footer>
 <script src="/assets/app.js" defer></script></body></html>`);
   };
 
@@ -180,13 +181,13 @@ ${r.rows.map((b) => `<tr><td>${esc(b.line)}<br><small>${b.code}</small></td><td 
 }
 
 function downloads(rel) {
-  const d = `downloads/${rel.release.id}`, lic = [...new Set(rel.sources.map((s) => s.licence))].join('; ');
+  const d = `downloads/${rel.release.id}`;
   write(`${d}/budget.csv`, csv([['fiscal_year', 'category', 'account_code', 'account_name', 'budget_estimate', 'revised_estimate', 'actual', 'currency', 'source_doc', 'source_page', 'release'],
     ...rel.budget.map((b) => [b.year, b.category, b.code, b.line, b.be, b.re, b.actual, rel.government.currency, b.src.doc, b.src.page, rel.release.id])]));
   write(`${d}/projects.csv`, csv([['id', 'title', 'area', 'category', 'vendor', 'sanctioned', 'paid', 'status', 'fiscal_year', 'currency', 'source_doc', 'source_page', 'release'],
     ...rel.projects.map((p) => [p.id, p.title, p.area, p.category, rel.vendors.find((v) => v.id === p.vendor).name, p.sanctioned, p.paid, p.status, p.year, rel.government.currency, p.src.doc, p.src.page, rel.release.id])]));
-  write(`${d}/datapackage.json`, JSON.stringify({ name: rel.release.id, created: rel.release.created, sample: !!rel.release.sample, licenses: [{ name: lic }],
-    sources: rel.sources.map((s) => ({ title: s.title, path: s.url })), resources: [{ name: 'budget', path: 'budget.csv', format: 'csv' }, { name: 'projects', path: 'projects.csv', format: 'csv' }] }, null, 2));
+  write(`${d}/datapackage.json`, JSON.stringify({ name: rel.release.id, created: rel.release.created, sample: !!rel.release.sample, licenses: [DATA_LICENCE],
+    sources: rel.sources.map((s) => ({ title: s.title, path: s.url, ...(s.licence ? { licenses: [{ title: s.licence }] } : {}) })), resources: [{ name: 'budget', path: 'budget.csv', format: 'csv' }, { name: 'projects', path: 'projects.csv', format: 'csv' }] }, null, 2));
 }
 
 for (const loc of rel.government.locales) buildCity(rel, loc);

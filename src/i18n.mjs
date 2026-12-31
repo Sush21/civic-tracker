@@ -78,6 +78,8 @@ const PAGES = {
     draft: 'Draft, not approved. These pages are for checking only. Please do not cite or share any figure.', draftOf: 'Release {id}, file SHA-256 starts with {hash}.',
     sampleCity: 'Sample data: invented figures', notFound: 'Page not found', releaseDate: 'Release date', crumbs: 'You are here',
     searchNoJs: 'Search needs JavaScript.',
+    licenceLine: 'The data we compiled is free to reuse under {data}, with credit. Each source keeps its own licence (see Sources). Our code is under the {code} licence.',
+    chartCaption: '{what}: chart of the largest amounts, with everything else together. The slices add up to {total}. The table below lists every figure.', chartOther: 'Everything else ({n} more)', chartSkipped: 'Negative amounts are left out of the chart.', pctTiny: 'less than 0.1%',
     searchWait: 'Searching…', searchFail: 'Search did not load. Please use the lists on this site instead.', searchNone: 'No matches. Try fewer words or a different spelling.',
     searchFound: '{n} result, listed below.|{n} results, listed below.', searchMore: 'Showing the first {shown} of {n} results. Add a word to narrow them down.',
     results: 'Search results', sourceOf: 'Source: {source}. Release {release}.', srcRow: '{file}, row {row}', srcPage: 'p. {page}', srcRecord: 'record {record}', srcTable: 'table: {table}', srcCell: 'cell: {cell}',
@@ -108,6 +110,9 @@ const PAGES = {
     draft: 'ಕರಡು, ಅನುಮೋದನೆಯಾಗಿಲ್ಲ. ಈ ಪುಟಗಳು ಪರಿಶೀಲನೆಗೆ ಮಾತ್ರ. ದಯವಿಟ್ಟು ಯಾವುದೇ ಅಂಕಿಯನ್ನು ಉಲ್ಲೇಖಿಸಬೇಡಿ ಅಥವಾ ಹಂಚಿಕೊಳ್ಳಬೇಡಿ.', draftOf: 'ಬಿಡುಗಡೆ {id}, ಕಡತದ SHA-256 ಆರಂಭ: {hash}.',
     sampleCity: 'ಮಾದರಿ ದತ್ತಾಂಶ: ಕಲ್ಪಿತ ಅಂಕಿಗಳು', notFound: 'ಪುಟ ಸಿಗಲಿಲ್ಲ', releaseDate: 'ಬಿಡುಗಡೆ ದಿನಾಂಕ', crumbs: 'ನೀವು ಇಲ್ಲಿದ್ದೀರಿ',
     searchNoJs: 'ಹುಡುಕಾಟಕ್ಕೆ JavaScript ಬೇಕು.',
+    // Machine drafts (licenceLine, chart*), not yet reviewed by a Kannada speaker.
+    licenceLine: 'ನಾವು ಸಂಕಲಿಸಿದ ದತ್ತಾಂಶವನ್ನು {data} ಪರವಾನಗಿಯಡಿ, ಮೂಲವನ್ನು ಉಲ್ಲೇಖಿಸಿ, ಮುಕ್ತವಾಗಿ ಮರುಬಳಸಬಹುದು. ಪ್ರತಿ ಮೂಲಕ್ಕೂ ಅದರದೇ ಪರವಾನಗಿ ಇದೆ (ಮೂಲಗಳು ಪುಟ ನೋಡಿ). ನಮ್ಮ ಕೋಡ್ {code} ಪರವಾನಗಿಯಡಿ ಇದೆ.',
+    chartCaption: '{what}: ಅತಿ ದೊಡ್ಡ ಮೊತ್ತಗಳ ಚಾರ್ಟ್; ಉಳಿದವು ಒಟ್ಟಿಗೆ. ಎಲ್ಲಾ ಭಾಗಗಳ ಮೊತ್ತ {total}. ಪ್ರತಿ ಅಂಕಿಯೂ ಕೆಳಗಿನ ಪಟ್ಟಿಯಲ್ಲಿದೆ.', chartOther: 'ಉಳಿದ ಎಲ್ಲವೂ (ಇನ್ನೂ {n})', chartSkipped: 'ಋಣ ಮೊತ್ತಗಳನ್ನು ಚಾರ್ಟ್‌ನಲ್ಲಿ ತೋರಿಸಿಲ್ಲ.', pctTiny: '0.1% ಕ್ಕಿಂತ ಕಡಿಮೆ',
     searchWait: 'ಹುಡುಕಲಾಗುತ್ತಿದೆ…', searchFail: 'ಹುಡುಕಾಟ ತೆರೆಯಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಈ ತಾಣದ ಪಟ್ಟಿಗಳನ್ನು ಬಳಸಿ.', searchNone: 'ಏನೂ ಸಿಗಲಿಲ್ಲ. ಕಡಿಮೆ ಪದಗಳನ್ನು ಅಥವಾ ಬೇರೆ ಕಾಗುಣಿತವನ್ನು ಪ್ರಯತ್ನಿಸಿ.',
     searchFound: '{n} ಫಲಿತಾಂಶ, ಕೆಳಗಿದೆ.|{n} ಫಲಿತಾಂಶಗಳು, ಕೆಳಗಿವೆ.', searchMore: '{n} ಫಲಿತಾಂಶಗಳಲ್ಲಿ ಮೊದಲ {shown} ತೋರಿಸಲಾಗಿದೆ. ಕಡಿಮೆ ಮಾಡಲು ಇನ್ನೊಂದು ಪದ ಸೇರಿಸಿ.',
     results: 'ಹುಡುಕಾಟದ ಫಲಿತಾಂಶಗಳು', sourceOf: 'ಮೂಲ: {source}. ಬಿಡುಗಡೆ {release}.', srcRow: '{file}, ಸಾಲು {row}', srcPage: 'ಪುಟ {page}', srcRecord: 'ದಾಖಲೆ {record}', srcTable: 'ಕೋಷ್ಟಕ: {table}', srcCell: 'ಕೋಶ: {cell}',
@@ -138,6 +143,9 @@ const PAGES = {
     draft: 'Borrador sin aprobar. Estas páginas son solo para revisión. No cite ni comparta ninguna cifra.', draftOf: 'Versión {id}; el SHA-256 del archivo empieza por {hash}.',
     sampleCity: 'Datos de muestra: cifras inventadas', notFound: 'Página no encontrada', releaseDate: 'Fecha de la versión', crumbs: 'Usted está aquí',
     searchNoJs: 'La búsqueda necesita JavaScript.',
+    // Machine drafts (licenceLine, chart*), not yet reviewed by a Spanish speaker.
+    licenceLine: 'Los datos que recopilamos se pueden reutilizar libremente bajo la licencia {data}, citando la fuente. Cada fuente conserva su propia licencia (vea Fuentes). Nuestro código está bajo la licencia {code}.',
+    chartCaption: '{what}: gráfico de los importes mayores, con todo lo demás junto. Las porciones suman {total}. La tabla de abajo da cada cifra.', chartOther: 'Todo lo demás ({n} más)', chartSkipped: 'Los importes negativos no aparecen en el gráfico.', pctTiny: 'menos del 0,1 %',
     searchWait: 'Buscando…', searchFail: 'La búsqueda no se cargó. Use las listas de este sitio.', searchNone: 'Sin resultados. Pruebe con menos palabras u otra ortografía.',
     searchFound: '{n} resultado, abajo.|{n} resultados, abajo.', searchMore: 'Se muestran los primeros {shown} de {n} resultados. Añada una palabra para reducirlos.',
     results: 'Resultados de la búsqueda', sourceOf: 'Fuente: {source}. Versión {release}.', srcRow: '{file}, fila {row}', srcPage: 'pág. {page}', srcRecord: 'registro {record}', srcTable: 'tabla: {table}', srcCell: 'celda: {cell}',
@@ -162,7 +170,7 @@ const PAGES = {
 };
 const PAY = {
   en: {
-    crore: 'crore', lakh: 'lakh',
+    crore: 'crore', lakh: 'lakh', chartByKind: '{amount} by kind of work',
     // One sentence per kind of page: the main figure and the period. srcLine (or, in a description that would be too long,
     // relOnly) follows it. Shown first on the page and used in its description. A "Short" form says the same in fewer words.
     srcPay: '{body} payment files', placeTitle: '{place}: payments for city works, {fy}',
@@ -196,7 +204,7 @@ const PAY = {
     noterepeatkind: '{n} payment for this kind of work is for a bill record that is listed more than once. The source does not explain why. We show every payment as the source lists it.|{n} payments for this kind of work are for a bill record that is listed more than once. The source does not explain why. We show every payment as the source lists it.',
     flagrepeat: 'Bill record listed more than once in the source', flagward: 'Ward number typed with a letter o in the source; read as a zero', flagbefore: 'Payment date is earlier than the bill date in the source', lowConf: 'The program was less sure about this one',
     work: 'Work', workCode: 'Work {code}', workTerm: 'Work code', workOf: 'Description {n} of {total}', workKinds: 'The source lists {n} descriptions under this work code. Each has its own payments below.', descTerm: 'Description in the source', payDate: 'Payment date', billDate: 'Bill date', payNo: 'Payment number', billNo: 'Bill number', totalHere: 'Total of the payments on this page', totalWard: 'Total for this ward', totalCode: 'Total under this code and name',
-    wards: 'Wards', ward: 'Ward', wardsTitle: 'Find your ward', wardWorks: 'Payments in this ward', wardCats: 'Kinds of work in this ward', wardNone: 'no payments listed in the source', wardEmpty: 'The source file lists no payments for this ward. This does not mean that nothing was spent here.',
+    wards: 'Wards', ward: 'Ward', wardsTitle: 'Find your ward', wardWorks: 'Payments in this ward', wardCats: 'Kinds of work in this ward', wardCatPlace: '{kind}, {ward}', wardCatAll: 'This kind of work in every ward', wardNone: 'no payments listed in the source', wardEmpty: 'The source file lists no payments for this ward. This does not mean that nothing was spent here.',
     wardTwin: 'Not the place you expected? The other ward map also has a ward with this number:', wardTwinNone: 'The other ward map has no ward with this number.',
     catWorks: 'Works of this kind', catRange: 'Wards {a} to {b} ({map})', catRange1: 'Ward {a} ({map})', catSort: 'Works are listed by ward map, then ward number, then work code.',
     contractors: 'Contractors', contractorsLead: 'Names are in alphabetical order and shown as the source prints them.', coded: 'Contractors with a code in the source', codedHelp: 'Each entry is one code and one name. The same contractor may appear under more than one entry.', code: 'Code', codeN: 'code {code}', noCode: 'no code',
@@ -209,7 +217,7 @@ const PAY = {
     noCodeNote: 'Where we show “no code”, the source gives only a name. The same name may be used by more than one contractor.',
   },
   kn: {
-    crore: 'ಕೋಟಿ', lakh: 'ಲಕ್ಷ',
+    crore: 'ಕೋಟಿ', lakh: 'ಲಕ್ಷ', chartByKind: 'ಕಾಮಗಾರಿಯ ಬಗೆಯ ಪ್ರಕಾರ {amount}' /* machine draft */,
     srcPay: '{body} ಪಾವತಿ ಕಡತಗಳು', placeTitle: '{place}: ನಗರದ ಕಾಮಗಾರಿಗಳ ಪಾವತಿಗಳು, {fy}',
     ansPay: '{place}: {fy}ರಲ್ಲಿ ನಗರದ ಕಾಮಗಾರಿಗಳಿಗೆ {count}, ಒಟ್ಟು ಬಿಲ್ ಮೊತ್ತ {amount}.',
     ansPayNone: '{place}: {fy}ರಲ್ಲಿ ನಗರದ ಕಾಮಗಾರಿಗಳಿಗೆ ಯಾವುದೇ ಪಾವತಿಯನ್ನು ಮೂಲ ಪಟ್ಟಿ ಮಾಡಿಲ್ಲ.',
@@ -241,7 +249,7 @@ const PAY = {
     noterepeatkind: 'ಈ ಬಗೆಯ ಕಾಮಗಾರಿಯ {n} ಪಾವತಿಯು ಒಂದಕ್ಕಿಂತ ಹೆಚ್ಚು ಬಾರಿ ಪಟ್ಟಿಯಾದ ಬಿಲ್ ದಾಖಲೆಗೆ ಸೇರಿದೆ. ಮೂಲವು ಇದಕ್ಕೆ ಕಾರಣ ಹೇಳುವುದಿಲ್ಲ. ಪ್ರತಿ ಪಾವತಿಯನ್ನೂ ಮೂಲದಲ್ಲಿರುವಂತೆಯೇ ತೋರಿಸುತ್ತೇವೆ.|ಈ ಬಗೆಯ ಕಾಮಗಾರಿಯ {n} ಪಾವತಿಗಳು ಒಂದಕ್ಕಿಂತ ಹೆಚ್ಚು ಬಾರಿ ಪಟ್ಟಿಯಾದ ಬಿಲ್ ದಾಖಲೆಗೆ ಸೇರಿವೆ. ಮೂಲವು ಇದಕ್ಕೆ ಕಾರಣ ಹೇಳುವುದಿಲ್ಲ. ಪ್ರತಿ ಪಾವತಿಯನ್ನೂ ಮೂಲದಲ್ಲಿರುವಂತೆಯೇ ತೋರಿಸುತ್ತೇವೆ.',
     flagrepeat: 'ಮೂಲದಲ್ಲಿ ಬಿಲ್ ದಾಖಲೆ ಒಂದಕ್ಕಿಂತ ಹೆಚ್ಚು ಬಾರಿ ಪಟ್ಟಿಯಾಗಿದೆ', flagward: 'ಮೂಲದಲ್ಲಿ ವಾರ್ಡ್ ಸಂಖ್ಯೆಯಲ್ಲಿ o ಅಕ್ಷರವಿದೆ; ಅದನ್ನು ಸೊನ್ನೆ ಎಂದು ಓದಲಾಗಿದೆ', flagbefore: 'ಮೂಲದಲ್ಲಿ ಪಾವತಿ ದಿನಾಂಕವು ಬಿಲ್ ದಿನಾಂಕಕ್ಕಿಂತ ಮೊದಲಿದೆ', lowConf: 'ಈ ಆಯ್ಕೆಯ ಬಗ್ಗೆ ಪ್ರೋಗ್ರಾಂಗೆ ಅಷ್ಟು ಖಚಿತತೆ ಇರಲಿಲ್ಲ',
     work: 'ಕಾಮಗಾರಿ', workCode: 'ಕಾಮಗಾರಿ {code}', workTerm: 'ಕಾಮಗಾರಿ ಸಂಕೇತ', workOf: 'ವಿವರಣೆ {n} / {total}', workKinds: 'ಈ ಕಾಮಗಾರಿ ಸಂಕೇತದಡಿ ಮೂಲವು {n} ವಿವರಣೆಗಳನ್ನು ನೀಡುತ್ತದೆ. ಪ್ರತಿಯೊಂದರ ಪಾವತಿಗಳು ಕೆಳಗಿವೆ.', descTerm: 'ಮೂಲದಲ್ಲಿನ ವಿವರಣೆ', payDate: 'ಪಾವತಿ ದಿನಾಂಕ', billDate: 'ಬಿಲ್ ದಿನಾಂಕ', payNo: 'ಪಾವತಿ ಸಂಖ್ಯೆ', billNo: 'ಬಿಲ್ ಸಂಖ್ಯೆ', totalHere: 'ಈ ಪುಟದ ಪಾವತಿಗಳ ಒಟ್ಟು', totalWard: 'ಈ ವಾರ್ಡ್‌ನ ಒಟ್ಟು', totalCode: 'ಈ ಸಂಕೇತ ಮತ್ತು ಹೆಸರಿನಡಿ ಒಟ್ಟು',
-    wards: 'ವಾರ್ಡ್‌ಗಳು', ward: 'ವಾರ್ಡ್', wardsTitle: 'ನಿಮ್ಮ ವಾರ್ಡ್ ಹುಡುಕಿ', wardWorks: 'ಈ ವಾರ್ಡ್‌ನ ಪಾವತಿಗಳು', wardCats: 'ಈ ವಾರ್ಡ್‌ನ ಕಾಮಗಾರಿಗಳ ಬಗೆಗಳು', wardNone: 'ಮೂಲದಲ್ಲಿ ಯಾವುದೇ ಪಾವತಿ ಇಲ್ಲ', wardEmpty: 'ಮೂಲ ಕಡತದಲ್ಲಿ ಈ ವಾರ್ಡ್‌ಗೆ ಯಾವುದೇ ಪಾವತಿ ಇಲ್ಲ. ಇಲ್ಲಿ ಏನೂ ಖರ್ಚಾಗಿಲ್ಲ ಎಂದು ಇದರ ಅರ್ಥವಲ್ಲ.',
+    wards: 'ವಾರ್ಡ್‌ಗಳು', ward: 'ವಾರ್ಡ್', wardsTitle: 'ನಿಮ್ಮ ವಾರ್ಡ್ ಹುಡುಕಿ', wardWorks: 'ಈ ವಾರ್ಡ್‌ನ ಪಾವತಿಗಳು', wardCats: 'ಈ ವಾರ್ಡ್‌ನ ಕಾಮಗಾರಿಗಳ ಬಗೆಗಳು', wardCatPlace: '{ward}, {kind}', wardCatAll: 'ಎಲ್ಲಾ ವಾರ್ಡ್‌ಗಳಲ್ಲಿ ಈ ಬಗೆಯ ಕಾಮಗಾರಿ' /* machine draft */, wardNone: 'ಮೂಲದಲ್ಲಿ ಯಾವುದೇ ಪಾವತಿ ಇಲ್ಲ', wardEmpty: 'ಮೂಲ ಕಡತದಲ್ಲಿ ಈ ವಾರ್ಡ್‌ಗೆ ಯಾವುದೇ ಪಾವತಿ ಇಲ್ಲ. ಇಲ್ಲಿ ಏನೂ ಖರ್ಚಾಗಿಲ್ಲ ಎಂದು ಇದರ ಅರ್ಥವಲ್ಲ.',
     wardTwin: 'ನೀವು ನಿರೀಕ್ಷಿಸಿದ ಸ್ಥಳ ಇದಲ್ಲವೇ? ಇನ್ನೊಂದು ವಾರ್ಡ್ ನಕ್ಷೆಯಲ್ಲೂ ಈ ಸಂಖ್ಯೆಯ ವಾರ್ಡ್ ಇದೆ:', wardTwinNone: 'ಇನ್ನೊಂದು ವಾರ್ಡ್ ನಕ್ಷೆಯಲ್ಲಿ ಈ ಸಂಖ್ಯೆಯ ವಾರ್ಡ್ ಇಲ್ಲ.',
     catWorks: 'ಈ ಬಗೆಯ ಕಾಮಗಾರಿಗಳು', catRange: 'ವಾರ್ಡ್ {a} ರಿಂದ {b} ({map})', catRange1: 'ವಾರ್ಡ್ {a} ({map})', catSort: 'ಕಾಮಗಾರಿಗಳನ್ನು ವಾರ್ಡ್ ನಕ್ಷೆ, ವಾರ್ಡ್ ಸಂಖ್ಯೆ ಮತ್ತು ಕಾಮಗಾರಿ ಸಂಕೇತದ ಕ್ರಮದಲ್ಲಿ ಪಟ್ಟಿ ಮಾಡಲಾಗಿದೆ.',
     contractors: 'ಗುತ್ತಿಗೆದಾರರು', contractorsLead: 'ಹೆಸರುಗಳು ವರ್ಣಮಾಲೆಯ ಕ್ರಮದಲ್ಲಿವೆ ಮತ್ತು ಮೂಲದಲ್ಲಿ ಮುದ್ರಿಸಿದಂತೆಯೇ ಇವೆ.', coded: 'ಮೂಲದಲ್ಲಿ ಸಂಕೇತವಿರುವ ಗುತ್ತಿಗೆದಾರರು', codedHelp: 'ಪ್ರತಿ ನಮೂದು ಒಂದು ಸಂಕೇತ ಮತ್ತು ಒಂದು ಹೆಸರು. ಒಬ್ಬರೇ ಗುತ್ತಿಗೆದಾರರು ಒಂದಕ್ಕಿಂತ ಹೆಚ್ಚು ನಮೂದುಗಳಲ್ಲಿ ಇರಬಹುದು.', code: 'ಸಂಕೇತ', codeN: 'ಸಂಕೇತ {code}', noCode: 'ಸಂಕೇತವಿಲ್ಲ',
@@ -357,6 +365,136 @@ const BUD = {
     topic_population: 'Las cifras de población vienen de fuentes y fechas distintas. No las combine. Detalle en inglés:',
   },
 };
+// The feedback form on every city page, and the /feedback/thanks/ and /feedback/error/ pages, which carry all three
+// languages. Kannada and Spanish are machine drafts, not yet reviewed by a native speaker.
+const FEEDBACK = {
+  en: {
+    fbSummary: 'Tell us about this page',
+    fbIntro: 'Tell us if something looks wrong or is missing, or ask a question. We read every message. We do not publish messages.',
+    fbPrivate: 'Please do not include personal details such as your phone number or home address.',
+    fbKind: 'What is your message about?',
+    'fbKind_error': 'Something looks wrong', 'fbKind_missing': 'Something is missing', 'fbKind_question': 'I have a question', 'fbKind_use-place': 'I use this place', 'fbKind_other': 'Something else',
+    fbMessage: 'Your message', fbMessageHelp: 'Up to {max} characters.',
+    fbEmail: 'Your email address (optional)', fbEmailHelp: 'Only if you would like a reply. We use it only to reply to you.',
+    fbStore: 'We keep your message, the page, the kind of feedback, and your email address if you give one, for up to 2 years. We do not keep your IP address. To stop spam, we keep a scrambled copy of it for a few days. To have your message deleted, email {email} from the address you used.', fbStoreNoEmail: 'We keep your message, the page, the kind of feedback, and your email address if you give one, for up to 2 years. We do not keep your IP address. To stop spam, we keep a scrambled copy of it for a few days.',
+    fbTrap: 'Leave this empty', fbSend: 'Send',
+    fbSending: 'Sending your message…', fbSent: 'Thank you. Your message was sent.',
+    fbErrKind: 'Choose what your message is about.', fbErrMessage: 'Write a message of up to {max} characters.', fbErrTooLarge: 'Your message is too long. Please make it shorter.',
+    fbErrEmail: 'This email address does not look complete. Check it, or leave the box empty.',
+    fbErrRate: 'You have sent several messages in a short time. Please wait 10 minutes and try again.',
+    fbErrServer: 'Your message was not sent. Please try again later, or email {email}.', fbErrServerNoEmail: 'Your message was not sent. Please try again later.',
+    fbErrNetwork: 'Your message was not sent. Check your internet connection and try again.',
+    fbThanksTitle: 'Thank you', fbThanks: 'Your message was sent. We read every message. We do not publish messages.',
+    fbErrorTitle: 'Your message was not sent', fbError: 'Your message was not sent. Check your email address and message, then try again. If it still does not work, try again later or email {email}.', fbErrorNoEmail: 'Your message was not sent. Check your email address and message, then try again. If it still does not work, try again later.',
+    fbErrorBack: 'If you go back to the page, your text may still be in the form.', fbHome: 'Go to the home page',
+  },
+  kn: {
+    fbSummary: 'ಈ ಪುಟದ ಬಗ್ಗೆ ನಮಗೆ ತಿಳಿಸಿ',
+    fbIntro: 'ಏನಾದರೂ ತಪ್ಪಾಗಿ ಕಂಡರೆ ಅಥವಾ ಕಾಣೆಯಾಗಿದ್ದರೆ ನಮಗೆ ತಿಳಿಸಿ, ಅಥವಾ ಪ್ರಶ್ನೆ ಕೇಳಿ. ನಾವು ಪ್ರತಿ ಸಂದೇಶವನ್ನೂ ಓದುತ್ತೇವೆ. ಸಂದೇಶಗಳನ್ನು ಪ್ರಕಟಿಸುವುದಿಲ್ಲ.',
+    fbPrivate: 'ದಯವಿಟ್ಟು ನಿಮ್ಮ ಫೋನ್ ಸಂಖ್ಯೆ ಅಥವಾ ಮನೆಯ ವಿಳಾಸದಂತಹ ವೈಯಕ್ತಿಕ ವಿವರಗಳನ್ನು ಬರೆಯಬೇಡಿ.',
+    fbKind: 'ನಿಮ್ಮ ಸಂದೇಶ ಯಾವುದರ ಬಗ್ಗೆ?',
+    'fbKind_error': 'ಏನೋ ತಪ್ಪಾಗಿ ಕಾಣುತ್ತಿದೆ', 'fbKind_missing': 'ಏನೋ ಕಾಣೆಯಾಗಿದೆ', 'fbKind_question': 'ನನಗೆ ಒಂದು ಪ್ರಶ್ನೆ ಇದೆ', 'fbKind_use-place': 'ನಾನು ಈ ಸ್ಥಳವನ್ನು ಬಳಸುತ್ತೇನೆ', 'fbKind_other': 'ಬೇರೆ ಏನೋ',
+    fbMessage: 'ನಿಮ್ಮ ಸಂದೇಶ', fbMessageHelp: 'ಗರಿಷ್ಠ {max} ಅಕ್ಷರಗಳು.',
+    fbEmail: 'ನಿಮ್ಮ ಇಮೇಲ್ ವಿಳಾಸ (ಐಚ್ಛಿಕ)', fbEmailHelp: 'ನಿಮಗೆ ಉತ್ತರ ಬೇಕಿದ್ದರೆ ಮಾತ್ರ. ಇದನ್ನು ನಿಮಗೆ ಉತ್ತರಿಸಲು ಮಾತ್ರ ಬಳಸುತ್ತೇವೆ.',
+    fbStore: 'ನಿಮ್ಮ ಸಂದೇಶ, ಪುಟ, ಪ್ರತಿಕ್ರಿಯೆಯ ಬಗೆ, ಮತ್ತು ನೀವು ನೀಡಿದರೆ ನಿಮ್ಮ ಇಮೇಲ್ ವಿಳಾಸವನ್ನು ಗರಿಷ್ಠ 2 ವರ್ಷ ಇಡುತ್ತೇವೆ. ನಿಮ್ಮ IP ವಿಳಾಸವನ್ನು ನಾವು ಇಡುವುದಿಲ್ಲ. ಸ್ಪ್ಯಾಮ್ ತಡೆಯಲು, ಅದರ ಗುಪ್ತ ಪ್ರತಿಯನ್ನು ಕೆಲವು ದಿನ ಇಡುತ್ತೇವೆ. ನಿಮ್ಮ ಸಂದೇಶವನ್ನು ಅಳಿಸಲು, ನೀವು ಬಳಸಿದ ವಿಳಾಸದಿಂದ {email} ಗೆ ಇಮೇಲ್ ಮಾಡಿ.', fbStoreNoEmail: 'ನಿಮ್ಮ ಸಂದೇಶ, ಪುಟ, ಪ್ರತಿಕ್ರಿಯೆಯ ಬಗೆ, ಮತ್ತು ನೀವು ನೀಡಿದರೆ ನಿಮ್ಮ ಇಮೇಲ್ ವಿಳಾಸವನ್ನು ಗರಿಷ್ಠ 2 ವರ್ಷ ಇಡುತ್ತೇವೆ. ನಿಮ್ಮ IP ವಿಳಾಸವನ್ನು ನಾವು ಇಡುವುದಿಲ್ಲ. ಸ್ಪ್ಯಾಮ್ ತಡೆಯಲು, ಅದರ ಗುಪ್ತ ಪ್ರತಿಯನ್ನು ಕೆಲವು ದಿನ ಇಡುತ್ತೇವೆ.',
+    fbTrap: 'ಇದನ್ನು ಖಾಲಿ ಬಿಡಿ', fbSend: 'ಕಳುಹಿಸಿ',
+    fbSending: 'ನಿಮ್ಮ ಸಂದೇಶ ಕಳುಹಿಸಲಾಗುತ್ತಿದೆ…', fbSent: 'ಧನ್ಯವಾದಗಳು. ನಿಮ್ಮ ಸಂದೇಶ ತಲುಪಿದೆ.',
+    fbErrKind: 'ನಿಮ್ಮ ಸಂದೇಶ ಯಾವುದರ ಬಗ್ಗೆ ಎಂದು ಆಯ್ಕೆಮಾಡಿ.', fbErrMessage: 'ಗರಿಷ್ಠ {max} ಅಕ್ಷರಗಳ ಸಂದೇಶ ಬರೆಯಿರಿ.', fbErrTooLarge: 'ನಿಮ್ಮ ಸಂದೇಶ ತುಂಬಾ ಉದ್ದವಾಗಿದೆ. ದಯವಿಟ್ಟು ಚಿಕ್ಕದಾಗಿಸಿ.',
+    fbErrEmail: 'ಈ ಇಮೇಲ್ ವಿಳಾಸ ಪೂರ್ಣವಾಗಿ ಕಾಣುತ್ತಿಲ್ಲ. ಪರಿಶೀಲಿಸಿ, ಅಥವಾ ಖಾಲಿ ಬಿಡಿ.',
+    fbErrRate: 'ಕಡಿಮೆ ಸಮಯದಲ್ಲಿ ನೀವು ಹಲವು ಸಂದೇಶಗಳನ್ನು ಕಳುಹಿಸಿದ್ದೀರಿ. ದಯವಿಟ್ಟು 10 ನಿಮಿಷ ಕಾದು ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',
+    fbErrServer: 'ನಿಮ್ಮ ಸಂದೇಶ ಕಳುಹಿಸಲಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಪ್ರಯತ್ನಿಸಿ, ಅಥವಾ {email} ಗೆ ಇಮೇಲ್ ಮಾಡಿ.', fbErrServerNoEmail: 'ನಿಮ್ಮ ಸಂದೇಶ ಕಳುಹಿಸಲಾಗಲಿಲ್ಲ. ದಯವಿಟ್ಟು ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಪ್ರಯತ್ನಿಸಿ.',
+    fbErrNetwork: 'ನಿಮ್ಮ ಸಂದೇಶ ಕಳುಹಿಸಲಾಗಲಿಲ್ಲ. ನಿಮ್ಮ ಇಂಟರ್ನೆಟ್ ಸಂಪರ್ಕ ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.',
+    fbThanksTitle: 'ಧನ್ಯವಾದಗಳು', fbThanks: 'ನಿಮ್ಮ ಸಂದೇಶ ತಲುಪಿದೆ. ನಾವು ಪ್ರತಿ ಸಂದೇಶವನ್ನೂ ಓದುತ್ತೇವೆ. ಸಂದೇಶಗಳನ್ನು ಪ್ರಕಟಿಸುವುದಿಲ್ಲ.',
+    fbErrorTitle: 'ನಿಮ್ಮ ಸಂದೇಶ ಕಳುಹಿಸಲಾಗಲಿಲ್ಲ', fbError: 'ನಿಮ್ಮ ಸಂದೇಶ ಕಳುಹಿಸಲಾಗಲಿಲ್ಲ. ನಿಮ್ಮ ಇಮೇಲ್ ವಿಳಾಸ ಮತ್ತು ಸಂದೇಶವನ್ನು ಪರಿಶೀಲಿಸಿ, ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ. ಆಗಲೂ ಆಗದಿದ್ದರೆ, ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಪ್ರಯತ್ನಿಸಿ ಅಥವಾ {email} ಗೆ ಇಮೇಲ್ ಮಾಡಿ.', fbErrorNoEmail: 'ನಿಮ್ಮ ಸಂದೇಶ ಕಳುಹಿಸಲಾಗಲಿಲ್ಲ. ನಿಮ್ಮ ಇಮೇಲ್ ವಿಳಾಸ ಮತ್ತು ಸಂದೇಶವನ್ನು ಪರಿಶೀಲಿಸಿ, ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ. ಆಗಲೂ ಆಗದಿದ್ದರೆ, ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಪ್ರಯತ್ನಿಸಿ.',
+    fbErrorBack: 'ಹಿಂದಿನ ಪುಟಕ್ಕೆ ಹೋದರೆ, ನೀವು ಬರೆದದ್ದು ಫಾರ್ಮ್‌ನಲ್ಲಿ ಇನ್ನೂ ಇರಬಹುದು.', fbHome: 'ಮುಖಪುಟಕ್ಕೆ ಹೋಗಿ',
+  },
+  es: {
+    fbSummary: 'Díganos algo sobre esta página',
+    fbIntro: 'Avísenos si algo parece incorrecto o falta, o haga una pregunta. Leemos todos los mensajes. Los mensajes no se publican.',
+    fbPrivate: 'No incluya datos personales, como su número de teléfono o su dirección.',
+    fbKind: '¿De qué trata su mensaje?',
+    'fbKind_error': 'Algo parece incorrecto', 'fbKind_missing': 'Falta algo', 'fbKind_question': 'Tengo una pregunta', 'fbKind_use-place': 'Uso este lugar', 'fbKind_other': 'Otra cosa',
+    fbMessage: 'Su mensaje', fbMessageHelp: 'Hasta {max} caracteres.',
+    fbEmail: 'Su correo electrónico (opcional)', fbEmailHelp: 'Solo si quiere una respuesta. Lo usamos únicamente para responderle.',
+    fbStore: 'Guardamos su mensaje, la página, el tipo de comentario y su correo electrónico si lo da, durante 2 años como máximo. No guardamos su dirección IP. Para frenar el spam, guardamos una versión codificada de ella durante unos días. Para que borremos su mensaje, escriba a {email} desde la dirección que usó.', fbStoreNoEmail: 'Guardamos su mensaje, la página, el tipo de comentario y su correo electrónico si lo da, durante 2 años como máximo. No guardamos su dirección IP. Para frenar el spam, guardamos una versión codificada de ella durante unos días.',
+    fbTrap: 'Deje esto vacío', fbSend: 'Enviar',
+    fbSending: 'Enviando su mensaje…', fbSent: 'Gracias. Su mensaje se envió.',
+    fbErrKind: 'Elija de qué trata su mensaje.', fbErrMessage: 'Escriba un mensaje de hasta {max} caracteres.', fbErrTooLarge: 'Su mensaje es demasiado largo. Acórtelo, por favor.',
+    fbErrEmail: 'Esta dirección de correo no parece completa. Revísela o deje la casilla vacía.',
+    fbErrRate: 'Ha enviado varios mensajes en poco tiempo. Espere 10 minutos y vuelva a intentarlo.',
+    fbErrServer: 'Su mensaje no se envió. Inténtelo más tarde o escriba a {email}.', fbErrServerNoEmail: 'Su mensaje no se envió. Inténtelo más tarde.',
+    fbErrNetwork: 'Su mensaje no se envió. Revise su conexión a internet y vuelva a intentarlo.',
+    fbThanksTitle: 'Gracias', fbThanks: 'Su mensaje se envió. Leemos todos los mensajes. Los mensajes no se publican.',
+    fbErrorTitle: 'Su mensaje no se envió', fbError: 'Su mensaje no se envió. Revise su correo electrónico y su mensaje, y vuelva a intentarlo. Si sigue sin funcionar, inténtelo más tarde o escriba a {email}.', fbErrorNoEmail: 'Su mensaje no se envió. Revise su correo electrónico y su mensaje, y vuelva a intentarlo. Si sigue sin funcionar, inténtelo más tarde.',
+    fbErrorBack: 'Si vuelve a la página, es posible que su texto siga en el formulario.', fbHome: 'Ir a la página de inicio',
+  },
+};
+// Terms of use and disclaimer, /about/terms/ (docs/plans/terms-disclaimer.md, a draft the owner has to approve).
+// English is the draft text exactly and is the version that applies. Kannada and Spanish are unofficial machine drafts,
+// not yet reviewed by a native speaker; their pages say so and link to the English page.
+// {bodies}: the government bodies of the cities on the site, from their releases. {credit}: the credit line with the city's current release ID.
+const TERMS = {
+  en: {
+    terms: 'Terms and disclaimer', trTitle: 'Terms of use and disclaimer', trUpdated: 'Last updated: 30 December 2026',
+    trIntro: 'Jaagodesh (jaagodesh.org) is an independent project. It is not run by, endorsed by or connected to any government, including {bodies}.',
+    trCopiesH: 'The figures are copies, not official records',
+    trCopies: 'We copy figures from public government sources and show where each one comes from. We check that totals add up, but we can make mistakes, and sources can change or be corrected after we copy them. For any decision, legal matter or official use, check the original source linked next to each figure. The government\'s own record is the official one.',
+    trWarrantyH: 'No warranty',
+    trWarranty: 'This site, its data and its downloads are provided "as is" and "as available", without any warranty of any kind, including accuracy, completeness, timeliness, fitness for a particular purpose or non-infringement.',
+    trLiabilityH: 'Limitation of liability',
+    trLiability: 'To the fullest extent the law allows, Jaagodesh and the people who work on it are not liable for any loss or damage that comes from using, or being unable to use, this site, its data or its downloads, or from relying on them.',
+    trReuseH: 'Reusing our data',
+    trReuse1: 'You may reuse the data we compile under the Creative Commons Attribution 4.0 licence (CC BY 4.0), which includes its own disclaimer of warranties and limitation of liability (Section 5). Credit "{credit}".',
+    trReuse2: 'The original source data stays under its publisher\'s terms. When you reuse figures that come from a source, you must also follow that source\'s terms, which we list on each city\'s Sources page.',
+    trReuseSf: 'For example, San Francisco data comes from DataSF and is subject to the DataSF Terms of Use.',
+    trReuse3: 'If you reuse our data, you are responsible for how you use it. You agree not to present it as official government data or as endorsed by Jaagodesh or any government. You agree to defend and hold harmless Jaagodesh and the people who work on it against claims that arise from your use of the data, to the extent the law allows.',
+    trFeedbackH: 'Feedback you send us', trFeedback: 'See the notice next to the feedback form: what we keep, for how long, and how to have it deleted.',
+    trChangesH: 'Changes', trChanges: 'We may update these terms. The date at the top shows when they last changed.',
+    trContactH: 'Contact',
+    trUnofficial: 'This is an unofficial translation. Only the English version applies.', trReadEnglish: 'Read the English version',
+    descTerms: '{city}: terms of use and disclaimer for release {id}. The figures are copies of public records, provided as is; how to credit and reuse the data.',
+  },
+  kn: {
+    terms: 'ನಿಯಮಗಳು ಮತ್ತು ಹಕ್ಕು ನಿರಾಕರಣೆ', trTitle: 'ಬಳಕೆಯ ನಿಯಮಗಳು ಮತ್ತು ಹಕ್ಕು ನಿರಾಕರಣೆ', trUpdated: 'ಕೊನೆಯ ನವೀಕರಣ: 30 ಡಿಸೆಂಬರ್ 2026',
+    trIntro: 'Jaagodesh (jaagodesh.org) ಒಂದು ಸ್ವತಂತ್ರ ಯೋಜನೆ. ಇದನ್ನು ಯಾವುದೇ ಸರ್ಕಾರ ನಡೆಸುವುದಿಲ್ಲ, ಅನುಮೋದಿಸಿಲ್ಲ ಅಥವಾ ಇದಕ್ಕೆ ಯಾವುದೇ ಸರ್ಕಾರದೊಂದಿಗೆ ಸಂಬಂಧವಿಲ್ಲ; ಇದರಲ್ಲಿ {bodies} ಸೇರಿವೆ.',
+    trCopiesH: 'ಅಂಕಿಗಳು ನಕಲುಗಳು, ಅಧಿಕೃತ ದಾಖಲೆಗಳಲ್ಲ',
+    trCopies: 'ನಾವು ಸಾರ್ವಜನಿಕ ಸರ್ಕಾರಿ ಮೂಲಗಳಿಂದ ಅಂಕಿಗಳನ್ನು ನಕಲಿಸಿ, ಪ್ರತಿಯೊಂದೂ ಎಲ್ಲಿಂದ ಬಂದಿದೆ ಎಂದು ತೋರಿಸುತ್ತೇವೆ. ಮೊತ್ತಗಳು ಹೊಂದುತ್ತವೆಯೇ ಎಂದು ಪರಿಶೀಲಿಸುತ್ತೇವೆ, ಆದರೆ ನಮ್ಮಿಂದ ತಪ್ಪಾಗಬಹುದು, ಮತ್ತು ನಾವು ನಕಲಿಸಿದ ನಂತರ ಮೂಲಗಳು ಬದಲಾಗಬಹುದು ಅಥವಾ ತಿದ್ದುಪಡಿಯಾಗಬಹುದು. ಯಾವುದೇ ತೀರ್ಮಾನ, ಕಾನೂನು ವಿಷಯ ಅಥವಾ ಅಧಿಕೃತ ಬಳಕೆಗೆ, ಪ್ರತಿ ಅಂಕಿಯ ಪಕ್ಕದಲ್ಲಿರುವ ಮೂಲ ದಾಖಲೆಯನ್ನು ಪರಿಶೀಲಿಸಿ. ಸರ್ಕಾರದ ಸ್ವಂತ ದಾಖಲೆಯೇ ಅಧಿಕೃತ.',
+    trWarrantyH: 'ಯಾವುದೇ ಖಾತರಿ ಇಲ್ಲ',
+    trWarranty: 'ಈ ತಾಣ, ಇದರ ದತ್ತಾಂಶ ಮತ್ತು ಡೌನ್‌ಲೋಡ್‌ಗಳನ್ನು "ಇರುವಂತೆಯೇ" ಮತ್ತು "ಲಭ್ಯವಿರುವಂತೆ" ನೀಡಲಾಗಿದೆ; ನಿಖರತೆ, ಸಂಪೂರ್ಣತೆ, ಸಕಾಲಿಕತೆ, ನಿರ್ದಿಷ್ಟ ಉದ್ದೇಶಕ್ಕೆ ಸೂಕ್ತತೆ ಅಥವಾ ಹಕ್ಕು ಉಲ್ಲಂಘನೆ ಇಲ್ಲದಿರುವಿಕೆ ಸೇರಿದಂತೆ ಯಾವುದೇ ಬಗೆಯ ಖಾತರಿ ಇಲ್ಲ.',
+    trLiabilityH: 'ಹೊಣೆಗಾರಿಕೆಯ ಮಿತಿ',
+    trLiability: 'ಕಾನೂನು ಅನುಮತಿಸುವ ಗರಿಷ್ಠ ಮಟ್ಟಿಗೆ, ಈ ತಾಣ, ಇದರ ದತ್ತಾಂಶ ಅಥವಾ ಡೌನ್‌ಲೋಡ್‌ಗಳನ್ನು ಬಳಸುವುದರಿಂದ, ಬಳಸಲಾಗದಿರುವುದರಿಂದ ಅಥವಾ ಅವುಗಳನ್ನು ಅವಲಂಬಿಸುವುದರಿಂದ ಆಗುವ ಯಾವುದೇ ನಷ್ಟ ಅಥವಾ ಹಾನಿಗೆ Jaagodesh ಮತ್ತು ಇದರಲ್ಲಿ ಕೆಲಸ ಮಾಡುವವರು ಹೊಣೆಯಲ್ಲ.',
+    trReuseH: 'ನಮ್ಮ ದತ್ತಾಂಶದ ಮರುಬಳಕೆ',
+    trReuse1: 'ನಾವು ಸಂಕಲಿಸಿದ ದತ್ತಾಂಶವನ್ನು Creative Commons Attribution 4.0 (CC BY 4.0) ಪರವಾನಗಿಯಡಿ ಮರುಬಳಸಬಹುದು; ಅದರಲ್ಲೇ ಖಾತರಿ ನಿರಾಕರಣೆ ಮತ್ತು ಹೊಣೆಗಾರಿಕೆಯ ಮಿತಿ ಇದೆ (ವಿಭಾಗ 5). ಕೃಪೆ ಹೀಗೆ ನೀಡಿ: "{credit}".',
+    trReuse2: 'ಮೂಲ ದತ್ತಾಂಶವು ಅದನ್ನು ಪ್ರಕಟಿಸಿದವರ ನಿಯಮಗಳಡಿಯೇ ಇರುತ್ತದೆ. ಮೂಲದಿಂದ ಬಂದ ಅಂಕಿಗಳನ್ನು ಮರುಬಳಸುವಾಗ ಆ ಮೂಲದ ನಿಯಮಗಳನ್ನೂ ಪಾಲಿಸಬೇಕು; ಅವನ್ನು ಪ್ರತಿ ನಗರದ ಮೂಲಗಳು ಪುಟದಲ್ಲಿ ಪಟ್ಟಿ ಮಾಡಿದ್ದೇವೆ.',
+    trReuseSf: 'ಉದಾಹರಣೆಗೆ, ಸ್ಯಾನ್ ಫ್ರಾನ್ಸಿಸ್ಕೊ ದತ್ತಾಂಶ DataSF ನಿಂದ ಬರುತ್ತದೆ ಮತ್ತು DataSF ಬಳಕೆಯ ನಿಯಮಗಳಿಗೆ ಒಳಪಟ್ಟಿದೆ.',
+    trReuse3: 'ನಮ್ಮ ದತ್ತಾಂಶವನ್ನು ಮರುಬಳಸಿದರೆ, ಅದನ್ನು ಹೇಗೆ ಬಳಸುತ್ತೀರಿ ಎಂಬುದಕ್ಕೆ ನೀವೇ ಹೊಣೆ. ಅದನ್ನು ಅಧಿಕೃತ ಸರ್ಕಾರಿ ದತ್ತಾಂಶವೆಂದು ಅಥವಾ Jaagodesh ಇಲ್ಲವೇ ಯಾವುದೇ ಸರ್ಕಾರ ಅನುಮೋದಿಸಿದೆ ಎಂದು ತೋರಿಸುವುದಿಲ್ಲ ಎಂದು ನೀವು ಒಪ್ಪುತ್ತೀರಿ. ನೀವು ದತ್ತಾಂಶ ಬಳಸಿದ್ದರಿಂದ ಉಂಟಾಗುವ ಹಕ್ಕುಗಳ ವಿರುದ್ಧ, ಕಾನೂನು ಅನುಮತಿಸುವ ಮಟ್ಟಿಗೆ, Jaagodesh ಮತ್ತು ಇದರಲ್ಲಿ ಕೆಲಸ ಮಾಡುವವರನ್ನು ರಕ್ಷಿಸಲು ಮತ್ತು ಹಾನಿಯಿಂದ ಮುಕ್ತಗೊಳಿಸಲು ನೀವು ಒಪ್ಪುತ್ತೀರಿ.',
+    trFeedbackH: 'ನೀವು ಕಳುಹಿಸುವ ಪ್ರತಿಕ್ರಿಯೆ', trFeedback: 'ಪ್ರತಿಕ್ರಿಯೆ ಫಾರ್ಮ್‌ನ ಪಕ್ಕದ ಸೂಚನೆ ನೋಡಿ: ನಾವು ಏನನ್ನು ಉಳಿಸುತ್ತೇವೆ, ಎಷ್ಟು ಕಾಲ, ಮತ್ತು ಅದನ್ನು ಅಳಿಸುವುದು ಹೇಗೆ.',
+    trChangesH: 'ಬದಲಾವಣೆಗಳು', trChanges: 'ನಾವು ಈ ನಿಯಮಗಳನ್ನು ನವೀಕರಿಸಬಹುದು. ಕೊನೆಯ ಬದಲಾವಣೆಯ ದಿನಾಂಕ ಮೇಲ್ಭಾಗದಲ್ಲಿದೆ.',
+    trContactH: 'ಸಂಪರ್ಕ',
+    trUnofficial: 'ಇದು ಅನಧಿಕೃತ ಅನುವಾದ. ಇಂಗ್ಲಿಷ್ ಆವೃತ್ತಿ ಮಾತ್ರ ಅನ್ವಯಿಸುತ್ತದೆ.', trReadEnglish: 'ಇಂಗ್ಲಿಷ್ ಆವೃತ್ತಿ ಓದಿ',
+    descTerms: '{city}: ಬಿಡುಗಡೆ {id}ರ ಬಳಕೆಯ ನಿಯಮಗಳು ಮತ್ತು ಹಕ್ಕು ನಿರಾಕರಣೆ. ಅಂಕಿಗಳು ಸಾರ್ವಜನಿಕ ದಾಖಲೆಗಳ ನಕಲುಗಳು; ದತ್ತಾಂಶವನ್ನು ಮರುಬಳಸುವ ಮತ್ತು ಕೃಪೆ ನೀಡುವ ವಿಧಾನ.',
+  },
+  es: {
+    terms: 'Términos y aviso legal', trTitle: 'Términos de uso y aviso legal', trUpdated: 'Última actualización: 30 de diciembre de 2026',
+    trIntro: 'Jaagodesh (jaagodesh.org) es un proyecto independiente. No lo dirige, respalda ni tiene relación con él ningún gobierno, incluidos {bodies}.',
+    trCopiesH: 'Las cifras son copias, no registros oficiales',
+    trCopies: 'Copiamos cifras de fuentes públicas del gobierno y mostramos de dónde viene cada una. Comprobamos que los totales cuadren, pero podemos equivocarnos, y las fuentes pueden cambiar o corregirse después de que las copiemos. Para cualquier decisión, asunto legal o uso oficial, consulte la fuente original enlazada junto a cada cifra. El registro del propio gobierno es el oficial.',
+    trWarrantyH: 'Sin garantía',
+    trWarranty: 'Este sitio, sus datos y sus descargas se ofrecen "tal cual" y "según disponibilidad", sin garantía de ningún tipo, incluidas la exactitud, la integridad, la actualidad, la idoneidad para un fin concreto o la no infracción.',
+    trLiabilityH: 'Limitación de responsabilidad',
+    trLiability: 'En la máxima medida que permita la ley, Jaagodesh y las personas que trabajan en él no son responsables de ninguna pérdida o daño derivado de usar, o de no poder usar, este sitio, sus datos o sus descargas, ni de confiar en ellos.',
+    trReuseH: 'Reutilizar nuestros datos',
+    trReuse1: 'Puede reutilizar los datos que recopilamos bajo la licencia Creative Commons Atribución 4.0 (CC BY 4.0), que incluye su propia exención de garantías y limitación de responsabilidad (Sección 5). Cite "{credit}".',
+    trReuse2: 'Los datos de la fuente original siguen sujetos a los términos de quien los publica. Cuando reutilice cifras que vienen de una fuente, también debe seguir los términos de esa fuente, que indicamos en la página Fuentes de cada ciudad.',
+    trReuseSf: 'Por ejemplo, los datos de San Francisco vienen de DataSF y están sujetos a los Términos de uso de DataSF.',
+    trReuse3: 'Si reutiliza nuestros datos, usted es responsable de cómo los usa. Acepta no presentarlos como datos oficiales del gobierno ni como respaldados por Jaagodesh o por ningún gobierno. Acepta defender y mantener indemnes a Jaagodesh y a las personas que trabajan en él frente a reclamaciones derivadas de su uso de los datos, en la medida que permita la ley.',
+    trFeedbackH: 'Comentarios que nos envía', trFeedback: 'Vea el aviso junto al formulario de comentarios: qué guardamos, durante cuánto tiempo y cómo pedir que se borre.',
+    trChangesH: 'Cambios', trChanges: 'Podemos actualizar estos términos. La fecha de arriba indica cuándo cambiaron por última vez.',
+    trContactH: 'Contacto',
+    trUnofficial: 'Esta es una traducción no oficial. Solo se aplica la versión en inglés.', trReadEnglish: 'Leer la versión en inglés',
+    descTerms: '{city}: términos de uso y aviso legal de la versión {id}. Las cifras son copias de registros públicos, sin garantía; cómo citar y reutilizar los datos.',
+  },
+};
 // English only: the site home page, llms.txt and the Dataset markup. The site home page is in English for now.
 const META = {
   en: {
@@ -386,7 +524,7 @@ const CATEGORY = {
   },
 };
 export const categoryName = (loc, id) => CATEGORY[loc]?.[id];
-const find = (loc, key) => PAGES[loc]?.[key] ?? PAY[loc]?.[key] ?? BUD[loc]?.[key] ?? S[loc]?.[key] ?? META[loc]?.[key];
+const find = (loc, key) => PAGES[loc]?.[key] ?? FEEDBACK[loc]?.[key] ?? TERMS[loc]?.[key] ?? PAY[loc]?.[key] ?? BUD[loc]?.[key] ?? S[loc]?.[key] ?? META[loc]?.[key];
 export const has = (loc, key) => find(loc, key) !== undefined;
 export function template(loc, key) {
   const s = find(loc, key);
@@ -398,4 +536,4 @@ export function tv(loc, key, vars = {}) {
   if (s.includes('|')) s = s.split('|')[vars.one ? 0 : 1];
   return s.replace(/\{(\w+)\}/g, (m, k) => { if (!(k in vars)) throw new Error(`i18n: "${key}" needs {${k}}`); return vars[k]; });
 }
-export const stringTables = { PAGES, PAY, BUD, S };
+export const stringTables = { PAGES, PAY, BUD, S, FEEDBACK, TERMS };

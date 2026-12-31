@@ -1,9 +1,10 @@
 // Pages for a city whose source lists payments: totals, wards, kinds of work, works and contractors.
 // The source has no budget, approved amount or status, so no page shows or implies one.
 import { tv } from './i18n.mjs';
-import { count, cut, day, esc, squeeze } from './format.mjs';
+import { count, cut, day, esc, moneyShort, squeeze } from './format.mjs';
 import { tallyOf } from './release-checks.mjs';
 import { payVars } from './seo.mjs';
+import { donut } from './donut.mjs';
 
 const PER_PAGE = 100;                                  // works on one category page
 const NAMES_PAGE = 120;                                // payments on one page of names without a code
@@ -117,11 +118,36 @@ export function paymentPages({ rel, loc, base, down, raw, mix, inLang, T, N, m, 
   const wardGrid = (s) => { const list = rel.areas.filter((a) => a.areaSet === s.id).sort(M.wardOrder); return `<details class="maps"><summary><h3>${T('catRange', { map: mapName(s.id), a: list[0].code, b: list.at(-1).code })}</h3></summary><ul class="grid">${list.map((a) => `<li><a href="${wardUrl(a)}"><span class="vh">${T('ward')} </span>${esc(a.code)}<span class="vh">, ${esc(mapName(a.areaSet))}</span></a></li>`).join('')}</ul></details>`; };
   home.push(`<section><h2>${T('totals')}</h2>${kpi(all)}<p>${from(P.transactions)}</p>${explain(note.period, note.proof, note.amounts, note.repeat, note.rows)}</section>
 <section id="wards"><h2>${T('wardsTitle')}</h2><p>${T('wardsHelp')} ${note.wards}</p>${rel.areaSets.map(wardGrid).join('')}</section>
-<section id="kinds"><h2>${T('byCat')}</h2><p class="cover">${note.cats}</p>${catTable}</section>
+<section id="kinds"><h2>${T('byCat')}</h2><p class="cover">${note.cats}</p>${donut({ parts: catRows.map(([id, x]) => ({ label: cat(id), value: x.gross })), loc, T, m, what: T('chartByKind', { amount: tv(loc, 'gross') }), big: (n) => { const s = moneyShort(rel.government.currency, n, { crore: tv(loc, 'crore'), lakh: tv(loc, 'lakh') }); return s ? `${s} (${m(n)})` : m(n); }, cite: P.transactions.length ? from(P.transactions) : '' })}${catTable}</section>
 <section><h2>${T('byMap')}</h2>${table({ caption: T('byMap'), quiet: true, heads: [T('file'), { h: T('paymentsCol'), n: 1 }, ...heads3, T('source')], rows: Object.entries(P.totals.bySource).map(([doc, x]) => [esc(upper(fileName(doc))), n0(x.count), ...three(x), fileCite(doc)]), foot: [[T('allKinds'), n0(all.count), ...three(all), '']] })}</section>
 <section><h2>${T('byBill')}</h2><p>${T('byBillHelp', { fy })}</p>${table({ caption: T('byBill'), quiet: true, note: from(P.transactions), heads: [T('billYear'), { h: T('paymentsCol'), n: 1 }, ...heads3], rows: Object.entries(P.totals.byBillYear).sort().map(([y, x]) => [y, n0(x.count), ...three(x)]), foot: [[T('allKinds'), n0(all.count), ...three(all)]] })}</section>
 <section><h2>${T('downloads')}</h2><p><a href="${down('payments.csv')}">${T('payCsv')}</a> · <a href="${base}/about/sources/#downloads">${T('downloads')}</a></p>${embedCode('/embed/payments/', raw('byCat'))}</section>`);
   page('/embed/payments/', raw('byCat'), `<h1>${lab(rel.government.name)}: ${T('payTitle', { fy })}</h1>${catTable}<p>${note.proof} ${note.cats} ${note.amounts} ${note.repeat}</p><p><a href="${base}/">${T('backTo')}</a></p>`, { embed: true, desc: tell('descEmbedPay', { city, fy }, { kind: 'pay', docs: docsOf(P.transactions) }).forms });
+
+  // ---- Kinds of work: totals, then works in pages. With a ward (a): only that ward's payments of this kind, on pages
+  // under the ward's own address. Every figure is a sum of the release's payments, the same way the ward table adds them.
+  function kindPages(id, x, rows, a = null) {
+    const root = a ? `/ward/${a.id}` : '';
+    const entries = [...Map.groupBy(rows, (t) => `${t.work}|${t.item}`).values()].sort((p, q) => { const v = M.work.get(p[0].work), w = M.work.get(q[0].work); return M.wardOrder(M.areas.get(v.area), M.areas.get(w.area)) || byText(v.code, w.code) || byText(p[0].item, q[0].item); });
+    const pages = []; for (let i = 0; i < entries.length; i += PER_PAGE) pages.push(entries.slice(i, i + PER_PAGE));
+    const url = (i) => `${root}/category/${id}/${i ? `page/${i + 1}/` : ''}`;
+    const where = (list) => [...Map.groupBy(list.map((e) => M.areas.get(M.work.get(e[0].work).area)), (b) => b.areaSet)].map(([s2, as]) => raw(as[0] === as.at(-1) ? 'catRange1' : 'catRange', { map: mapName(s2), a: as[0].code, b: as.at(-1).code })).join('; ');
+    const pager = (label, links) => (pages.length > 1 ? `<nav class="pager" aria-label="${T(label)}"><ol>${links}</ol></nav>` : '');
+    const c = rel.categories.list.find((k) => k.id === id);
+    const kindName = a ? { t: raw('wardCatPlace', { kind: catText(id), ward: wardFull(a) }), h: mix('wardCatPlace', { kind: cat(id), ward: esc(wardFull(a)) }) } : { t: catText(id), h: cat(id) };
+    const crumb = a ? crumbs(`<a href="${base}/#wards">${T('wards')}</a>`, wardLink(a)) : crumbs(`<a href="${base}/#kinds">${T('kind')}</a>`);
+    const up = a ? [[raw('placeTitle', { place: wardFull(a), fy }), `/ward/${a.id}/`]] : [];
+    pages.forEach((list, i) => {
+      const mixed = docsOf(list.flat()).length > 1;
+      const links = pages.map((l, j) => `<li><a href="${base}${url(j)}"${j === i ? ' aria-current="page"' : ''}>${j + 1}<small>${esc(where(l))}</small></a></li>`).join('');
+      const title = `${raw('placeTitle', { place: kindName.t, fy })}${i ? ` · ${raw('pageOf', { n: i + 1, total: pages.length })}` : ''}`;
+      const said = i ? ['descCatPage', 'descCatPageShort'].flatMap((k) => tell(k, { place: kindName, n: i + 1, total: pages.length, range: where(list), fy }, { kind: 'pay', docs: docsOf(list.flat()) }).forms) : answer(kindName, x, rows);
+      page(url(i), title, `${crumb}<h1>${kindName.h}</h1>${i ? '' : `<p class="answer">${said.html}</p>`}${a ? `<p><a href="${base}/category/${id}/">${T('wardCatAll')}</a></p>` : ''}<p class="cover">${note.cats}</p>${c.note ? `<p>${lab(c.note)}</p>` : ''}
+${i ? '' : `${kpi(x)}<p class="key">${from(rows)}</p>${explain(note.period, note.proof, note.amounts, repeatHere(rows, 'noterepeatkind'), note.wards, note.desc)}`}
+<h2 id="works">${T('catWorks')}${pages.length > 1 ? ` <small>${T('pageOf', { n: i + 1, total: pages.length })}</small>` : ''}</h2><p>${T('catSort')}</p>${pager('pagesNav', links)}
+${table({ caption: `${T('catWorks')}: ${kindName.h}`, quiet: true, note: from(list.flat()), heads: [T('work'), ...(a ? [] : [T('ward')]), { h: T('paymentsCol'), n: 1 }, ...heads3, T('source')], rows: list.map((e) => { const w = M.work.get(e[0].work), i2 = itemOf(e[0]); return [`<a href="${workUrl(w)}">${descText(i2, 140)}</a><small>${esc(w.code)}</small>${i2.classification.lowConfidence ? `<small class="flag">${T('lowConf')}</small>` : ''}`, ...(a ? [] : [wardLink(M.areas.get(w.area))]), n0(e.length), ...three(tallyOf(e)), e.map((t) => rowRef(t.src, mixed)).join('; ')]; }) })}${pager('pagesNavEnd', links)}`, { desc: i ? said : said.short, up: [...up, ...(i ? [[raw('placeTitle', { place: kindName.t, fy }), url(0)]] : [])] });
+    });
+  }
 
   // ---- Wards
   for (const a of rel.areas) {
@@ -133,28 +159,15 @@ export function paymentPages({ rel, loc, base, down, raw, mix, inLang, T, N, m, 
     const twin = rel.areaSets.length > 1 ? `<p class="cover">${twins.length ? `${T('wardTwin')} ${twins.map(wardLink).join(', ')}` : T('wardTwinNone')}</p>` : '';
     page(`/ward/${a.id}/`, raw('placeTitle', { place: wardFull(a), fy }), `${crumbs(`<a href="${base}/#wards">${T('wards')}</a>`)}<h1>${T('wardIn', { code: a.code, map: mapName(a.areaSet) })}</h1><p class="answer">${said.html}</p>${twin}
 ${sum ? `${kpi(sum)}` : `<p>${T('wardEmpty')}</p><p>${[...M.docSets].filter(([, s]) => s.has(a.areaSet)).map(([doc]) => fileCite(doc)).join(' ')}</p>`}${explain(note.wards, note.period, note.proof, note.amounts, repeatHere(rows), note.cats, note.desc)}
-${cats.size > 1 ? `<h2>${T('wardCats')}</h2>${table({ caption: T('wardCats'), quiet: true, note: from(rows), heads: [T('kind'), { h: T('paymentsCol'), n: 1 }, ...heads3], rows: [...cats].map(([id, r]) => [id, tallyOf(r)]).sort((x, y) => y[1].gross - x[1].gross).map(([id, x]) => [`<a href="${base}/category/${id}/">${cat(id)}</a>`, n0(x.count), ...three(x)]), foot: [[T('totalWard'), n0(sum.count), ...three(sum)]] })}` : ''}
+${cats.size > 1 ? `<h2>${T('wardCats')}</h2>${table({ caption: T('wardCats'), quiet: true, note: from(rows), heads: [T('kind'), { h: T('paymentsCol'), n: 1 }, ...heads3], rows: [...cats].map(([id, r]) => [id, tallyOf(r)]).sort((x, y) => y[1].gross - x[1].gross).map(([id, x]) => [`<a href="${wardUrl(a)}category/${id}/">${cat(id)}</a>`, n0(x.count), ...three(x)]), foot: [[T('totalWard'), n0(sum.count), ...three(sum)]] })}` : ''}
 ${sum ? `<h2>${T('wardWorks')}</h2>${payTable(rows, { caption: T('wardWorks'), skip: ['ward'], total: T('totalWard') })}` : ''}`, { desc: said.short, ld: [place] });
+    // A page for each kind of work in this ward, linked from the table above. A ward with one kind has no table: its own page is that list.
+    if (cats.size > 1) for (const [id, r] of cats) kindPages(id, tallyOf(r), r, a);
     core.push([wardFull(a), sum ? raw('payments', { n: n0(sum.count), one: sum.count === 1 }) : raw('wardNone'), `/ward/${a.id}/`, '', a.code]);
   }
 
-  // ---- Kinds of work: totals, then works in pages
   for (const [id, x] of catRows) {
-    const rows = M.byCat.get(id), entries = [...Map.groupBy(rows, (t) => `${t.work}|${t.item}`).values()].sort((a, b) => { const v = M.work.get(a[0].work), w = M.work.get(b[0].work); return M.wardOrder(M.areas.get(v.area), M.areas.get(w.area)) || byText(v.code, w.code) || byText(a[0].item, b[0].item); });
-    const pages = []; for (let i = 0; i < entries.length; i += PER_PAGE) pages.push(entries.slice(i, i + PER_PAGE));
-    const url = (i) => `/category/${id}/${i ? `page/${i + 1}/` : ''}`;
-    const where = (list) => [...Map.groupBy(list.map((e) => M.areas.get(M.work.get(e[0].work).area)), (a) => a.areaSet)].map(([s, as]) => raw(as[0] === as.at(-1) ? 'catRange1' : 'catRange', { map: mapName(s), a: as[0].code, b: as.at(-1).code })).join('; ');
-    const pager = (label, links) => (pages.length > 1 ? `<nav class="pager" aria-label="${T(label)}"><ol>${links}</ol></nav>` : '');
-    pages.forEach((list, i) => {
-      const mixed = docsOf(list.flat()).length > 1;
-      const links = pages.map((l, j) => `<li><a href="${base}${url(j)}"${j === i ? ' aria-current="page"' : ''}>${j + 1}<small>${esc(where(l))}</small></a></li>`).join('');
-      const c = rel.categories.list.find((k) => k.id === id), title = `${raw('placeTitle', { place: catText(id), fy })}${i ? ` · ${raw('pageOf', { n: i + 1, total: pages.length })}` : ''}`;
-      const kindName = { t: catText(id), h: cat(id) }, said = i ? ['descCatPage', 'descCatPageShort'].flatMap((k) => tell(k, { place: kindName, n: i + 1, total: pages.length, range: where(list), fy }, { kind: 'pay', docs: docsOf(list.flat()) }).forms) : answer(kindName, x, rows);
-      page(url(i), title, `${crumbs(`<a href="${base}/#kinds">${T('kind')}</a>`)}<h1>${cat(id)}</h1>${i ? '' : `<p class="answer">${said.html}</p>`}<p class="cover">${note.cats}</p>${c.note ? `<p>${lab(c.note)}</p>` : ''}
-${i ? '' : `${kpi(x)}<p class="key">${from(rows)}</p>${explain(note.period, note.proof, note.amounts, repeatHere(rows, 'noterepeatkind'), note.wards, note.desc)}`}
-<h2 id="works">${T('catWorks')}${pages.length > 1 ? ` <small>${T('pageOf', { n: i + 1, total: pages.length })}</small>` : ''}</h2><p>${T('catSort')}</p>${pager('pagesNav', links)}
-${table({ caption: `${T('catWorks')}: ${cat(id)}`, quiet: true, note: from(list.flat()), heads: [T('work'), T('ward'), { h: T('paymentsCol'), n: 1 }, ...heads3, T('source')], rows: list.map((e) => { const w = M.work.get(e[0].work), i2 = itemOf(e[0]); return [`<a href="${workUrl(w)}">${descText(i2, 140)}</a><small>${esc(w.code)}</small>${i2.classification.lowConfidence ? `<small class="flag">${T('lowConf')}</small>` : ''}`, wardLink(M.areas.get(w.area)), n0(e.length), ...three(tallyOf(e)), e.map((t) => rowRef(t.src, mixed)).join('; ')]; }) })}${pager('pagesNavEnd', links)}`, { desc: i ? said : said.short, up: i ? [[raw('placeTitle', { place: catText(id), fy }), url(0)]] : [] });
-    });
+    kindPages(id, x, M.byCat.get(id));
     core.push([catText(id), `${raw('kind')} · ${raw('payments', { n: n0(x.count), one: x.count === 1 })}`, `/category/${id}/`, rel.categories.list.find((k) => k.id === id).label.en, '']);
   }
 
