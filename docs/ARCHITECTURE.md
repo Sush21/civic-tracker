@@ -208,7 +208,7 @@ flowchart LR
 flowchart LR
   U(("Browser")) -->|"jaagodesh.org<br/>www.jaagodesh.org"| R53["Route 53<br/>alias A/AAAA"]
   R53 --> CF["CloudFront distribution<br/>ACM cert (us-east-1)<br/>Free flat-rate plan + WAF"]
-  CF -->|viewer request| F1["Function: www → apex,<br/>/path/ → /path/index.html"]
+  CF -->|viewer request| F1["Function: apex → www,<br/>/path/ → /path/index.html"]
   CF -->|viewer response| F2["Function: security headers<br/>(CSP, HSTS, nosniff, ...)"]
   CF -->|"Origin Access Control<br/>(signed requests)"| S3["S3 bucket 'civic-tracker'<br/>private, versioned, SSE<br/>ap-south-1"]
   CF -.404.-> E404["/404.html"]

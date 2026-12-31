@@ -1,7 +1,8 @@
 // CloudFront Function (viewer request), used once Terraform hardening is on.
-// 1. Send www to the apex domain. 2. Map /path/ and /path to /path/index.html
+// 1. Send the bare domain to www, the canonical host. 2. Map /path/ and /path to /path/index.html
 // so the private S3 origin can serve the static site's directory URLs.
 var APEX = 'jaagodesh.org';
+var CANONICAL = 'www.' + APEX;
 // Same value as HSTS in cloudfront-viewer-response.js, which may not run for this redirect.
 var HSTS = 'max-age=86400';
 
@@ -17,12 +18,12 @@ function queryString(qs) {
 
 function handler(event) {
   var request = event.request, uri = request.uri;
-  if (request.headers.host && request.headers.host.value === 'www.' + APEX) {
+  if (request.headers.host && request.headers.host.value === APEX) {
     return {
       statusCode: 301,
       statusDescription: 'Moved Permanently',
       headers: {
-        location: { value: 'https://' + APEX + uri + queryString(request.querystring) },
+        location: { value: 'https://' + CANONICAL + uri + queryString(request.querystring) },
         'cache-control': { value: 'public,max-age=3600' },
         'strict-transport-security': { value: HSTS },
       },

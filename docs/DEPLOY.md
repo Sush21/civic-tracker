@@ -388,14 +388,14 @@ headers function. If that fails with `FunctionInUse`, the function was not detac
 
 ### Before going public
 
-Set `baseUrl` (`https://jaagodesh.org`) and `contactEmail` in `site.config.json`.
+Set `baseUrl` (`https://www.jaagodesh.org`) and `contactEmail` in `site.config.json`.
 `contactEmail` is already `contact@jaagodesh.org`. Mail to it bounces until the test in "Turn on email" passes, so finish that before step 3c. Without
 `baseUrl`, the embed code shown to readers has no address in it. The `*.cloudfront.net`
 address is already reachable by anyone who has it, with a sample-data banner on the pages that show figures.
 
 ### 3c. Turn on the domain
 
-**What it does:** serves the site at jaagodesh.org and redirects www to it. **Only after the owner
+**What it does:** serves the site on the custom domain. The canonical host is www.jaagodesh.org; the bare domain redirects to it (see 3d). **Only after the owner
 has reviewed real data**: the site still shows sample figures.
 
 In `30-site/variables.tf`, change the default of `enable_custom_domain` to `true`. Then:
@@ -405,17 +405,49 @@ In `30-site/variables.tf`, change the default of `enable_custom_domain` to `true
 **Expect:** `4 to add, 1 to change, 0 to destroy`. **Stop if** it says no certificate or zone was
 found: step 2b is not finished. Then check:
 
-    curl -sI https://jaagodesh.org/ | head -1
+    curl -sI https://www.jaagodesh.org/ | head -1
 
-    curl -sI 'https://www.jaagodesh.org/bengaluru/?q=a' | grep -iE '^HTTP|^location|^strict'
+    curl -sI 'https://jaagodesh.org/bengaluru/?q=a' | grep -iE '^HTTP|^location|^strict'
 
-    curl -sI --tls-max 1.1 https://jaagodesh.org/ || echo refused
+    curl -sI --tls-max 1.1 https://www.jaagodesh.org/ || echo refused
 
-**Expect:** a `200`; then a `301` to `https://jaagodesh.org/bengaluru/?q=a` with a
+**Expect:** a `200`; then a `301` to `https://www.jaagodesh.org/bengaluru/?q=a` with a
 `strict-transport-security` line; then `refused`. Commit the change.
 
 **Undo:** set it back to `false` and apply. Expect `0 to add, 1 to change, 4 to destroy`: the four DNS
 records. Browsers remember to use HTTPS for one day.
+
+### 3d. Make www the canonical host
+
+**What it does:** the bare domain (jaagodesh.org) now sends a `301` to www.jaagodesh.org, keeping the path and
+query string. Until this step the redirect went the other way. Mail stays on the bare domain
+(`contact@jaagodesh.org`), and nothing in `20-dns` changes: the certificate already lists www.
+
+The same commit sets `baseUrl` in `site.config.json` and `INDEXNOW_HOST` in `.github/workflows/deploy.yml` to www.
+**Apply from that commit's branch (cut from `main`), not from a branch carrying other `30-site` changes:**
+
+    terraform -chdir=30-site plan
+
+**Expect:** `0 to add, 1 to change, 0 to destroy`, and the change is only the `code` of
+`aws_cloudfront_function.viewer_request`. **Stop if** it wants to change the distribution, a DNS record or anything
+else. Then:
+
+    terraform -chdir=30-site apply
+
+Merge and deploy the site within a few minutes, so canonical tags and sitemaps name www. Doing it the other way
+round would leave pages on the bare domain naming a www address that still redirects back. After 1 to 5 minutes:
+
+    curl -sI 'https://jaagodesh.org/bengaluru/?q=65' | grep -iE '^HTTP|^location'
+
+    curl -sI https://www.jaagodesh.org/ | head -1
+
+    curl -s https://www.jaagodesh.org/ | grep -o '<link rel="canonical"[^>]*>'
+
+**Expect:** a `301` to `https://www.jaagodesh.org/bengaluru/?q=65`; a `200`; a canonical link starting
+`https://www.jaagodesh.org/`. In Search Console a Domain property already covers www; a URL-prefix property needs
+`https://www.jaagodesh.org/` added and the sitemap resubmitted.
+
+**Undo:** revert the commit, apply, and redeploy. The redirect is cached for an hour (`max-age=3600`).
 
 ### 4. Deploying from GitHub
 
@@ -460,7 +492,7 @@ cache, nothing else. Only the `production` environment on this repository's `mai
 
 After each successful deploy, a separate `indexnow` job sends the URLs in the built `sitemap.xml` to
 IndexNow, which passes them to Bing and other search engines. It has no AWS access. It skips with a notice
-until `https://jaagodesh.org/d77ba2dcbae6d8844a852619b7377579.txt` is live and the build has a sitemap.
+until `https://www.jaagodesh.org/d77ba2dcbae6d8844a852619b7377579.txt` is live and the build has a sitemap.
 If the ping fails, the job shows a warning, but the deploy still counts as done. The key is public by design.
 
 **If the deploy says `Not authorized to perform sts:AssumeRoleWithWebIdentity`,** the name GitHub
@@ -513,9 +545,9 @@ verified site from Search Console, so it needs no DNS record.
        dig +short TXT jaagodesh.org
 
    **Expect:** the `v=spf1` value and the `google-site-verification=` value.
-4. Search Console → Sitemaps → add `https://jaagodesh.org/sitemap.xml` → Submit.
+4. Search Console → Sitemaps → add `https://www.jaagodesh.org/sitemap.xml` → Submit.
 5. Bing Webmaster Tools → Add a site → **Import from Google Search Console**. Choose `jaagodesh.org`.
-   Then go to Sitemaps and check that `https://jaagodesh.org/sitemap.xml` is listed. If it is not, submit it there.
+   Then go to Sitemaps and check that `https://www.jaagodesh.org/sitemap.xml` is listed. If it is not, submit it there.
 
 **Stop if** either tool cannot read the sitemap. It must load at that address first.
 **Undo:** remove the value from `apex_txt` and apply. Expect `0 to add, 1 to change, 0 to destroy`.
