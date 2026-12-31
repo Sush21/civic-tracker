@@ -215,6 +215,15 @@ This makes about 6,200 pages in each language, up from 157.
 
 See `redwood-city-release.md` for what the checks prove, the choices the owner should confirm, and what is not known.
 
+## Raw manifests, one per city
+
+Bengaluru and Redwood City use `data/raw/manifest.json`; each later city uses `data/raw/manifest.<city>.json` (for
+example `manifest.san-francisco.json`). A release records the hash of its own city's manifest only, so adding or
+refreshing another city's sources never changes a published release's inputs. Statewide files used by several cities
+(State Controller, Department of Finance) are listed in each city's manifest, pointing to the same archived file.
+Connectors choose the manifest with `city` on the source; shared connectors take `--city`. A new city's release
+builder must hash its own manifest, not `manifest.json`.
+
 ## Future database tables
 
 Each list becomes a table with the release id in its key: `release`, `source_file`, `area_set`, `area`, `category`

@@ -62,4 +62,4 @@ IDs they cited), and whether `verifier` passed. Never report "done" without a
 - Current data in `data/releases/` is sample data from `scripts/seed-sample.mjs`.
 - Planned stack beyond the static site (not built yet): Dagster ingestion, Postgres + PostGIS,
   a human review queue, a release builder, MapLibre + PMTiles. See `docs/DEPLOY.md` stage 2.
-- Languages: English + Kannada (Bengaluru), English + Spanish (Redwood City).
+- Languages: English + Kannada (Bengaluru), English + Spanish (Redwood City), English only (San Francisco).

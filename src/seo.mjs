@@ -94,17 +94,24 @@ export function cityAnswer(rel, loc) {
   return { key: 'descProjects', vars: { city, count: tv(loc, 'projectsN', { n: count(cur, C.projects.length), one: C.projects.length === 1 }), from: fys[0], to: fys.at(-1) }, kind: 'bud', doc: null };
 }
 
+// Our compilation of each release (the CSV files, datapackage.json and the figures on the pages) is under CC BY 4.0
+// (LICENSE-DATA.md). Each source file keeps its own licence, listed with that source.
+export const DATA_LICENCE = { name: 'CC-BY-4.0', path: 'https://creativecommons.org/licenses/by/4.0/', title: 'Creative Commons Attribution 4.0 International' };
+
+export const CODE_LICENCE = 'https://opensource.org/license/mit';
+// The footer line on every page: our data under CC BY 4.0, our code under MIT, each source under its own licence.
+export const licenceLine = (loc) => esc(template(loc, 'licenceLine')).replace('{data}', `<a href="${DATA_LICENCE.path}" rel="license">CC BY 4.0</a>`).replace('{code}', `<a href="${CODE_LICENCE}">MIT</a>`);
+
 // Dataset markup for a city's Sources page, so data search engines can find the downloads.
 export function dataset({ rel, url, abs, files, siteName, siteUrl }) {
   const g = rel.government, P = rel.payments;
   const spans = [...(P ? [P.period] : []), ...(rel.budget?.fiscalYears ?? [])].map((p) => [p.startDate, p.endDate]);
   const from = spans.map((s) => s[0]).sort()[0], to = spans.map((s) => s[1]).sort().at(-1);
-  const licences = [...new Set(rel.sources.map((s) => s.licence).filter(Boolean))];
   return { '@context': 'https://schema.org', '@type': 'Dataset', '@id': `${url}#dataset`, name: tv('en', 'dsName', { city: g.name.en, id: rel.release.id }),
     description: tv('en', 'dsDescription', { city: g.name.en, what: covers(rel), body: g.body, id: rel.release.id, date: rel.release.created }),
     url, identifier: rel.release.id, version: rel.release.id, datePublished: rel.release.created, dateModified: rel.release.created, inLanguage: g.locales,
-    ...(licences.length ? { license: licences.length === 1 ? licences[0] : licences } : {}),
-    isAccessibleForFree: true, isBasedOn: [...new Set(rel.sources.map((s) => s.url).filter(Boolean))],
+    license: DATA_LICENCE.path,
+    isAccessibleForFree: true, isBasedOn: rel.sources.filter((s) => s.url).map((s) => ({ '@type': 'CreativeWork', name: s.title, url: s.url, ...(s.licence ? { license: { '@type': 'CreativeWork', name: s.licence } } : {}) })),
     ...(from ? { temporalCoverage: `${from}/${to}` } : {}),
     spatialCoverage: { '@type': 'AdministrativeArea', name: g.name.en },
     creator: { '@type': 'Organization', name: siteName, url: siteUrl },

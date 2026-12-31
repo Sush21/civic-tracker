@@ -273,9 +273,90 @@ sequenceDiagram
 The forwarding address is a sensitive Terraform variable. It isn't in the repo, and plans don't print it. The IAM
 policy lets the function send only from `contact@` and only to that one address, so it can't act as a relay.
 
-## 8. Infrastructure as code
+## 8. Feedback API (`/api/feedback`)
 
-The AWS resources are split into six Terraform stacks, applied in order. [terraform-primer.md](terraform-primer.md)
+The only part of the system that accepts input from visitors. It is kept apart from the site build and the release
+data: nothing from feedback is published automatically, and visitor answers are never shown as figures. The contract
+is in `docs/plans/feedback-round-1.md`; the code is `infra/feedback-api/`, and the stack is `60-feedback`.
+
+```mermaid
+sequenceDiagram
+  participant V as Visitor's browser
+  participant CF as CloudFront (/api/* behaviour)
+  participant API as API Gateway HTTP API (ap-south-1)
+  participant L as Lambda (Node 22)
+  participant SSM as SSM Parameter Store
+  participant D as DynamoDB (feedback, limits)
+  participant SES as SES (ap-south-1)
+  participant G as Owner's mailbox
+  V->>CF: POST /api/feedback (form-urlencoded, Origin, Accept)
+  CF->>API: no cache, no viewer-request function;<br/>adds x-origin-verify secret and CloudFront-Viewer-Address
+  API->>API: stage throttling (ceiling for all visitors)
+  API->>L: invoke (payload 2.0)
+  L->>SSM: salt + origin secret (once per container)
+  alt secret header missing or wrong (request skipped CloudFront)
+    L-->>V: 403
+  else Origin not in allowed_origins, wrong type, over 24 KB, invalid field
+    L-->>V: 400 {"ok":false,"error":code} or 303 /feedback/error/
+  else spam-trap field filled
+    L-->>V: 200 {"ok":true} or 303 /feedback/thanks/ (nothing stored)
+  else valid
+    L->>D: UpdateItem limits: count for sha256(salt, IPv4 or IPv6 /64) in this 10-minute window
+    alt more than 5
+      L-->>V: 429 or 303 /feedback/error/
+    else
+      L->>D: UpdateItem limits: global#YYYY-MM-DD count
+      alt more than daily_limit (500)
+        L-->>V: 429 or 303 /feedback/error/ (log "capped", alarm)
+      else
+        L->>D: PutItem feedback (2-year TTL, status "new")
+        alt up to notify_daily_limit (50)
+          L->>SES: SendEmail from contact@ to owner,<br/>Reply-To only a validated visitor email
+          SES->>G: notification
+        else exactly notify_daily_limit + 1
+          L->>SES: one "notifications paused for today" email (alarm)
+          SES->>G: notice
+        else more
+          L->>L: no email
+        end
+        L-->>V: 200 {"ok":true} or 303 /feedback/thanks/
+      end
+    end
+  end
+```
+
+| Choice | Reason |
+| --- | --- |
+| Same origin, behind CloudFront | The form posts to `/api/feedback` without JavaScript or CORS. The site's CSP (`form-action 'self'`, `connect-src 'self'`) already allows it. |
+| Secret origin header checked in the function | The `execute-api` address stays reachable, because a custom API domain would need a second certificate. Requests that skip CloudFront, and so its WAF and the `/api/*` rules, get 403. 60-feedback generates the secret into SSM as a write-only value; 30-site copies it into the CloudFront origin. |
+| Visitor IP from `CloudFront-Viewer-Address` | API Gateway sees only CloudFront's address. CloudFront sets this header itself, so a visitor can't choose their own rate-limit key. |
+| Salted hash, 10-minute window in the key | The raw IP is never stored, and the hash can't be reversed by trying every address without the salt. The count is right even before DynamoDB's TTL deletes old items. |
+| IPv6 counted by /64 | One IPv6 subscriber usually gets a whole /64 and can use any address in it, so counting full addresses would allow unlimited posts. `::` is expanded first; IPv4-mapped addresses count as IPv4. |
+| Global daily limits | A per-visitor limit doesn't stop many senders. Above `notify_daily_limit` (50 a day) messages are stored but not emailed, with one notice, which protects the owner's mailbox and the SES quota shared with forwarded mail. Above `daily_limit` (500) the API answers 429 before storing. Both are Terraform variables, and both raise alarms. |
+| Reserved concurrency 5 | A flood can't use the account's whole Lambda concurrency, which the mail forwarder shares. |
+| One list of allowed origins | `allowed_origins` in `60-feedback/variables.tf` (apex and www). The function compares the `Origin` header exactly against it, and refuses everything if it is not set. |
+| SES simple message, not raw MIME | No visitor text can become a mail header. The email address is used only as Reply-To, and only after validation. |
+| Least privilege | The function can add feedback but not read, change or delete it; send only from `contact@` to the owner; and read only its own two parameters. |
+| Logs without personal data | Logs carry only an outcome, a reason code, the submission ID, kind and language. The API access log has no IPs or user agents. Metric filters on the outcome words feed three alarms. |
+| No WAF rule relied on | The distribution's WAF is the Free plan's console-created web ACL. Whether that plan allows a custom rate-based rule on `/api/*` isn't confirmed, so the limits above are all in the function and the API stage. |
+
+The body cap is 24 KB, not the 8 KB first planned: a Kannada character takes 9 bytes once form-encoded, so
+2,000 Kannada characters need 18,000 bytes. The message limit stays 2,000 characters.
+
+Known limits:
+
+- **Direct calls can use up the stage throttle.** The `execute-api` address is public, and API Gateway applies
+  the stage throttle (2 requests a second, bursts of 10) before the function can refuse a request without the
+  secret header. Someone who finds the address can make real visitors get errors, though they can't store or
+  send anything. The `direct-requests` alarm on `forbidden` log lines catches this. A custom API domain or a
+  private integration would remove it, at the cost of a second certificate or more infrastructure.
+- **Messages refuse invisible formatting characters** (C1 controls, zero-width space, bidi marks, embeddings,
+  overrides and isolates) so that text can't be hidden or reordered in the email. ZWNJ and ZWJ (U+200C, U+200D)
+  are allowed, because Kannada and other Indian scripts use them.
+
+## 9. Infrastructure as code
+
+The AWS resources are split into seven Terraform stacks, applied in order. [terraform-primer.md](terraform-primer.md)
 explains how this works, for readers new to Terraform.
 
 ```mermaid
@@ -285,9 +366,11 @@ flowchart LR
   DNS --> SITE["30-site<br/>S3, CloudFront, functions,<br/>domain records"]
   SITE --> OIDC["40-github-oidc<br/>deploy role (admin)"]
   DNS --> MAIL["50-email<br/>receipt rule, bucket,<br/>Lambda (admin)"]
+  MAIL --> FB["60-feedback<br/>HTTP API, Lambda, DynamoDB,<br/>SSM secrets (admin)"]
+  FB -.->|"enable_feedback_api"| SITE
 ```
 
-## 9. Testing and quality gates
+## 10. Testing and quality gates
 
 | Command | What it proves |
 | --- | --- |
@@ -297,17 +380,18 @@ flowchart LR
 | `npm run pages:test` | Templates escape text, never show `null` as `$0`, tag languages, and match the amounts in the data. |
 | `node --test scripts/extract/test/…` and `scripts/connectors/test/…` | Parsing, classification, privacy and connector rules. |
 | `node --test infra/email-forwarder/test/…` | Forwarder drop rules, header rewriting and logging. |
+| `node --test infra/feedback-api/test/…` | Feedback validation, origin and secret checks, spam trap, rate limit, replies and logging. |
 | `npm run release:check` | Every release, archived release and candidate is valid. Published files are unchanged. |
 
 CI runs all of these. The real-data tests are skipped when staging files are missing, as they are on GitHub.
 
-## 10. How the work is organised
+## 11. How the work is organised
 
 Single-purpose Claude Code agents in `.claude/agents/` build the project (see `CLAUDE.md`). The process is
 deliberately light: the owning agent makes the change and runs its tests, `verifier` runs once before each pull
 request, and `security-reviewer` runs once for risky changes. Each agent applies a checklist in `docs/standards/`.
 
-## 11. Known limits and next steps
+## 12. Known limits and next steps
 
 - **Search is static.** Bengaluru's index is about 220 KB gzipped if every file loads. A server-side search
   API is planned for stage 2.

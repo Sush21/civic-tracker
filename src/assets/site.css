@@ -1,5 +1,5 @@
-:root{color-scheme:light dark;--ink:#16211c;--mute:#5b6a62;--paper:#f6f4ee;--card:#fffdf8;--line:#d9d4c6;--acc:#0b6b4f;--acc2:#c9772b;--warn:#fff1c9}
-@media(prefers-color-scheme:dark){:root{--ink:#e9ece8;--mute:#9fada5;--paper:#121815;--card:#1a221e;--line:#2e3a34;--acc:#5fd0a6;--acc2:#e6a15d;--warn:#4a3d10}}
+:root{color-scheme:light dark;--ink:#16211c;--mute:#5b6a62;--paper:#f6f4ee;--card:#fffdf8;--line:#d9d4c6;--acc:#0b6b4f;--acc2:#c9772b;--warn:#fff1c9;--c2:#a65a14;--c3:#1f5fa8;--c4:#8a3b7a;--c5:#7a6200;--c6:#4b4fa8}
+@media(prefers-color-scheme:dark){:root{--ink:#e9ece8;--mute:#9fada5;--paper:#121815;--card:#1a221e;--line:#2e3a34;--acc:#5fd0a6;--acc2:#e6a15d;--warn:#4a3d10;--c2:#e6a15d;--c3:#7fb3f0;--c4:#d79ad0;--c5:#d6c15a;--c6:#a9adf5}}
 *{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI","Noto Sans","Noto Sans Kannada",sans-serif}
 a{color:var(--acc)}small{color:var(--mute);font-weight:400}
@@ -70,3 +70,17 @@ body:has(.stack) :is(header,main,footer){max-width:72rem}.d{white-space:nowrap}.
 .facts a[href^=http]{overflow-wrap:anywhere}
 .none+small{display:block}.stack .n a,.stack thead .n{white-space:normal}.whys{font-size:.875rem;padding-left:1.1rem;margin:.5rem 0}
 @media(min-width:68.01rem){.stack tbody th,.stack tfoot th{min-width:9rem}}
+/* Donut chart: each slice colour has at least 3:1 contrast with --paper in both modes; s7 (the rest) is --mute */
+.pie{display:flex;flex-wrap:wrap;align-items:center;gap:1rem 2rem;margin:1rem 0}.pie svg{flex:none;width:12rem;height:12rem}.pie path{stroke:var(--paper);stroke-width:.02}
+.legend{flex:1 1 18rem;list-style:none;margin:0;padding:0}.legend li{display:flex;flex-wrap:wrap;align-items:baseline;gap:.25rem .5rem;padding:.25rem 0;border-bottom:1px solid var(--line)}.legend .n{margin-left:auto}
+.sw{flex:none;width:.9rem;height:.9rem;border-radius:.15rem}.pie figcaption{flex-basis:100%;font-size:.875rem;color:var(--mute)}
+.s1{fill:var(--acc);background:var(--acc)}.s2{fill:var(--c2);background:var(--c2)}.s3{fill:var(--c3);background:var(--c3)}.s4{fill:var(--c4);background:var(--c4)}.s5{fill:var(--c5);background:var(--c5)}.s6{fill:var(--c6);background:var(--c6)}.s7{fill:var(--mute);background:var(--mute)}
+/* Feedback form. The spam trap is moved off-screen, not display:none, which some bots skip; aria-hidden and tabindex=-1 keep it from people. */
+.fb{max-width:60rem;margin:2rem auto 0;padding:0 1rem}body:has(.stack) .fb{max-width:72rem}
+.fbform{max-width:40rem}.fbform fieldset{border:1px solid var(--line);border-radius:.4rem;margin:1rem 0;padding:.5rem .9rem}.fbform legend{font-weight:600;padding:0 .25rem}
+.fbform fieldset div{display:flex;align-items:center;gap:.5rem;min-height:2.75rem}.fbform input[type=radio]{width:1.25rem;height:1.25rem;margin:0;flex:none;accent-color:var(--acc)}
+.fbform fieldset label{flex:1;padding:.4rem 0}.fbform>label{display:block;font-weight:600;margin-top:1rem}.fbhelp{margin:.1rem 0 .35rem;color:var(--mute);font-size:.9rem}
+.fbform textarea,.fbform input[type=email]{display:block;width:100%;font:inherit;padding:.6rem .75rem;border:2px solid var(--ink);border-radius:.4rem;background:var(--card);color:var(--ink)}
+.fbform textarea[aria-invalid=true],.fbform input[type=email][aria-invalid=true]{border-color:var(--c2);box-shadow:0 0 0 1px var(--c2)}#fb-kinds:has([aria-invalid=true]){border:2px solid var(--c2)}.fbform [aria-invalid=true]:focus-visible{outline:3px solid var(--acc);outline-offset:2px}.fberr{margin:.25rem 0;font-weight:600;color:var(--c2)}.fberr::before{content:"! "}
+.fbform button{margin-top:1rem;min-height:2.75rem}.fbform button[aria-disabled=true]{cursor:progress}.fbstatus{min-height:1.5rem;margin:.75rem 0;font-weight:600}
+.trap{position:absolute;left:-10000px;top:auto;width:1px;height:1px;overflow:hidden}
